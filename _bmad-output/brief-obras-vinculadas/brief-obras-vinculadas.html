@@ -199,6 +199,7 @@
       <li><span class="num">5</span><div><strong>Capítulos nuevos en las páginas vinculadas:</strong> la actualización de la biblioteca también las revisa y te avisa ("hay 3 más en MangaKakalot").</div></li>
       <li><span class="num">6</span><div><strong>"Seguir leyendo" elige la página más adelantada</strong> entre las vinculadas.</div></li>
       <li><span class="num">7</span><div><strong>Unir los duplicados que ya tenés:</strong> si la misma obra ya está guardada desde dos páginas, Minfus lo detecta y te ofrece unirlas en una sola entrada vinculada. Queda como principal la que tiene más capítulos.</div></li>
+      <li><span class="num">8</span><div><strong>Vínculos en la copia de seguridad:</strong> la copia de seguridad los incluye, así que sobreviven a un cambio de celular o una reinstalación.</div></li>
     </ol>
     <h3 style="margin-top:22px;font-size:16px">Queda afuera</h3>
     <ul class="out">
@@ -213,9 +214,7 @@
     <div class="grid">
       <div class="card q"><h3>Títulos alternativos de las extensiones</h3><p>¿AsuraScans y MangaKakalot informan títulos alternativos y el ID de AniList (campos nuevos de tachiyomix 1.7)? Si no, el índice depende sobre todo de AniList y MyAnimeList. <a href="https://github.com/jordansep/minfus/blob/main/source-api/src/main/kotlin/eu/kanade/tachiyomi/source/model/SManga.kt">SManga.kt</a></p></div>
       <div class="card q"><h3>Pedidos al actualizar la biblioteca</h3><p>Revisar las páginas vinculadas suma pedidos por cada vínculo. Quizás conviene hacerlo solo cuando la página principal no trae capítulos nuevos.</p></div>
-      <div class="card q"><h3>Numeración de capítulos</h3><p>Cada página tiene que numerar como AniList y MyAnimeList. Falta definir qué pasa con las que reinician por temporada, y cómo elegir "la más adelantada" en ese caso.</p></div>
-      <div class="card q"><h3>Al unir dos entradas</h3><p>Qué pasa con las categorías, notas y descargas de la que no queda como principal.</p></div>
-      <div class="card q"><h3>Copias de seguridad</h3><p>La copia de seguridad de Mihon guarda la biblioteca, el seguimiento y los ajustes de la app, pero no un almacenamiento aparte. Hay que decidir si los vínculos entran en la copia. Si se pierden, se vuelven a reconocer al scrollear, salvo los "posibles" que confirmaste a mano. <a href="https://github.com/jordansep/minfus/blob/main/app/src/main/java/eu/kanade/tachiyomi/data/backup/create/BackupOptions.kt">BackupOptions.kt</a></p></div>
+      <div class="card q"><h3>Numeración de capítulos</h3><p>Cada página tiene que numerar como AniList y MyAnimeList. Falta definir qué pasa con las que reinician por temporada, y cómo eleg<div class="card q"><h3>Copia de seguridad compatible con Mihon</h3><p>Sumar los vínculos a la copia sin que deje de abrirse en Mihon, ni una copia de Mihon en Minfus. Lo define la arquitectura. <a href="https://github.com/jordansep/minfus/blob/main/app/src/main/java/eu/kanade/tachiyomi/data/backup/create/BackupOptions.kt">BackupOptions.kt</a></p></div>vo los "posibles" que confirmaste a mano. <a href="https://github.com/jordansep/minfus/blob/main/app/src/main/java/eu/kanade/tachiyomi/data/backup/create/BackupOptions.kt">BackupOptions.kt</a></p></div>
     </div>
   </section>
 

@@ -88,6 +88,7 @@ Eso fija dos condiciones de diseño: el índice de títulos tiene que estar arma
 5. **Capítulos nuevos en las páginas vinculadas:** la actualización de la biblioteca también revisa las páginas vinculadas y te avisa ("hay 3 más en MangaKakalot").
 6. **"Seguir leyendo" elige la página más adelantada** entre las vinculadas.
 7. **Unir los duplicados que ya tenés:** si la biblioteca ya tiene la misma obra guardada desde dos páginas, Minfus lo detecta y te ofrece unirlas en una sola entrada vinculada. Queda como principal la que tiene más capítulos. Mihon ya encuentra esos pares por título o por ID de tracker ([manga.sq](../../data/src/main/sqldelight/tachiyomi/data/manga.sq)).
+8. **Vínculos en la copia de seguridad:** la copia de seguridad incluye los vínculos, así que sobreviven a un cambio de celular o una reinstalación.
 
 **Queda afuera:**
 
@@ -101,4 +102,4 @@ Eso fija dos condiciones de diseño: el índice de títulos tiene que estar arma
 - **Pedidos al actualizar la biblioteca:** revisar las páginas vinculadas suma pedidos por cada vínculo durante la actualización. Hay que ver si conviene limitarlo, por ejemplo solo cuando la página principal no trae capítulos nuevos.
 - **Numeración de capítulos:** tomar el progreso de los trackers evita comparar una página contra otra, pero cada página igual tiene que numerar como AniList y MyAnimeList. Falta definir qué pasa con las páginas que reinician la numeración por temporada o usan otra, y cómo elegir "la más adelantada" en ese caso.
 - **Al unir dos entradas:** qué pasa con las categorías, notas y descargas de la que no queda como principal. Lo define el diseño de la función.
-- **Copias de seguridad:** la copia de seguridad de Mihon guarda la biblioteca, el seguimiento y los ajustes de la app, pero no un almacenamiento aparte ([BackupOptions.kt](../../app/src/main/java/eu/kanade/tachiyomi/data/backup/create/BackupOptions.kt)). Hay que decidir si los vínculos entran en la copia. Si se pierden, se vuelven a reconocer al scrollear, salvo los "posibles" que confirmaste a mano.
+- **Copia de seguridad compatible con Mihon:** sumar los vínculos a la copia sin que deje de abrirse en Mihon, ni una copia de Mihon en Minfus ([BackupOptions.kt](../../app/src/main/java/eu/kanade/tachiyomi/data/backup/create/BackupOptions.kt)). Lo define la arquitectura.
