@@ -1,19 +1,22 @@
 package minfus.linked
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import eu.kanade.presentation.util.formatChapterNumber
 import mihon.app.di.appGraph
+import mihon.icons.materialsymbols.MaterialSymbols
+import mihon.icons.materialsymbols.automirroredrounded.Help
+import mihon.icons.materialsymbols.rounded.CollectionsBookmark
+import tachiyomi.i18n.MR
+import tachiyomi.presentation.core.components.Badge
+import tachiyomi.presentation.core.i18n.stringResource
 
 /**
  * Marks a browse item whose title matches a library work saved from any extension. Items already in the library from
@@ -28,21 +31,43 @@ fun RecognizedWorkBadge(title: String, inLibraryHere: Boolean) {
     val matcher by titleIndex.matcher.collectAsState()
     val match = remember(matcher, title) { matcher.match(title) } ?: return
 
-    val colorScheme = MaterialTheme.colorScheme
-    val (color, textColor) = when (match) {
-        is TitleMatch.Exact -> colorScheme.tertiary to colorScheme.onTertiary
-        is TitleMatch.Possible -> colorScheme.surfaceVariant to colorScheme.onSurfaceVariant
+    when (match) {
+        is TitleMatch.Exact -> FirmMatchBadges(chapter = match.chapter)
+        is TitleMatch.Possible -> PossibleMatchBadge()
     }
-    // Styled like Badge, which keeps to one line and would cut " · cap. N" off on narrow covers
-    Text(
-        text = match.label,
-        modifier = Modifier
-            .background(color)
-            .padding(horizontal = 3.dp, vertical = 1.dp),
-        color = textColor,
-        fontWeight = FontWeight.Medium,
-        overflow = TextOverflow.Ellipsis,
-        maxLines = 3,
-        style = MaterialTheme.typography.bodySmall,
+}
+
+/** The in-library icon, coloured apart from the one for works saved from this same extension, then the chapter. */
+@Composable
+private fun FirmMatchBadges(chapter: Double?) {
+    val colorScheme = MaterialTheme.colorScheme
+    val inLibraryDescription = stringResource(MR.strings.in_library)
+    Badge(
+        imageVector = MaterialSymbols.Rounded.CollectionsBookmark,
+        modifier = Modifier.clearAndSetSemantics { contentDescription = inLibraryDescription },
+        color = colorScheme.tertiary,
+        iconColor = colorScheme.onTertiary,
+    )
+
+    if (chapter == null) return
+    val chapterNumber = formatChapterNumber(chapter)
+    val chapterDescription = stringResource(MR.strings.display_mode_chapter, chapterNumber)
+    Badge(
+        text = chapterNumber,
+        modifier = Modifier.clearAndSetSemantics { contentDescription = chapterDescription },
+        color = colorScheme.tertiary,
+        textColor = colorScheme.onTertiary,
+    )
+}
+
+@Composable
+private fun PossibleMatchBadge() {
+    val colorScheme = MaterialTheme.colorScheme
+    val possibleMatchDescription = stringResource(MR.strings.possible_match)
+    Badge(
+        imageVector = MaterialSymbols.AutoMirroredRounded.Help,
+        modifier = Modifier.clearAndSetSemantics { contentDescription = possibleMatchDescription },
+        color = colorScheme.surfaceVariant,
+        iconColor = colorScheme.onSurfaceVariant,
     )
 }

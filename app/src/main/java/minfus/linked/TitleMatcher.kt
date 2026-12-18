@@ -13,8 +13,6 @@ private const val MIN_FIRM_KEY_CHARS = 5
 private const val MIN_WORD_OVERLAP = 0.9
 private const val MIN_CONTAINED_WORDS = 3
 
-private const val IN_LIBRARY = "En tu biblioteca"
-
 /** Folds case, accents, punctuation and repeated spaces away, so titles differing only in those compare equal. */
 fun normalizeTitle(title: String): String {
     val withoutAccents = Normalizer.normalize(title, Normalizer.Form.NFKD).replace(COMBINING_DIACRITICS, "")
@@ -40,25 +38,11 @@ data class TitleEntry(
 sealed interface TitleMatch {
     val mangaId: Long
 
-    /** The badge text, in Spanish since the prototype has no translations. */
-    val label: String
-
     /** The title belongs to this work alone and is long enough to trust. */
-    data class Exact(override val mangaId: Long, val chapter: Double?) : TitleMatch {
-        override val label: String
-            get() = if (chapter == null) IN_LIBRARY else "$IN_LIBRARY · cap. ${formatChapter(chapter)}"
-    }
+    data class Exact(override val mangaId: Long, val chapter: Double?) : TitleMatch
 
     /** The title is shared, short or only similar, so the work has to be opened to confirm it. */
-    data class Possible(override val mangaId: Long) : TitleMatch {
-        override val label: String
-            get() = "¿Posible?"
-    }
-}
-
-private fun formatChapter(chapter: Double): String {
-    val wholeChapter = chapter.toLong()
-    return if (chapter == wholeChapter.toDouble()) wholeChapter.toString() else chapter.toString()
+    data class Possible(override val mangaId: Long) : TitleMatch
 }
 
 /** Matches a title seen in any extension against the titles of the library works, without any I/O. */
