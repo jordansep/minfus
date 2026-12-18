@@ -11,7 +11,7 @@ sources:
 
 # Prototipo: reconocer tus obras al scrollear cualquier extensión
 
-Prototipo de la épica [Obras vinculadas entre extensiones](../epic-obras-vinculadas.md), a partir del [brief](../brief-obras-vinculadas/brief-obras-vinculadas.md). Sirve para aprender si la idea funciona. No hace falta que este código sea el que quede en la app.
+Prototipo de la iniciativa [Obras vinculadas entre extensiones](../initiative-obras-vinculadas.md), a partir del [brief](../brief-obras-vinculadas/brief-obras-vinculadas.md). Sirve para aprender si la idea funciona. No hace falta que este código sea el que quede en la app.
 
 ## Pedido y objetivo
 

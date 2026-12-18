@@ -1,0 +1,54 @@
+[[entry]]
+id = 1
+type = "story"
+title = "Vincular una obra reconocida"
+description = "Desde una obra reconocida en otra extensión, la vinculás a tu entrada de biblioteca, que sigue siendo una sola y ahora conoce las dos páginas; las posibles se confirman antes de unirse."
+verify = "Una obra guardada desde AsuraScans y reconocida en MangaKakalot queda vinculada, y la biblioteca sigue mostrando una sola entrada que conoce las dos páginas."
+after = ["1.1"]
+hitl = true
+risk = "high"
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Leer en la página vinculada"
+description = "Al abrir la obra en una página vinculada, los capítulos hasta el mayor de AniList y MyAnimeList ya están leídos, y lo que leés ahí actualiza tu entrada y los dos trackers."
+verify = "Con AniList en el capítulo 57 y MyAnimeList en el 55, al abrir la página vinculada los capítulos hasta el 57 están leídos; leer el 58 lo sube en tu entrada y en los dos trackers."
+after = [1]
+hitl = true
+risk = "high"
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "Capítulos nuevos y seguir leyendo en las páginas vinculadas"
+description = "La actualización de la biblioteca también revisa las páginas vinculadas y avisa cuántos capítulos nuevos trae cada una, y \"seguir leyendo\" abre la página más adelantada."
+verify = "Si AsuraScans se atrasa y MangaKakalot trae 3 capítulos más, la actualización avisa \"hay 3 más en MangaKakalot\" y \"seguir leyendo\" abre MangaKakalot."
+after = [2]
+hitl = true
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 4
+type = "story"
+title = "Unir los duplicados que ya tenés"
+description = "Minfus detecta las obras guardadas dos veces desde páginas distintas y ofrece unirlas en una entrada vinculada, con la de más capítulos como principal, las categorías y notas de las dos juntas, y cada descarga en su página."
+verify = "Con la misma obra guardada desde AsuraScans y MangaKakalot, aceptar la oferta deja una sola entrada con las dos páginas, las categorías de las dos, las notas juntas y las descargas intactas."
+after = [1]
+hitl = true
+risk = "high"
+refine = true
+
+[[entry]]
+id = 5
+type = "story"
+title = "Vínculos en la copia de seguridad"
+description = "La copia de seguridad incluye los vínculos, así que sobreviven a un cambio de celular o a una reinstalación."
+verify = "Crear una copia con obras vinculadas, reinstalar Minfus y restaurarla deja las mismas obras vinculadas a las mismas páginas."
+after = [1]
+hitl = true
+risk = "medium"
+refine = true

@@ -1,0 +1,26 @@
+[[entry]]
+id = 1
+type = "story"
+title = "Reconocer tus obras en cualquier extensión"
+description = "Al explorar, buscar o en la búsqueda global de cualquier extensión, las obras de tu biblioteca guardadas desde otra página aparecen con el ícono de biblioteca y tu capítulo, o con un ícono de incógnita si la coincidencia es dudosa. Pasa el prototipo a la versión real, con el punto 12 adentro."
+verify = "Con la biblioteca restaurada y sesión en AniList y MyAnimeList, la primera pantalla de MangaKakalot muestra tus obras de AsuraScans con el ícono de biblioteca y tu capítulo apenas carga la lista."
+covers = ["E01-REQ-01", "E01-REQ-02", "E01-REQ-03", "E01-REQ-04", "E01-REQ-05", "E01-REQ-06", "E01-REQ-07", "E01-REQ-08", "E01-REQ-09", "E01-REQ-10", "E01-REQ-11", "E01-REQ-12", "E01-REQ-13"]
+okrs = ["OKR-1", "OKR-2"]
+invariants = ["INV-1", "INV-2", "INV-4"]
+after = []
+hitl = true
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Reconocer las obras de tus listas de AniList y MyAnimeList"
+description = "Las obras de tus listas que no están en la biblioteca aparecen al scrollear con el logo de su tracker, o con el ícono de \"en seguimiento\" si están en los dos, siempre con tu capítulo, y un toque las agrega ya vinculadas a esos trackers."
+verify = "Una obra que está en tu AniList y no en la biblioteca aparece en una extensión con el logo de AniList y tu capítulo; al tocarla queda en la biblioteca, vinculada a AniList y con tu progreso."
+covers = ["E01-REQ-14", "E01-REQ-15", "E01-REQ-16", "E01-REQ-17", "E01-REQ-18", "E01-REQ-19", "E01-REQ-20"]
+invariants = ["INV-1", "INV-2", "INV-4"]
+after = [1]
+hitl = true
+risk = "medium"
+refine = true
