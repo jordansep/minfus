@@ -70,32 +70,17 @@ path it touches, edge cases included, and report what you ran, what you saw and 
 - A change users notice gets a `CHANGELOG.md` entry in plain words, without technical terms.
 - When a change builds on someone else's work, say so in the body. If it adapts their code or ideas, AI disclosure
   sets the author and trailers as usual, and their authors are added with `Co-authored-by`. If it improves their
-  work, they stay the author, and everyone AI disclosure names is added with `Co-authored-by`: the user, and for an
-  AI-led change the agent too.
+  work, they stay the author, and the user and the agent are added with `Co-authored-by`.
 - Add closing keywords for the issues and pull requests the commit settles.
 
 ## AI disclosure
 
-Attribute every commit by where its ideas came from, not who typed or reviewed it. A change has four elements:
+In this fork the user is always the author of a commit and the agent is always its co-author, whoever led the change.
+Commit with the user as author, through `git commit --author="<user> <email>"` with their GitHub no-reply address, and
+end the message with `Co-authored-by: <agent name> <agent noreply email>` with your own name and no-reply address.
+Never drop that line: every commit an agent helped write says so.
 
-- **Cause**: what is wrong, or the concrete behavior needed. Restating the request doesn't count.
-- **Approach**: how the change solves it.
-- **Design**: structure and where code lives.
-- **Correctness**: bugs, edge cases or constraints caught before the change was final.
-
-The user supplied an element only if they gave its content or the reason that decides it, for example "put it in the
-cache, not the provider". Requests, approvals, rejections without a reason, and naming or style nits don't count.
-
-A change is AI-assisted only if the user supplied the cause or the approach and stayed in control, as the session shows
-it: they gave the reasons behind its decisions, or reviewed the diff and changed it, rather than letting the agent drive
-and accepting what it produced. The user is then the author and no trailer is added.
-
-Otherwise the change is AI-led and you are the author, through
-`git commit --author="<agent name> <agent noreply email>"` with your own name and no-reply address. The user is added as
-`Co-authored-by: <user> <email>`, since they answer for the change.
-
-Decide which it is yourself and apply it. If unsure, make it AI-led. Re-check it when amending. When you hand over,
-say which it is and why, in a sentence.
+Changes meant for Mihon itself follow the AI disclosure rules of Mihon's own `AGENTS.md`.
 
 ## Communication
 
