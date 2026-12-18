@@ -11,6 +11,7 @@ sources:
   - app/src/main/java/eu/kanade/tachiyomi/ui/browse/source/browse/BrowseSourceViewModel.kt
   - app/src/main/java/mihon/domain/migration/usecases/MigrateMangaUseCase.kt
   - source-api/src/main/kotlin/eu/kanade/tachiyomi/source/model/SManga.kt
+  - app/src/main/java/eu/kanade/domain/track/interactor/SyncChapterProgressWithTrack.kt
   - https://github.com/jobobby04/TachiyomiSY (README)
   - https://github.com/komikku-app/komikku (README)
 ---
@@ -21,7 +22,7 @@ sources:
 
 En Minfus, tu biblioteca deja de estar atada a una sola página. Cuando la extensión donde leés se atrasa y entrás a otra, tus obras aparecen marcadas mientras scrolleás, con el capítulo en el que ibas. No hay que buscarlas una por una ni migrarlas.
 
-Para lograrlo, Minfus guarda en el teléfono todos los nombres conocidos de cada obra: el tuyo, los de la extensión y los de AniList. Con eso compara solo lo que ya está en pantalla, sin pedidos extra a la página. La obra reconocida se vincula a tu entrada, sin duplicados. Desde ahí, la biblioteca también busca capítulos nuevos en las páginas vinculadas y "seguir leyendo" te lleva a la que va más adelantada.
+Para lograrlo, Minfus guarda en el teléfono todos los nombres conocidos de cada obra: el tuyo, los de la extensión y los de AniList y MyAnimeList. Con eso compara solo lo que ya está en pantalla, sin pedidos extra a la página. La obra reconocida se vincula a tu entrada, sin duplicados, y tu progreso sale de AniList y MyAnimeList, no de la página. Desde ahí, la biblioteca también busca capítulos nuevos en las páginas vinculadas y "seguir leyendo" te lleva a la que va más adelantada.
 
 Ni Mihon ni sus forks hacen esto: todos piden unir o migrar a mano. La versión 1 está lograda si, al entrar a una extensión, tus obras de la primera pantalla ya vienen marcadas sin esperar.
 
@@ -29,7 +30,7 @@ Ni Mihon ni sus forks hacen esto: todos piden unir o migrar a mano. La versión 
 
 En Mihon, la biblioteca y el seguimiento están atados a una página, no a la obra. Cada obra guardada es una entrada de una extensión puntual: la misma obra en AsuraScans y en MangaKakalot son dos entradas distintas para la app.
 
-Eso duele cuando la página donde leés se atrasa. Si Asura no tiene los capítulos nuevos y entrás a MangaKakalot, ninguna de tus 80 obras aparece como "en biblioteca" ni con tu progreso de AniList. Hay que buscarlas y abrirlas una por una.
+Eso duele cuando la página donde leés se atrasa. Si Asura no tiene los capítulos nuevos y entrás a MangaKakalot, ninguna de tus 80 obras aparece como "en biblioteca" ni con tu progreso de AniList o MyAnimeList. Hay que buscarlas y abrirlas una por una.
 
 Lo que Mihon ofrece hoy no lo resuelve:
 
@@ -43,7 +44,7 @@ Minfus reconoce tus obras mientras scrolleás cualquier extensión y las vincula
 ```mermaid
 flowchart LR
   B[Tus obras en biblioteca] --> I[Índice local de títulos]
-  A[Títulos de AniList] --> I
+  A[Títulos de AniList y MyAnimeList] --> I
   S[Obras visibles al scrollear una extensión] --> C{¿Coincide con el índice?}
   I --> C
   C -- exacto --> F[Cartel: en tu biblioteca, con tu progreso]
@@ -51,11 +52,13 @@ flowchart LR
   C -- no --> N[Nada cambia]
 ```
 
-- **Índice de títulos.** Minfus junta, para cada obra de la biblioteca, el título con el que la guardaste, los títulos alternativos que informó su extensión y los títulos de AniList (romaji, inglés, original y sinónimos). A AniList se le pide todo en una consulta y queda guardado en el teléfono.
+- **Índice de títulos.** Minfus junta, para cada obra de la biblioteca, el título con el que la guardaste, los títulos alternativos que informó su extensión y los títulos de AniList y MyAnimeList (romaji, inglés, original y sinónimos). A cada tracker se le pide una vez y queda guardado en el teléfono.
 - **Reconocer al scrollear.** Cada obra que la extensión muestra se compara contra ese índice local. Solo las que están en pantalla, sin ningún pedido extra a la página.
-- **Carteles.** Coincidencia exacta (sin importar mayúsculas ni signos): "en tu biblioteca" con tu progreso. Parecida: "posible", que se confirma al abrir la obra, con el ID de AniList si la extensión lo informa.
+- **Carteles.** Coincidencia exacta (sin importar mayúsculas ni signos): "en tu biblioteca" con tu progreso. Parecida: "posible", que se confirma al abrir la obra, con el ID de AniList o MyAnimeList si la extensión lo informa.
 - **Vincular, sin duplicados.** La obra reconocida queda unida a tu entrada de biblioteca. Sigue siendo una sola obra, que ahora conoce dos páginas.
-- **Al abrirla en la página nueva** seguís desde donde ibas, y lo que leas actualiza tu entrada y AniList. [ASSUMPTION: el progreso se cruza por número de capítulo entre las dos páginas.]
+- **Progreso desde los trackers.** El capítulo en el que vas sale de AniList y MyAnimeList, no de otra página. Al abrir la obra en la página nueva, Minfus marca leídos los capítulos hasta ese número y seguís desde ahí. Lo que leas actualiza tu entrada y los dos trackers. [ASSUMPTION: si AniList y MyAnimeList no coinciden, vale el mayor y se actualiza el otro.]
+
+  Mihon ya hace esto, pero solo con los servidores propios (Komga, Kavita, Suwayomi): marca leídos hasta el número del tracker y se queda con el mayor entre el tracker y la app ([SyncChapterProgressWithTrack.kt](../../app/src/main/java/eu/kanade/domain/track/interactor/SyncChapterProgressWithTrack.kt)). Minfus lo extiende a AniList y MyAnimeList para las obras vinculadas.
 
 ## Qué lo hace distinto
 
@@ -66,22 +69,22 @@ flowchart LR
 
 ## Para quién es
 
-El dueño de Minfus: lee unas 80 obras, las sigue en AniList y salta de extensión cuando la suya se atrasa. Lo ideal para él: abrir MangaKakalot, ver de entrada cuáles de sus obras están ahí y en qué capítulo iba, y seguir leyendo sin buscar nada.
+El dueño de Minfus: lee unas 80 obras, las sigue en AniList y MyAnimeList, y salta de extensión cuando la suya se atrasa. Lo ideal para él: abrir MangaKakalot, ver de entrada cuáles de sus obras están ahí y en qué capítulo iba, y seguir leyendo sin buscar nada.
 
 ## Criterios de éxito
 
 - **Marcadas sin esperar:** al entrar a una extensión, las obras de tu biblioteca que aparecen en la primera pantalla ya vienen marcadas en el mismo momento en que carga la lista, sin una espera extra.
 
-Eso fija dos condiciones de diseño: el índice de títulos tiene que estar armado *antes* de abrir la extensión, y la comparación tiene que ser local, sin pedidos a la página ni a AniList mientras scrolleás.
+Eso fija dos condiciones de diseño: el índice de títulos tiene que estar armado *antes* de abrir la extensión, y la comparación tiene que ser local, sin pedidos a la página ni a los trackers mientras scrolleás.
 
 ## Alcance
 
 **La versión 1 incluye:**
 
-1. **Índice de títulos** de cada obra de la biblioteca: tu título, los alternativos de la extensión y los de AniList, guardados en el teléfono.
+1. **Índice de títulos** de cada obra de la biblioteca: tu título, los alternativos de la extensión y los de AniList y MyAnimeList, guardados en el teléfono.
 2. **Reconocer al scrollear o buscar** en cualquier extensión, con cartel firme o "posible".
 3. **Vincular sin duplicados:** la obra reconocida se une a tu entrada. Las "posibles" se confirman antes de unirse.
-4. **Leer en la página vinculada** desde donde ibas. Lo que leas actualiza tu entrada y AniList.
+4. **Leer en la página vinculada** desde el capítulo que marcan AniList y MyAnimeList. Lo que leas actualiza tu entrada y los dos trackers.
 5. **Capítulos nuevos en las páginas vinculadas:** la actualización de la biblioteca también revisa las páginas vinculadas y te avisa ("hay 3 más en MangaKakalot").
 6. **"Seguir leyendo" elige la página más adelantada** entre las vinculadas.
 
@@ -89,7 +92,7 @@ Eso fija dos condiciones de diseño: el índice de títulos tiene que estar arma
 
 - Revisar una extensión entera buscando tus obras. Solo se compara lo que aparece en pantalla.
 - Migrar o copiar obras, que ya existe en Mihon y sigue igual.
-- Trackers distintos de AniList como fuente de títulos. [ASSUMPTION: alcanza con AniList porque es el único que usás.]
+- Otros trackers, además de AniList y MyAnimeList.
 - Unir obras que ya estén duplicadas hoy en tu biblioteca. [ASSUMPTION: no tenés duplicados que limpiar.]
 
 ## Visión
@@ -97,7 +100,7 @@ Eso fija dos condiciones de diseño: el índice de títulos tiene que estar arma
 
 ## Preguntas abiertas
 
-- **Títulos alternativos de las extensiones:** ¿AsuraScans y MangaKakalot informan títulos alternativos y el ID de AniList (campos nuevos de tachiyomix 1.7, [SManga.kt](../../source-api/src/main/kotlin/eu/kanade/tachiyomi/source/model/SManga.kt))? Si no, el índice depende sobre todo de AniList.
+- **Títulos alternativos de las extensiones:** ¿AsuraScans y MangaKakalot informan títulos alternativos y el ID de AniList (campos nuevos de tachiyomix 1.7, [SManga.kt](../../source-api/src/main/kotlin/eu/kanade/tachiyomi/source/model/SManga.kt))? Si no, el índice depende sobre todo de AniList y MyAnimeList.
 - **Pedidos al actualizar la biblioteca:** revisar las páginas vinculadas suma pedidos por cada vínculo durante la actualización. Hay que ver si conviene limitarlo, por ejemplo solo cuando la página principal no trae capítulos nuevos.
-- **Capítulos comparables entre páginas:** "seguir leyendo" en la más adelantada y el progreso compartido suponen que las dos páginas numeran igual los capítulos. Falta definir qué pasa cuando no coinciden.
+- **Numeración de capítulos:** tomar el progreso de los trackers evita comparar una página contra otra, pero cada página igual tiene que numerar como AniList y MyAnimeList. Falta definir qué pasa con las páginas que reinician la numeración por temporada o usan otra, y cómo elegir "la más adelantada" en ese caso.
 - **Dónde guardar los vínculos:** fuera de la base de datos de Mihon, para no chocar con sus cambios de base en cada actualización. [ASSUMPTION: un almacenamiento propio de Minfus alcanza; lo decide la arquitectura.]
