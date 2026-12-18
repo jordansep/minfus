@@ -2,7 +2,7 @@
 title: "Prototipo: reconocer tus obras al scrollear cualquier extensión"
 template: prototype-plan
 version: 1.3.0
-status: draft
+status: final
 created: "2026-12-18"
 updated: "2026-12-18"
 sources:
@@ -27,7 +27,7 @@ Prototipo de la épica [Obras vinculadas entre extensiones](../epic-obras-vincul
 
 **Se observa sin decidir.** ¿Las páginas numeran los capítulos igual que AniList? Se compara a mano en algunas obras marcadas, porque el prototipo no toca el progreso.
 
-**El resultado que hace abandonar la idea** (decidido antes de construir): el cartel "En tu biblioteca" marca mal aunque sea una obra, es decir, una que no es la tuya. Un "¿Posible?" equivocado no cuenta, porque se confirma al abrir la obra.
+**El resultado que hace abandonar la idea** (decidido antes de construir): que los aciertos no queden arriba del 85%. [ASSUMPTION: se cuentan sobre el cartel "En tu biblioteca": de cada 100 marcas firmes, más de 85 tienen que ser de verdad tu obra. Un "¿Posible?" equivocado no cuenta, porque se confirma al abrir la obra.] El 85% vale para este prototipo; después se va mejorando.
 
 ## Tiempo
 
@@ -65,14 +65,12 @@ Verificado leyendo el código:
   - Los demás títulos hay que pedirlos aparte por ID.
 - **Última migración de la base de Mihon:** `22.sqm`. El prototipo no agrega ninguna.
 
-## Opciones a comparar
-<!-- settled out: se prueba una sola forma de reconocer; los dos carteles ya muestran qué tan bien anda lo exacto frente a lo parecido -->
 
 ## Cómo se ve
 
 - **Cartel firme:** "En tu biblioteca · cap. 57". Mismo lugar y forma que el cartel actual, con otro color, para distinguirlo de "está en tu biblioteca desde esta misma página".
 - **Cartel posible:** "¿Posible?", con un estilo más suave (contorno o color tenue).
-- **Lo que vas a recorrer:** la lista popular, la de recientes y la búsqueda de cada extensión, en grilla y en lista. [ASSUMPTION: la búsqueda global entra si es el mismo cambio de una línea; si no, queda afuera.]
+- **Lo que vas a recorrer:** la lista popular, la de recientes y la búsqueda de cada extensión, en grilla y en lista. La búsqueda global entra si es el mismo cambio de una línea; si no, queda afuera.
 
 ## Prueba
 
@@ -82,8 +80,9 @@ Verificado leyendo el código:
 - **Qué anotás en cada extensión, en las primeras dos o tres pantallas:**
   - cuántas obras tuyas ves;
   - cuántas quedaron marcadas, firmes y "¿Posible?";
-  - cualquier marca firme equivocada, con el nombre de la obra (una sola alcanza para abandonar la idea);
+  - cada marca firme equivocada, con el nombre de la obra;
   - si notás alguna espera o tirón al scrollear.
+- **Al final:** aciertos = marcas firmes correctas ÷ marcas firmes, sumando las cuatro extensiones. Tiene que quedar arriba del 85%.
 - **Capítulos:** abrir unas cinco obras marcadas y comparar su último capítulo con AniList. Solo se anota.
 - **Quién prueba:** vos, en tu celular.
 
@@ -94,10 +93,10 @@ Verificado leyendo el código:
 - **El índice se arma antes de abrir la extensión.** Se construye en memoria al iniciar la app y cuando cambia la biblioteca.
   - Comparar es buscar en ese índice, sin pedidos a la página ni a los trackers mientras scrolleás.
   - Si el índice todavía no está listo, simplemente no hay cartel.
-- **El cartel firme no puede equivocarse,** porque una sola marca firme mal hace abandonar la idea. Ante cualquier duda, sale "¿Posible?".
+- **El cartel firme es conservador,** para que los aciertos queden arriba del 85%. Ante cualquier duda, sale "¿Posible?".
   - Firme solo con coincidencia exacta, ignorando mayúsculas, acentos, signos y espacios repetidos.
   - Firme solo si ese título pertenece a una única obra de tu biblioteca. Si dos obras comparten un título, sale "¿Posible?".
-  - [ASSUMPTION: los títulos muy cortos o siglas, de menos de 5 caracteres (como "ORV"), solo dan "¿Posible?".]
+  - Los títulos muy cortos o siglas, de menos de 5 caracteres (como "ORV"), solo dan "¿Posible?".
 - [ASSUMPTION: "¿Posible?" sale cuando los títulos comparten casi todas las palabras (90% o más), o cuando uno contiene al otro y tiene tres palabras o más.]
 - **A cada tracker se le pide una sola vez por obra, y queda guardado.**
   - AniList permite pedir hasta 50 obras por consulta, así que tus 80 obras son 2 consultas.
@@ -119,7 +118,5 @@ Esto es un prototipo. Con tu visto bueno, se construye de forma autónoma con `b
 - Que el CI pase completo: formato, tests y build.
 - Que no haya migraciones en la base de Mihon.
 
-**Revisión:** [ASSUMPTION: `quick`, porque puede terminar siendo la base de la versión real].
+**Revisión:** `quick`, porque puede terminar siendo la base de la versión real.
 
-## Resultado
-<!-- settled out: el prototipo todavía no se corrió; se escribe con una actualización después de probarlo -->
