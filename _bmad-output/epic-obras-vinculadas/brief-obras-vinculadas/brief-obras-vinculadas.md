@@ -2,7 +2,7 @@
 title: "Obras vinculadas entre extensiones"
 template: brief
 label: "Product Brief"
-version: 1.10.0
+version: 1.11.0
 status: final
 created: "2026-12-18"
 updated: "2026-12-18"
@@ -67,13 +67,15 @@ flowchart LR
   - el logo de AniList o el de MyAnimeList, si la seguís en una sola de las dos;
   - el ícono de "en seguimiento", si la seguís en las dos. Minfus sabe que es la misma obra porque AniList informa el ID de MyAnimeList de cada obra.
 
+  Se marcan las obras que en tus listas están como planeadas, en curso, abandonadas o completadas. Las que están en pausa, no.
+
   Al tocar el cartel, la obra se agrega a la biblioteca desde esa extensión, ya vinculada a los trackers donde la seguís y con tu progreso. Las listas se piden al abrir la app y quedan guardadas, así que no suman pedidos a la página.
 - **Estado de publicación desde los trackers.** La ficha de la obra muestra si está en curso, en hiatus, terminada o cancelada según AniList y MyAnimeList, no según la extensión, que muchas veces no lo informa o lo tiene viejo. El estado llega en el mismo pedido que los títulos y se vuelve a pedir con cada actualización de la biblioteca, así una obra que pasa a hiatus o termina se actualiza sola. Es el estado de la obra original, no el de la traducción.
 
   Si AniList y MyAnimeList no coinciden, la ficha muestra un aviso con lo que dice cada uno, por ejemplo "AniList la da en hiatus y MyAnimeList, en curso". El aviso se ve solo al entrar a la obra, no en la portada, que no lleva punto hasta que los dos coincidan.
 
   Mihon ya lee ese estado, pero solo lo muestra al buscar la obra en el tracker para vincularla, y no lo guarda ([TrackerSearch.kt](../../../app/src/main/java/eu/kanade/presentation/track/TrackerSearch.kt)).
-- **Un punto de estado en la portada.** Minfus le da a cada obra un estado propio, que se ve como un punto chico abajo a la izquierda de la portada: visible, pero sin tapar nada. Va a la izquierda porque abajo a la derecha Mihon pone el botón "Continuar leyendo".
+- **Un punto de estado en la portada.** Minfus le da a cada obra un estado propio, que se ve como un punto chico abajo a la izquierda de la portada: visible, pero sin tapar nada. Va a la izquierda porque abajo a la derecha Mihon pone el botón "Continuar leyendo". En la grilla compacta, donde el título va sobre la portada, el punto va al lado del título.
   - **Finalizada:** la obra original terminó y leíste todos sus capítulos. "Todos" se cuenta con el total de capítulos del tracker, que Mihon ya guarda, y no con los que tiene la extensión. Así, una traducción atrasada no marca la obra antes de tiempo. Si el tracker no informa el total, no se marca.
   - **En hiatus:** el tracker informa que la obra está en hiatus, vayas por el capítulo que vayas.
   - **Cancelada:** el tracker informa que la obra se canceló o se discontinuó.
@@ -107,11 +109,11 @@ Eso fija dos condiciones de diseño: el índice de títulos tiene que estar arma
 4. **Leer en la página vinculada** desde el capítulo que marcan AniList y MyAnimeList. Lo que leas actualiza tu entrada y los dos trackers.
 5. **Capítulos nuevos en las páginas vinculadas:** la actualización de la biblioteca también revisa las páginas vinculadas y te avisa ("hay 3 más en MangaKakalot").
 6. **"Seguir leyendo" elige la página más adelantada** entre las vinculadas.
-7. **Unir los duplicados que ya tenés:** si la biblioteca ya tiene la misma obra guardada desde dos páginas, Minfus lo detecta y te ofrece unirlas en una sola entrada vinculada. Queda como principal la que tiene más capítulos. Mihon ya encuentra esos pares por título o por ID de tracker ([manga.sq](../../../data/src/main/sqldelight/tachiyomi/data/manga.sq)).
+7. **Unir los duplicados que ya tenés:** si la biblioteca ya tiene la misma obra guardada desde dos páginas, Minfus lo detecta y te ofrece unirlas en una sola entrada vinculada. Queda como principal la que tiene más capítulos. Lo de la otra entrada no se pierde: sus descargas se quedan con la página donde se descargaron, y las categorías y notas pasan a ser de la obra, no de cada página, así que quedan las de las dos entradas. Mihon ya encuentra esos pares por título o por ID de tracker ([manga.sq](../../../data/src/main/sqldelight/tachiyomi/data/manga.sq)).
 8. **Vínculos en la copia de seguridad:** la copia de seguridad incluye los vínculos, así que sobreviven a un cambio de celular o una reinstalación.
-9. **Tus listas de AniList y MyAnimeList al scrollear:** las obras de tus listas que no están en la biblioteca también se marcan, siempre con tu capítulo: con el logo de AniList o de MyAnimeList si están en una sola, y con el ícono de "en seguimiento" si están en las dos. Con un toque se agregan desde esa extensión, ya vinculadas a esos trackers y con tu progreso. Usa el mismo índice y la misma comparación que el punto 2, así que se construye después de la prueba del prototipo.
+9. **Tus listas de AniList y MyAnimeList al scrollear:** las obras de tus listas que no están en la biblioteca también se marcan, siempre con tu capítulo: con el logo de AniList o de MyAnimeList si están en una sola, y con el ícono de "en seguimiento" si están en las dos. Se marcan las planeadas, en curso, abandonadas y completadas; las que están en pausa, no. Con un toque se agregan desde esa extensión, ya vinculadas a esos trackers y con tu progreso. Usa el mismo índice y la misma comparación que el punto 2, así que se construye después de la prueba del prototipo.
 10. **Estado de publicación en la obra:** la ficha muestra el estado que informan AniList y MyAnimeList (en curso, en hiatus, terminada o cancelada), y se actualiza con cada actualización de la biblioteca. Si no coinciden, la ficha avisa qué dice cada uno, y la portada no lleva punto hasta que coincidan.
-11. **Punto de estado en la portada:** un punto chico abajo a la izquierda marca las obras "Finalizada" (la original terminó y leíste todos sus capítulos, según el total del tracker), "En hiatus" y "Cancelada".
+11. **Punto de estado en la portada:** un punto chico abajo a la izquierda (en la grilla compacta, al lado del título) marca las obras "Finalizada" (la original terminó y leíste todos sus capítulos, según el total del tracker), "En hiatus" y "Cancelada".
 12. **Íconos en lugar de texto en los carteles:** biblioteca, AniList, MyAnimeList y "en seguimiento" se muestran como íconos, con tu capítulo al lado, y "posible" como un ícono de incógnita.
 
 **Queda afuera:**
@@ -126,7 +128,5 @@ Eso fija dos condiciones de diseño: el índice de títulos tiene que estar arma
 - **Títulos alternativos de las extensiones:** ¿AsuraScans y MangaKakalot informan títulos alternativos y el ID de AniList (campos nuevos de tachiyomix 1.7, [SManga.kt](../../../source-api/src/main/kotlin/eu/kanade/tachiyomi/source/model/SManga.kt))? Si no, el índice depende sobre todo de AniList y MyAnimeList.
 - **Pedidos al actualizar la biblioteca:** revisar las páginas vinculadas suma pedidos por cada vínculo durante la actualización. Hay que ver si conviene limitarlo, por ejemplo solo cuando la página principal no trae capítulos nuevos.
 - **Numeración de capítulos:** tomar el progreso de los trackers evita comparar una página contra otra, pero cada página igual tiene que numerar como AniList y MyAnimeList. Falta definir qué pasa con las páginas que reinician la numeración por temporada o usan otra, y cómo elegir "la más adelantada" en ese caso.
-- **Al unir dos entradas:** qué pasa con las categorías, notas y descargas de la que no queda como principal. Lo define el diseño de la función.
-- **Qué parte de tus listas:** ¿se marcan todos los estados de AniList y MyAnimeList (leyendo, planeado, en pausa, abandonado, completado) o solo algunos? Una lista larga de planeados puede llenar las extensiones de carteles.
-- **El punto en la grilla compacta y en la lista:** abajo a la izquierda no choca con "Continuar leyendo", pero en la grilla compacta el título va sobre la portada y ocupa toda la parte de abajo. Falta definir dónde va el punto ahí y en la vista de lista ([CommonMangaItem.kt](../../../app/src/main/java/eu/kanade/presentation/library/components/CommonMangaItem.kt)).
+- **El punto en la vista de lista:** en las grillas ya está definido (abajo a la izquierda, o al lado del título en la compacta). Falta definir dónde va en la vista de lista ([CommonMangaItem.kt](../../../app/src/main/java/eu/kanade/presentation/library/components/CommonMangaItem.kt)).
 - **Copia de seguridad compatible con Mihon:** sumar los vínculos a la copia sin que deje de abrirse en Mihon, ni una copia de Mihon en Minfus ([BackupOptions.kt](../../../app/src/main/java/eu/kanade/tachiyomi/data/backup/create/BackupOptions.kt)). Lo define la arquitectura.
