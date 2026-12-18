@@ -2,7 +2,7 @@
 title: "Obras vinculadas entre extensiones"
 template: brief
 label: "Product Brief"
-version: 1.4.0
+version: 1.5.0
 status: final
 created: "2026-12-18"
 updated: "2026-12-18"
@@ -22,7 +22,7 @@ sources:
 
 En Minfus, tu biblioteca deja de estar atada a una sola página. Cuando la extensión donde leés se atrasa y entrás a otra, tus obras aparecen marcadas mientras scrolleás, con el capítulo en el que ibas. No hay que buscarlas una por una ni migrarlas.
 
-Para lograrlo, Minfus guarda en el teléfono todos los nombres conocidos de cada obra: el tuyo, los de la extensión y los de AniList y MyAnimeList. Con eso compara solo lo que ya está en pantalla, sin pedidos extra a la página. La obra reconocida se vincula a tu entrada, sin duplicados, y tu progreso sale de AniList y MyAnimeList, no de la página. Desde ahí, la biblioteca también busca capítulos nuevos en las páginas vinculadas y "seguir leyendo" te lleva a la que va más adelantada. Si ya tenés alguna obra guardada dos veces, Minfus te ofrece unirlas.
+Para lograrlo, Minfus guarda en el teléfono todos los nombres conocidos de cada obra: el tuyo, los de la extensión y los de AniList y MyAnimeList. Con eso compara solo lo que ya está en pantalla, sin pedidos extra a la página. La obra reconocida se vincula a tu entrada, sin duplicados, y tu progreso sale de AniList y MyAnimeList, no de la página. Desde ahí, la biblioteca también busca capítulos nuevos en las páginas vinculadas y "seguir leyendo" te lleva a la que va más adelantada. Si ya tenés alguna obra guardada dos veces, Minfus te ofrece unirlas. Y las obras que seguís en AniList pero todavía no agregaste a Minfus también aparecen marcadas, listas para sumarlas a la biblioteca con un toque.
 
 Ni Mihon ni sus forks hacen esto: todos piden unir o migrar a mano. La versión 1 está lograda si, al entrar a una extensión, tus obras de la primera pantalla ya vienen marcadas sin esperar.
 
@@ -45,9 +45,11 @@ Minfus reconoce tus obras mientras scrolleás cualquier extensión y las vincula
 flowchart LR
   B[Tus obras en biblioteca] --> I[Índice local de títulos]
   A[Títulos de AniList y MyAnimeList] --> I
+  L[Tu lista de AniList] --> I
   S[Obras visibles al scrollear una extensión] --> C{¿Coincide con el índice?}
   I --> C
-  C -- exacto --> F[Cartel: en tu biblioteca, con tu progreso]
+  C -- exacto, en tu biblioteca --> F[Cartel: en tu biblioteca, con tu progreso]
+  C -- exacto, solo en tu AniList --> T[Cartel: en tu AniList, se agrega con un toque]
   C -- parecido --> P[Cartel: posible, se confirma al abrir]
   C -- no --> N[Nada cambia]
 ```
@@ -59,6 +61,7 @@ flowchart LR
 - **Progreso desde los trackers.** El capítulo en el que vas sale de AniList y MyAnimeList, no de otra página. Al abrir la obra en la página nueva, Minfus marca leídos los capítulos hasta ese número y seguís desde ahí. Lo que leas actualiza tu entrada y los dos trackers. Si AniList y MyAnimeList no coinciden, vale el mayor y Minfus actualiza el otro.
 
   Mihon ya hace esto, pero solo con los servidores propios (Komga, Kavita, Suwayomi): marca leídos hasta el número del tracker y se queda con el mayor entre el tracker y la app ([SyncChapterProgressWithTrack.kt](../../../app/src/main/java/eu/kanade/domain/track/interactor/SyncChapterProgressWithTrack.kt)). Minfus lo extiende a AniList y MyAnimeList para las obras vinculadas.
+- **Tu lista de AniList, aunque no esté en Minfus.** El índice también suma los títulos de las obras de tu lista de AniList que todavía no tenés en la biblioteca. Si una aparece al scrollear, lleva el cartel "En tu AniList", con tu capítulo. Al tocarlo, la obra se agrega a la biblioteca desde esa extensión, ya vinculada a AniList y con tu progreso. Tu lista se pide a AniList al abrir la app y queda guardada, así que no suma pedidos a la página.
 
 ## Qué lo hace distinto
 
@@ -89,11 +92,13 @@ Eso fija dos condiciones de diseño: el índice de títulos tiene que estar arma
 6. **"Seguir leyendo" elige la página más adelantada** entre las vinculadas.
 7. **Unir los duplicados que ya tenés:** si la biblioteca ya tiene la misma obra guardada desde dos páginas, Minfus lo detecta y te ofrece unirlas en una sola entrada vinculada. Queda como principal la que tiene más capítulos. Mihon ya encuentra esos pares por título o por ID de tracker ([manga.sq](../../../data/src/main/sqldelight/tachiyomi/data/manga.sq)).
 8. **Vínculos en la copia de seguridad:** la copia de seguridad incluye los vínculos, así que sobreviven a un cambio de celular o una reinstalación.
+9. **Tu lista de AniList al scrollear:** las obras de tu lista de AniList que no están en la biblioteca también se marcan ("En tu AniList · cap. 34"). Con un toque se agregan desde esa extensión, ya vinculadas a AniList y con tu progreso. Usa el mismo índice y la misma comparación que el punto 2, así que se construye después de la prueba del prototipo.
 
 **Queda afuera:**
 
 - Revisar una extensión entera buscando tus obras. Solo se compara lo que aparece en pantalla.
 - Migrar o copiar obras, que ya existe en Mihon y sigue igual.
+- Importar toda tu lista de AniList de una vez. Habría que buscar cada obra en una extensión, un pedido por obra, y eso puede disparar bloqueos. Las obras de tu lista se agregan a medida que aparecen al scrollear.
 - Otros trackers, además de AniList y MyAnimeList.
 
 ## Preguntas abiertas
@@ -102,4 +107,6 @@ Eso fija dos condiciones de diseño: el índice de títulos tiene que estar arma
 - **Pedidos al actualizar la biblioteca:** revisar las páginas vinculadas suma pedidos por cada vínculo durante la actualización. Hay que ver si conviene limitarlo, por ejemplo solo cuando la página principal no trae capítulos nuevos.
 - **Numeración de capítulos:** tomar el progreso de los trackers evita comparar una página contra otra, pero cada página igual tiene que numerar como AniList y MyAnimeList. Falta definir qué pasa con las páginas que reinician la numeración por temporada o usan otra, y cómo elegir "la más adelantada" en ese caso.
 - **Al unir dos entradas:** qué pasa con las categorías, notas y descargas de la que no queda como principal. Lo define el diseño de la función.
+- **Qué parte de tu lista de AniList:** ¿se marcan todos los estados (leyendo, planeado, en pausa, abandonado, completado) o solo algunos? Una lista larga de planeados puede llenar las extensiones de carteles.
+- **La lista de MyAnimeList:** el punto 9 trae solo la lista de AniList. Falta decidir si también conviene traer la de MyAnimeList.
 - **Copia de seguridad compatible con Mihon:** sumar los vínculos a la copia sin que deje de abrirse en Mihon, ni una copia de Mihon en Minfus ([BackupOptions.kt](../../../app/src/main/java/eu/kanade/tachiyomi/data/backup/create/BackupOptions.kt)). Lo define la arquitectura.
