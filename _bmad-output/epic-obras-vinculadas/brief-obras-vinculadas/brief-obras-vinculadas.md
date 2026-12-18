@@ -34,8 +34,8 @@ Eso duele cuando la página donde leés se atrasa. Si Asura no tiene los capítu
 
 Lo que Mihon ofrece hoy no lo resuelve:
 
-- **El aviso de duplicados** solo salta al *agregar* una obra, comparando el título o el ID del tracker ([manga.sq](../../data/src/main/sqldelight/tachiyomi/data/manga.sq)). Mirar una extensión no dispara nada.
-- **La migración masiva** busca tus obras en otra página y copia capítulos leídos, categorías y seguimiento ([MigrateMangaUseCase.kt](../../app/src/main/java/mihon/domain/migration/usecases/MigrateMangaUseCase.kt)). Pero es manual, y "Copiar" duplica la obra mientras que "Migrar" la saca de la página original.
+- **El aviso de duplicados** solo salta al *agregar* una obra, comparando el título o el ID del tracker ([manga.sq](../../../data/src/main/sqldelight/tachiyomi/data/manga.sq)). Mirar una extensión no dispara nada.
+- **La migración masiva** busca tus obras en otra página y copia capítulos leídos, categorías y seguimiento ([MigrateMangaUseCase.kt](../../../app/src/main/java/mihon/domain/migration/usecases/MigrateMangaUseCase.kt)). Pero es manual, y "Copiar" duplica la obra mientras que "Migrar" la saca de la página original.
 
 ## Solución
 
@@ -58,7 +58,7 @@ flowchart LR
 - **Vincular, sin duplicados.** La obra reconocida queda unida a tu entrada de biblioteca. Sigue siendo una sola obra, que ahora conoce dos páginas. Los vínculos se guardan en el celular, en un almacenamiento propio de Minfus, separado de la base de datos de Mihon, para no chocar con sus cambios en cada actualización.
 - **Progreso desde los trackers.** El capítulo en el que vas sale de AniList y MyAnimeList, no de otra página. Al abrir la obra en la página nueva, Minfus marca leídos los capítulos hasta ese número y seguís desde ahí. Lo que leas actualiza tu entrada y los dos trackers. Si AniList y MyAnimeList no coinciden, vale el mayor y Minfus actualiza el otro.
 
-  Mihon ya hace esto, pero solo con los servidores propios (Komga, Kavita, Suwayomi): marca leídos hasta el número del tracker y se queda con el mayor entre el tracker y la app ([SyncChapterProgressWithTrack.kt](../../app/src/main/java/eu/kanade/domain/track/interactor/SyncChapterProgressWithTrack.kt)). Minfus lo extiende a AniList y MyAnimeList para las obras vinculadas.
+  Mihon ya hace esto, pero solo con los servidores propios (Komga, Kavita, Suwayomi): marca leídos hasta el número del tracker y se queda con el mayor entre el tracker y la app ([SyncChapterProgressWithTrack.kt](../../../app/src/main/java/eu/kanade/domain/track/interactor/SyncChapterProgressWithTrack.kt)). Minfus lo extiende a AniList y MyAnimeList para las obras vinculadas.
 
 ## Qué lo hace distinto
 
@@ -87,7 +87,7 @@ Eso fija dos condiciones de diseño: el índice de títulos tiene que estar arma
 4. **Leer en la página vinculada** desde el capítulo que marcan AniList y MyAnimeList. Lo que leas actualiza tu entrada y los dos trackers.
 5. **Capítulos nuevos en las páginas vinculadas:** la actualización de la biblioteca también revisa las páginas vinculadas y te avisa ("hay 3 más en MangaKakalot").
 6. **"Seguir leyendo" elige la página más adelantada** entre las vinculadas.
-7. **Unir los duplicados que ya tenés:** si la biblioteca ya tiene la misma obra guardada desde dos páginas, Minfus lo detecta y te ofrece unirlas en una sola entrada vinculada. Queda como principal la que tiene más capítulos. Mihon ya encuentra esos pares por título o por ID de tracker ([manga.sq](../../data/src/main/sqldelight/tachiyomi/data/manga.sq)).
+7. **Unir los duplicados que ya tenés:** si la biblioteca ya tiene la misma obra guardada desde dos páginas, Minfus lo detecta y te ofrece unirlas en una sola entrada vinculada. Queda como principal la que tiene más capítulos. Mihon ya encuentra esos pares por título o por ID de tracker ([manga.sq](../../../data/src/main/sqldelight/tachiyomi/data/manga.sq)).
 8. **Vínculos en la copia de seguridad:** la copia de seguridad incluye los vínculos, así que sobreviven a un cambio de celular o una reinstalación.
 
 **Queda afuera:**
@@ -98,8 +98,8 @@ Eso fija dos condiciones de diseño: el índice de títulos tiene que estar arma
 
 ## Preguntas abiertas
 
-- **Títulos alternativos de las extensiones:** ¿AsuraScans y MangaKakalot informan títulos alternativos y el ID de AniList (campos nuevos de tachiyomix 1.7, [SManga.kt](../../source-api/src/main/kotlin/eu/kanade/tachiyomi/source/model/SManga.kt))? Si no, el índice depende sobre todo de AniList y MyAnimeList.
+- **Títulos alternativos de las extensiones:** ¿AsuraScans y MangaKakalot informan títulos alternativos y el ID de AniList (campos nuevos de tachiyomix 1.7, [SManga.kt](../../../source-api/src/main/kotlin/eu/kanade/tachiyomi/source/model/SManga.kt))? Si no, el índice depende sobre todo de AniList y MyAnimeList.
 - **Pedidos al actualizar la biblioteca:** revisar las páginas vinculadas suma pedidos por cada vínculo durante la actualización. Hay que ver si conviene limitarlo, por ejemplo solo cuando la página principal no trae capítulos nuevos.
 - **Numeración de capítulos:** tomar el progreso de los trackers evita comparar una página contra otra, pero cada página igual tiene que numerar como AniList y MyAnimeList. Falta definir qué pasa con las páginas que reinician la numeración por temporada o usan otra, y cómo elegir "la más adelantada" en ese caso.
 - **Al unir dos entradas:** qué pasa con las categorías, notas y descargas de la que no queda como principal. Lo define el diseño de la función.
-- **Copia de seguridad compatible con Mihon:** sumar los vínculos a la copia sin que deje de abrirse en Mihon, ni una copia de Mihon en Minfus ([BackupOptions.kt](../../app/src/main/java/eu/kanade/tachiyomi/data/backup/create/BackupOptions.kt)). Lo define la arquitectura.
+- **Copia de seguridad compatible con Mihon:** sumar los vínculos a la copia sin que deje de abrirse en Mihon, ni una copia de Mihon en Minfus ([BackupOptions.kt](../../../app/src/main/java/eu/kanade/tachiyomi/data/backup/create/BackupOptions.kt)). Lo define la arquitectura.
