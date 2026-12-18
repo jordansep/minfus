@@ -1,70 +1,59 @@
-<div align="center">
+# Minfus
 
-<a href="https://mihon.app">
-    <img src="./.github/assets/logo.png" alt="Mihon logo" title="Mihon logo" width="80"/>
-</a>
+> Mihon mi rey, quería ver si podía hacer funcionalidades que me parecieron cool y son más especificas
 
-# Mihon [App](#)
+Lector de manga, webtoons y cómics para Android (8.0 o superior). Es un fork personal de
+[Mihon](https://github.com/mihonapp/mihon) para sumarle integraciones y funciones propias.
 
-### Full-featured reader
-Discover and read manga, webtoons, comics, and more – easier than ever on your Android device.
+## Diferencias con Mihon
 
-[![Discord server](https://img.shields.io/discord/1195734228319617024.svg?label=&labelColor=6A7EC2&color=7389D8&logo=discord&logoColor=FFFFFF)](https://discord.gg/mihon)
-[![GitHub downloads](https://img.shields.io/github/downloads/mihonapp/mihon/total?label=downloads&labelColor=27303D&color=0D1117&logo=github&logoColor=FFFFFF&style=flat)](https://mihon.app/download)
+- Nombre, ícono y color de acento propios.
+- `applicationId` propio (`io.github.jordansep.minfus`): se instala al lado de Mihon sin pisarlo, y cada app guarda sus
+  propios datos. Para pasar la biblioteca, hacé una copia de seguridad en Mihon y restaurala en Minfus.
+- Sin aviso de actualizaciones ni estadísticas de uso: los dos apuntaban a los servidores de Mihon. Se apagan en
+  `gradle.properties`.
 
-[![CI](https://img.shields.io/github/actions/workflow/status/mihonapp/mihon/build.yml?labelColor=27303D)](https://github.com/mihonapp/mihon/actions/workflows/build_push.yml)
-[![License: Apache-2.0](https://img.shields.io/github/license/mihonapp/mihon?labelColor=27303D&color=0877d2)](/LICENSE)
-[![Translation status](https://img.shields.io/weblate/progress/mihon?labelColor=27303D&color=946300)](https://hosted.weblate.org/engage/mihon/)
+## Compilar
 
-## Download
+**En GitHub Actions.** Cada push a `main` y cada pull request corren el workflow *Build & Test*: revisa el formato,
+corre las pruebas y las migraciones de la base y arma el APK. El APK queda en la corrida, en *Artifacts*, como
+`arm64-v8a-<commit>`.
 
-[![Mihon Stable](https://img.shields.io/github/release/mihonapp/mihon.svg?maxAge=3600&label=Stable&labelColor=06599d&color=043b69)](https://mihon.app/download)
-[![Mihon Beta](https://img.shields.io/github/v/release/mihonapp/mihon-preview.svg?maxAge=3600&label=Beta&labelColor=2c2c47&color=1c1c39)](https://mihon.app/download)
+El APK se firma con la clave de depuración del runner, que no es fija. Si cambia entre corridas, un APK nuevo no se
+instala encima del anterior: hacé una copia de seguridad, desinstalá y restaurá. Se arregla guardando una clave fija en
+los secretos del repo.
 
-*Requires Android 8.0 or higher.*
+**En tu compu.** Con Android Studio y JDK 21:
 
-## Features
+```sh
+./gradlew assembleDebug   # APK de prueba en app/build/outputs/apk/debug/
+./gradlew check           # formato, lint, pruebas y migraciones
+```
 
-<div align="left">
+## Traer los cambios de Mihon
 
-* Local reading of content.
-* A configurable reader with multiple viewers, reading directions and other settings.
-* Tracker support: [MangaBaka](https://mangabaka.org), [MyAnimeList](https://myanimelist.net/), [AniList](https://anilist.co/), [Kitsu](https://kitsu.app/), [MangaUpdates](https://mangaupdates.com), [Shikimori](https://shikimori.one), [Bangumi](https://bgm.tv/), and [Hikka](https://hikka.io/) support.
-* Categories to organize your library.
-* Light and dark themes.
-* Schedule updating your library for new chapters.
-* Create backups locally to read offline or to your desired cloud service.
-* Plus much more...
+```sh
+git remote add upstream https://github.com/mihonapp/mihon.git   # una sola vez
+git fetch upstream
+git merge upstream/main
+```
 
-</div>
+Si hay conflictos en este README, en el ícono o en `gradle.properties`, quedate con la versión de Minfus. Para que los
+merges sean fáciles, los cambios propios tocan lo menos posible del código de Mihon: los recursos del ícono conservan
+sus nombres y las funciones nuevas conviene sumarlas en archivos propios.
 
-## Contributing
+## Agentes de IA
 
-[Code of conduct](./CODE_OF_CONDUCT.md) · [Contributing guide](./CONTRIBUTING.md)
+Mihon trae `AGENTS.md` (y `CLAUDE.md`, que lo incluye) con sus reglas para agentes de IA: arquitectura, verificación
+y cómo atribuir los commits. Siguen valiendo acá mientras no las cambies.
 
-Pull requests are welcome. For major changes, please open an issue first to discuss what you would like to change.
+## Aviso
 
-Before reporting a new issue, take a look at the [FAQ](https://mihon.app/docs/faq/general), the [changelog](https://mihon.app/changelogs/) and the already opened [issues](https://github.com/mihonapp/mihon/issues); if you got any questions, join our [Discord server](https://discord.gg/mihon).
+Esta app no aloja contenido ni tiene relación con los sitios de donde lo obtienen las extensiones.
 
+## Licencia
 
-### Repositories
-
-[![mihonapp/website - GitHub](https://github-stats-extended.vercel.app/api/pin/?username=mihonapp&repo=website&bg_color=161B22&text_color=c9d1d9&title_color=0877d2&icon_color=0877d2&border_radius=8&hide_border=true&description_lines_count=2)](https://github.com/mihonapp/website/)
-[![mihonapp/bitmap.kt - GitHub](https://github-stats-extended.vercel.app/api/pin/?username=mihonapp&repo=bitmap.kt&bg_color=161B22&text_color=c9d1d9&title_color=0877d2&icon_color=0877d2&border_radius=8&hide_border=true&description_lines_count=2)](https://github.com/mihonapp/bitmap.kt/)
-
-### Credits
-
-Thank you to all the people who have contributed!
-
-<a href="https://github.com/mihonapp/mihon/graphs/contributors">
-    <img src="https://contrib.rocks/image?repo=mihonapp/mihon" alt="Mihon app contributors" title="Mihon app contributors" width="800"/>
-</a>
-
-### Disclaimer
-
-The developer(s) of this application does not have any affiliation with the content providers available, and this application hosts zero content.
-
-### License
+Apache 2.0, igual que Mihon. Ver [LICENSE](./LICENSE).
 
 <pre>
 Copyright © 2015 Javier Tomás
@@ -82,5 +71,3 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
 </pre>
-
-</div>
