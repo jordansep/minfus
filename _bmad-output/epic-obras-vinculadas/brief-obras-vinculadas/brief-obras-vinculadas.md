@@ -2,7 +2,7 @@
 title: "Obras vinculadas entre extensiones"
 template: brief
 label: "Product Brief"
-version: 1.6.0
+version: 1.7.0
 status: final
 created: "2026-12-18"
 updated: "2026-12-18"
@@ -22,7 +22,7 @@ sources:
 
 En Minfus, tu biblioteca deja de estar atada a una sola página. Cuando la extensión donde leés se atrasa y entrás a otra, tus obras aparecen marcadas mientras scrolleás, con el capítulo en el que ibas. No hay que buscarlas una por una ni migrarlas.
 
-Para lograrlo, Minfus guarda en el teléfono todos los nombres conocidos de cada obra: el tuyo, los de la extensión y los de AniList y MyAnimeList. Con eso compara solo lo que ya está en pantalla, sin pedidos extra a la página. La obra reconocida se vincula a tu entrada, sin duplicados, y tu progreso sale de AniList y MyAnimeList, no de la página. Desde ahí, la biblioteca también busca capítulos nuevos en las páginas vinculadas y "seguir leyendo" te lleva a la que va más adelantada. Si ya tenés alguna obra guardada dos veces, Minfus te ofrece unirlas. Y las obras que seguís en AniList o MyAnimeList pero todavía no agregaste a Minfus también aparecen marcadas, listas para sumarlas a la biblioteca con un toque.
+Para lograrlo, Minfus guarda en el teléfono todos los nombres conocidos de cada obra: el tuyo, los de la extensión y los de AniList y MyAnimeList. Con eso compara solo lo que ya está en pantalla, sin pedidos extra a la página. La obra reconocida se vincula a tu entrada, sin duplicados, y tu progreso sale de AniList y MyAnimeList, no de la página. Desde ahí, la biblioteca también busca capítulos nuevos en las páginas vinculadas y "seguir leyendo" te lleva a la que va más adelantada. Si ya tenés alguna obra guardada dos veces, Minfus te ofrece unirlas. Y las obras que seguís en AniList o MyAnimeList pero todavía no agregaste a Minfus también aparecen marcadas, listas para sumarlas a la biblioteca con un toque. Además, cada obra muestra si está en curso, en hiatus o terminada según AniList y MyAnimeList, y un punto discreto en la portada te avisa cuáles terminaste del todo y cuáles están en pausa.
 
 Ni Mihon ni sus forks hacen esto: todos piden unir o migrar a mano. La versión 1 está lograda si, al entrar a una extensión, tus obras de la primera pantalla ya vienen marcadas sin esperar.
 
@@ -66,6 +66,14 @@ flowchart LR
   - "En seguimiento", si la seguís en las dos, para que el texto quede corto. Minfus sabe que es la misma obra porque AniList informa el ID de MyAnimeList de cada obra.
 
   Al tocar el cartel, la obra se agrega a la biblioteca desde esa extensión, ya vinculada a los trackers donde la seguís y con tu progreso. Las listas se piden al abrir la app y quedan guardadas, así que no suman pedidos a la página.
+- **Estado de publicación desde los trackers.** La ficha de la obra muestra si está en curso, en hiatus, terminada o cancelada según AniList y MyAnimeList, no según la extensión, que muchas veces no lo informa o lo tiene viejo. El estado llega en el mismo pedido que los títulos. Es el estado de la obra original, no el de la traducción.
+
+  Mihon ya lee ese estado, pero solo lo muestra al buscar la obra en el tracker para vincularla, y no lo guarda ([TrackerSearch.kt](../../../app/src/main/java/eu/kanade/presentation/track/TrackerSearch.kt)).
+- **Un punto de estado en la portada.** Minfus le da a cada obra un estado propio, que se ve como un punto chico abajo a la derecha de la portada: visible, pero sin tapar nada.
+  - **Finalizada:** la obra original terminó y leíste todos sus capítulos. "Todos" se cuenta con el total de capítulos del tracker, que Mihon ya guarda, y no con los que tiene la extensión. Así, una traducción atrasada no marca la obra antes de tiempo. Si el tracker no informa el total, no se marca.
+  - **En hiatus:** el tracker informa que la obra está en hiatus, vayas por el capítulo que vayas.
+
+  Es un estado de Minfus: no cambia tus listas en los trackers. Mihon ya pasa la obra a "Completado" en el tracker cuando leés el último capítulo.
 
 ## Qué lo hace distinto
 
@@ -97,6 +105,8 @@ Eso fija dos condiciones de diseño: el índice de títulos tiene que estar arma
 7. **Unir los duplicados que ya tenés:** si la biblioteca ya tiene la misma obra guardada desde dos páginas, Minfus lo detecta y te ofrece unirlas en una sola entrada vinculada. Queda como principal la que tiene más capítulos. Mihon ya encuentra esos pares por título o por ID de tracker ([manga.sq](../../../data/src/main/sqldelight/tachiyomi/data/manga.sq)).
 8. **Vínculos en la copia de seguridad:** la copia de seguridad incluye los vínculos, así que sobreviven a un cambio de celular o una reinstalación.
 9. **Tus listas de AniList y MyAnimeList al scrollear:** las obras de tus listas que no están en la biblioteca también se marcan: "En tu AniList · cap. 34" o "En tu MyAnimeList · cap. 34" si están en una sola, y "En seguimiento · cap. 34" si están en las dos. Con un toque se agregan desde esa extensión, ya vinculadas a esos trackers y con tu progreso. Usa el mismo índice y la misma comparación que el punto 2, así que se construye después de la prueba del prototipo.
+10. **Estado de publicación en la obra:** la ficha muestra el estado que informan AniList y MyAnimeList (en curso, en hiatus, terminada o cancelada).
+11. **Punto de estado en la portada:** un punto chico abajo a la derecha marca las obras "Finalizada" (la original terminó y leíste todos sus capítulos, según el total del tracker) y las "En hiatus".
 
 **Queda afuera:**
 
@@ -112,4 +122,8 @@ Eso fija dos condiciones de diseño: el índice de títulos tiene que estar arma
 - **Numeración de capítulos:** tomar el progreso de los trackers evita comparar una página contra otra, pero cada página igual tiene que numerar como AniList y MyAnimeList. Falta definir qué pasa con las páginas que reinician la numeración por temporada o usan otra, y cómo elegir "la más adelantada" en ese caso.
 - **Al unir dos entradas:** qué pasa con las categorías, notas y descargas de la que no queda como principal. Lo define el diseño de la función.
 - **Qué parte de tus listas:** ¿se marcan todos los estados de AniList y MyAnimeList (leyendo, planeado, en pausa, abandonado, completado) o solo algunos? Una lista larga de planeados puede llenar las extensiones de carteles.
+- **Dónde va el punto:** cuando está activado "Continuar leyendo", Mihon pone ese botón abajo a la derecha de la portada, y en la grilla compacta el título ocupa la parte de abajo. Falta definir dónde va el punto en esos casos y en la vista de lista ([CommonMangaItem.kt](../../../app/src/main/java/eu/kanade/presentation/library/components/CommonMangaItem.kt)).
+- **Otros estados con punto:** ¿las obras canceladas o discontinuadas también llevan punto?
+- **Si los trackers no coinciden en el estado de publicación:** por ejemplo, AniList la da en hiatus y MyAnimeList en curso. Falta decidir cuál vale.
+- **Cada cuánto se actualiza el estado:** una obra en curso puede pasar a hiatus o terminar. Hay que volver a pedírselo a los trackers cada tanto, por ejemplo con la actualización de la biblioteca.
 - **Copia de seguridad compatible con Mihon:** sumar los vínculos a la copia sin que deje de abrirse en Mihon, ni una copia de Mihon en Minfus ([BackupOptions.kt](../../../app/src/main/java/eu/kanade/tachiyomi/data/backup/create/BackupOptions.kt)). Lo define la arquitectura.
