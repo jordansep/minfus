@@ -76,11 +76,7 @@ Cuando la página donde leés se atrasa, el dueño sigue la misma obra en otra p
 ## Notes
 
 - Decision: 2026-12-18 — la épica se detalla historia por historia; las líneas de las historias 2 a 5 se suman al llegar a cada una, porque sus preguntas abiertas siguen sin cerrar.
-- Assumption: deshacer el aviso o desvincular cuenta como responder No (E02-REQ-06).
-- Assumption: tocar una extensión en "También en:" abre esa página (E02-REQ-08).
-- Assumption: mantener apretada una página vinculada al explorar abre tu obra, para no crear una segunda entrada (E02-REQ-13, INV-3).
-- Assumption: una página vinculada se marca firme aunque su título solo coincida como posible (E02-REQ-14).
-- Assumption: si tu obra sale de la biblioteca, sus vínculos dejan de valer, y vuelven si la obra vuelve (E02-REQ-16).
+- Decision: 2026-12-18 — el dueño confirmó los supuestos de la historia 1 (E02-REQ-06, 08, 13, 14 y 16); ver su Notes.
 - Open question: pedidos al actualizar la biblioteca con páginas vinculadas, y si conviene limitarlos, por ejemplo solo cuando la principal no trae capítulos nuevos. Bloquea la historia 3.
 - Open question: numeración de capítulos en páginas que reinician por temporada o numeran distinto, y cómo elegir la más adelantada en ese caso. Bloquea las historias 2 y 3.
 - Open question: copia de seguridad con vínculos que siga abriéndose en Mihon, y una de Mihon en Minfus. Bloquea la historia 5.

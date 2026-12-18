@@ -10,7 +10,7 @@ context:
   - _bmad-output/initiative-obras-vinculadas/tickets/epic-vincular-y-leer/epic-vincular-y-leer.md
   - _bmad-output/initiative-obras-vinculadas/tickets/epic-reconocer-al-scrollear/tickets/story-reconocer-tus-obras-en-cualquier-extension.md
 after: ['1.1']
-refined: false
+refined: true
 hitl: true
 risk: high
 ---
@@ -76,9 +76,6 @@ Verify: Una obra guardada desde AsuraScans, abierta en MangaKakalot, queda vincu
 ## Notes
 
 - Decision: 2026-12-18 — firme se vincula sola al abrirla con aviso y deshacer; posible pregunta con Sí y No; el vínculo se ve y se deshace en las dos fichas; el botón de biblioteca de una página vinculada abre tu obra (elecciones del dueño).
-- Assumption: deshacer o desvincular cuenta como No (E02-REQ-06).
-- Assumption: tocar una extensión en "También en:" abre esa página (E02-REQ-08).
-- Assumption: mantener apretada una página vinculada al explorar abre tu obra (E02-REQ-13).
-- Assumption: una página vinculada se marca firme aunque su título solo coincida como posible (E02-REQ-14).
-- Assumption: si tu obra sale de la biblioteca, sus vínculos dejan de valer y vuelven con ella (E02-REQ-16).
+- Decision: 2026-12-18 — deshacer o desvincular cuenta como No (E02-REQ-06); el toque largo sobre una página vinculada abre tu obra (E02-REQ-13); una página vinculada se marca con el ícono de biblioteca (E02-REQ-14); los vínculos de una obra que sale de la biblioteca quedan guardados y vuelven con ella (E02-REQ-16) (respuestas del dueño).
+- Decision: 2026-12-18 — tocar una extensión en "También en:" abre esa página (E02-REQ-08), aprobado con el plan.
 - Check beyond criteria (risk high): contar las obras y categorías de la biblioteca antes y después de todo el recorrido; tienen que ser las mismas.

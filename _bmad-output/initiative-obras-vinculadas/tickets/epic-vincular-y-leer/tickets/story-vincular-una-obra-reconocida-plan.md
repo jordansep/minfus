@@ -3,8 +3,8 @@ title: 'Link a recognised work when its page is opened'
 type: feature
 ticket: '1'
 created: '2026-12-18'
-status: draft
-baseline_revision: ''
+status: in-progress
+baseline_revision: '20c13d370e27b849b7b35f5737a88f6c1a813f87'
 route: full
 route_source: auto
 risk: high
