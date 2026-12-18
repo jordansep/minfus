@@ -189,6 +189,7 @@ class MainActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         graph.inject(this)
+        graph.titleIndex.start()
         val isLaunch = savedInstanceState == null
 
         // Prevent splash screen showing up on configuration changes
