@@ -1,4 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="possible_match">Posible coincidencia</string>
+    <string name="linked_to_your_work">Vinculada a tu obra</string>
+    <string name="linked_to_your_work_titled">Vinculada a tu obra «%1$s»</string>
+    <string name="linked_also_on">También en:</string>
+    <string name="link_question">¿Es tu obra «%1$s»?</string>
+    <string name="link_answer_yes">Sí</string>
+    <string name="link_answer_no">No</string>
+    <string name="link_undo">Deshacer</string>
+    <string name="link_remove">Desvincular</string>
+    <string name="link_remove_question">¿Desvincular %1$s?</string>
+    <string name="link_remove_consequence">No se va a volver a marcar ni a vincular con esta obra.</string>
 </resources>

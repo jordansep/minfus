@@ -14,22 +14,27 @@ import mihon.app.di.appGraph
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.automirroredrounded.Help
 import mihon.icons.materialsymbols.rounded.CollectionsBookmark
+import tachiyomi.domain.manga.model.Manga
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.Badge
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
- * Marks a browse item whose title matches a library work saved from any extension. Items already in the library from
- * this same extension are left to the existing in-library badge.
+ * Marks a browse item that is linked to a library work, or whose title matches one saved from any extension. Items
+ * already in the library from this same extension are left to the existing in-library badge.
  */
 @Composable
-fun RecognizedWorkBadge(title: String, inLibraryHere: Boolean) {
-    if (inLibraryHere) return
+fun RecognizedWorkBadge(manga: Manga) {
+    if (manga.favorite) return
 
     val context = LocalContext.current
     val titleIndex = remember { context.appGraph.titleIndex }
+    val linkStore = remember { context.appGraph.linkStore }
     val matcher by titleIndex.matcher.collectAsState()
-    val match = remember(matcher, title) { matcher.match(title) } ?: return
+    val links by linkStore.links.collectAsState()
+    val match = remember(matcher, links, manga.source, manga.url, manga.title) {
+        links?.let { recognize(matcher, it, manga.toPageRef(), manga.title) }
+    } ?: return
 
     when (match) {
         is TitleMatch.Exact -> FirmMatchBadges(chapter = match.chapter)

@@ -13,6 +13,7 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
 ## [Unreleased]
 ### Added
 - Mark the works in your library while browsing any extension, even ones saved from another extension, with the chapter you reached on AniList or MyAnimeList, or with a question mark when the match is unsure ([@jordansep](https://github.com/jordansep))
+- Link a work you recognise on another extension to the one in your library when you open it, without saving it twice: sure matches link on their own and can be undone, unsure ones ask first, and both pages show the link and can remove it ([@jordansep](https://github.com/jordansep))
 - Add experimental high quality reader renderer (Settings → Advanced → Use high quality renderer) with better image scaling, page transition animations, dual page view and display cutout handling ([@wwww-wwww](https://github.com/wwww-wwww)) ([#3388](https://github.com/mihonapp/mihon/pull/3388))
   - Match background and transition page colors to the old reader ([@AntsyLich](https://github.com/AntsyLich)) ([#3765](https://github.com/mihonapp/mihon/pull/3765))
   - Support the Fit width, Fit height and Original size scale types and the zoom start position ([@wwww-wwww](https://github.com/wwww-wwww)) ([#3801](https://github.com/mihonapp/mihon/pull/3801))

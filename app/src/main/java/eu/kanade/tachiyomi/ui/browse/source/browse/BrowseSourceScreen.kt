@@ -26,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.navigation3.runtime.result.ResultEffect
@@ -40,6 +41,8 @@ import eu.kanade.tachiyomi.source.online.HttpSource
 import eu.kanade.tachiyomi.ui.browse.source.browse.BrowseSourceViewModel.Listing
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import mihon.app.di.appGraph
 import mihon.core.navigation.CategoryRoute
 import mihon.core.navigation.LocalAssistUrl
 import mihon.core.navigation.LocalNavigator
@@ -98,6 +101,8 @@ fun BrowseSourceScreen(
     val scope = rememberCoroutineScope()
     val haptic = LocalHapticFeedback.current
     val uriHandler = LocalUriHandler.current
+    val context = LocalContext.current
+    val linkStore = remember { context.appGraph.linkStore }
     val snackbarHostState = remember { SnackbarHostState() }
 
     val onHelpClick = { uriHandler.openUri(LocalSource.HELP_URL) }
@@ -217,9 +222,14 @@ fun BrowseSourceScreen(
             onMangaClick = { navigator.push(MangaRoute(it.id, true)) },
             onMangaLongClick = { manga ->
                 scope.launch(Dispatchers.IO) {
+                    val linkedWork = linkStore.linkedWork(manga)
                     val duplicates = viewModel.getDuplicateLibraryManga(manga)
                     when {
                         manga.favorite -> viewModel.setDialog(BrowseSourceViewModel.Dialog.RemoveManga(manga))
+                        // Opens your work instead, so a linked page never becomes a second library entry
+                        linkedWork != null -> withContext(Dispatchers.Main) {
+                            navigator.push(MangaRoute(linkedWork.mangaId))
+                        }
                         duplicates.isNotEmpty() -> viewModel.setDialog(
                             BrowseSourceViewModel.Dialog.AddDuplicateManga(manga, duplicates),
                         )

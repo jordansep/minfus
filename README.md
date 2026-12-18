@@ -15,6 +15,9 @@ Lector de manga, webtoons y cómics para Android (8.0 o superior). Es un fork pe
 - Reconoce tus obras al explorar cualquier extensión, aunque las hayas guardado desde otra: las marca con el ícono
   de biblioteca y el capítulo en el que vas en AniList o MyAnimeList, o con un signo de pregunta si la coincidencia es
   dudosa.
+- Al abrir una obra reconocida, la vincula a la que tenés en la biblioteca, sin guardarla dos veces: si la coincidencia
+  es segura se vincula sola y podés deshacerlo, y si es dudosa te pregunta. Las dos fichas muestran el vínculo y
+  permiten quitarlo.
 
 ## Compilar
 

@@ -3,7 +3,7 @@ title: 'Link a recognised work when its page is opened'
 type: feature
 ticket: '1'
 created: '2026-12-18'
-status: draft
+status: built
 baseline_revision: '20c13d370e27b849b7b35f5737a88f6c1a813f87'
 route: full
 route_source: auto
@@ -80,21 +80,21 @@ Owner answers after the first review (2026-12-18): downloading on a linked page 
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `app/src/main/java/minfus/linked/TitleMatcher.kt` -- add `page: PageRef` and display `title` to `TitleEntry`; add `entry(mangaId)` and `entry(page)` lookups -- links resolve to library works by source and URL
-- [ ] `app/src/main/java/minfus/linked/TitleIndex.kt` -- fill `page` and `title` -- feeds the lookups
-- [ ] `app/src/main/java/minfus/linked/WorkLinks.kt` -- new: `PageRef`, `WorkLinks` (linked pages with their title, refusals) with `link`, `unlink`, `refuse`, `workOf`, `pagesOf`; `recognize()` for badges and `pageLinkState()` (`None`, `Work`, `Linked`, `Firm`, `Possible`) for the manga page -- pure, unit-tested logic
-- [ ] `app/src/main/java/minfus/linked/LinkStore.kt` -- new Metro singleton: `StateFlow<WorkLinks?>`, null until `filesDir/minfus/links.json` is read off the main thread; changes wait for that read; `localMangaId(page)` finds or inserts the page row; `linkedWork(manga)`; `linkedMangaIds: StateFlow<Set<Long>>`, the database ids of linked pages whose work is in the library -- persistence and lookups for UI
-- [ ] `app/src/main/java/minfus/linked/LinkedWorkSection.kt` -- new composables: the "También en:" row with a chip per page (tap opens, close icon asks to unlink) and the "Vinculada a tu obra «X»" row with an unlink button that asks too; `LinkPrompts`: auto-link with undo snackbar in a coroutine scope remembered by `LinkPrompts` itself, and the Sí/No dialog; no link state while links are still null -- the manga page UI
-- [ ] `app/src/main/java/minfus/linked/RecognizedWorkBadge.kt` and its 4 call sites -- take the `Manga` and use `recognize()` -- refusals and links change the badge
-- [ ] `app/src/main/java/eu/kanade/presentation/manga/MangaScreen.kt` -- add `isInLibrary` and a `linkedWorkSection` slot, shown under `MangaActionRow` in both layouts
-- [ ] `app/src/main/java/eu/kanade/tachiyomi/ui/manga/MangaScreen.kt` -- wire state, slot, prompts; library button opens your work on a linked page
-- [ ] `app/src/main/java/eu/kanade/tachiyomi/ui/browse/source/browse/BrowseSourceScreen.kt` -- long press on a linked page opens your work
-- [ ] `app/src/main/java/eu/kanade/tachiyomi/ui/manga/MangaViewModel.kt` -- skip the "Add to library?" download prompt on a linked page
-- [ ] `app/src/main/java/eu/kanade/presentation/history/components/HistoryItem.kt`, `.../history/HistoryScreen.kt` -- `isInLibrary` parameter decides the heart; the screen passes favorite or in `linkedMangaIds`
-- [ ] `app/src/main/java/mihon/app/di/AppGraph.kt` -- expose `linkStore`
-- [ ] `i18n/.../{base,es}/strings_minfus.xml` -- linked, linked to «%1$s», is this your work «%1$s», also on, unlink, undo, yes, no, "Unlink %1$s?" and its consequence
-- [ ] `app/src/test/java/minfus/linked/WorkLinksTest.kt` -- every matrix row's logic plus JSON round trip; adjust `TitleMatcherTest` to the new `TitleEntry`
-- [ ] `CHANGELOG.md`, `README.md` -- one line each, plain words
+- [x] `app/src/main/java/minfus/linked/TitleMatcher.kt` -- add `page: PageRef` and display `title` to `TitleEntry`; add `entry(mangaId)` and `entry(page)` lookups -- links resolve to library works by source and URL
+- [x] `app/src/main/java/minfus/linked/TitleIndex.kt` -- fill `page` and `title` -- feeds the lookups
+- [x] `app/src/main/java/minfus/linked/WorkLinks.kt` -- new: `PageRef`, `WorkLinks` (linked pages with their title, refusals) with `link`, `unlink`, `refuse`, `workOf`, `pagesOf`; `recognize()` for badges and `pageLinkState()` (`None`, `Work`, `Linked`, `Firm`, `Possible`) for the manga page -- pure, unit-tested logic
+- [x] `app/src/main/java/minfus/linked/LinkStore.kt` -- new Metro singleton: `StateFlow<WorkLinks?>`, null until `filesDir/minfus/links.json` is read off the main thread; changes wait for that read; `localMangaId(page)` finds or inserts the page row; `linkedWork(manga)`; `linkedMangaIds: StateFlow<Set<Long>>`, the database ids of linked pages whose work is in the library -- persistence and lookups for UI
+- [x] `app/src/main/java/minfus/linked/LinkedWorkSection.kt` -- new composables: the "También en:" row with a chip per page (tap opens, close icon asks to unlink) and the "Vinculada a tu obra «X»" row with an unlink button that asks too; `LinkPrompts`: auto-link with undo snackbar in a coroutine scope remembered by `LinkPrompts` itself, and the Sí/No dialog; no link state while links are still null -- the manga page UI
+- [x] `app/src/main/java/minfus/linked/RecognizedWorkBadge.kt` and its 4 call sites -- take the `Manga` and use `recognize()` -- refusals and links change the badge
+- [x] `app/src/main/java/eu/kanade/presentation/manga/MangaScreen.kt` -- add `isInLibrary` and a `linkedWorkSection` slot, shown under `MangaActionRow` in both layouts
+- [x] `app/src/main/java/eu/kanade/tachiyomi/ui/manga/MangaScreen.kt` -- wire state, slot, prompts; library button opens your work on a linked page
+- [x] `app/src/main/java/eu/kanade/tachiyomi/ui/browse/source/browse/BrowseSourceScreen.kt` -- long press on a linked page opens your work
+- [x] `app/src/main/java/eu/kanade/tachiyomi/ui/manga/MangaViewModel.kt` -- skip the "Add to library?" download prompt on a linked page
+- [x] `app/src/main/java/eu/kanade/presentation/history/components/HistoryItem.kt`, `.../history/HistoryScreen.kt` -- `isInLibrary` parameter decides the heart; the screen passes favorite or in `linkedMangaIds`
+- [x] `app/src/main/java/mihon/app/di/AppGraph.kt` -- expose `linkStore`
+- [x] `i18n/.../{base,es}/strings_minfus.xml` -- linked, linked to «%1$s», is this your work «%1$s», also on, unlink, undo, yes, no, "Unlink %1$s?" and its consequence
+- [x] `app/src/test/java/minfus/linked/WorkLinksTest.kt` -- every matrix row's logic plus JSON round trip; adjust `TitleMatcherTest` to the new `TitleEntry`
+- [x] `CHANGELOG.md`, `README.md` -- one line each, plain words
 
 **Acceptance Criteria:**
 - WHEN the link file is missing, Minfus shall start with no links.
@@ -111,6 +111,10 @@ Owner answers after the first review (2026-12-18): downloading on a linked page 
 - Minfus strings for undo, yes and no are prefixed `link_` so a future Mihon `action_undo` can't clash.
 - Matrix audit: every row's logic has a test in `WorkLinksTest` (14) and the matcher keeps its 18; recreating a cleared page row and reading an unreadable file go through Android APIs, so they're checked by reading the code and on the phone.
 - `./gradlew check`: BUILD SUCCESSFUL, no compiler warnings, app lint 0 errors, 103 warnings, 1 hint, as before.
+- Loop 1: reapplied the kept patch, then made the plan's amendments. `LinkStore.links` is null until the file is read and changes take the read links under the mutex; the manga page, badge, long press and download prompt treat null as "nothing known yet". `LinkPrompts` remembers the snackbar scope. Both unlink buttons open `UnlinkDialog`. `MangaViewModel` takes `LinkStore` and skips the download prompt on a linked page. `HistoryItem` takes `isInLibrary`, and `HistoryScreen` fills it from `linkedMangaIds` (`collectAsStateWithLifecycle`, since the screen's `collectAsState` import is the preference one). `linkedPagesInLibrary` is pure and tested (15 tests now).
+- Loop 1 `./gradlew check`: BUILD SUCCESSFUL, no compiler warnings, app lint 0 errors, 103 warnings, 1 hint, as before.
+
+- Review pass 2 patches, applied directly: `unrefusedMatch` ignores a page matching itself, `pageLinkState`'s `Work` list and `linkedPagesInLibrary` leave out linked pages saved in the library, `LinkStore.start()` replaces `init` and runs from `MainActivity.onCreate`, and `linkedMangaIds` starts eagerly. `WorkLinksTest` has 17 tests.
 
 ## Plan Change Log
 
@@ -127,6 +131,20 @@ Pass 1 (quick lens): 2 high, 2 medium, 1 low, 0 false, 0 maybe-false. Routes: 2 
 | Downloading on a linked page still offers "Add to library?", and History's heart still adds a linked page, leaving a second entry (INV-3) | medium | intent_gap | `MangaViewModel.kt:705-714` prompts when `!isFavorited` and calls `toggleFavorite()`; `HistoryItem.kt:93` → `HistoryViewModel.addFavorite` adds any non-library row. What each should do on a linked page isn't settled by the intent. |
 | The unlink icon in "También en:" is an 18 dp target inside a chip that opens the page, and unlinking is permanent (E02-REQ-08, E02-REQ-10) | medium | intent_gap | `Modifier.size(InputChipDefaults.IconSize).clickable`; `unlink` also refuses the page, with no undo. Confirming first or a larger target is the owner's call. |
 | The acceptance criterion asks for a warning when the file is missing, but a missing file is every fresh install | low | bad_plan | `read()` returns empty without logging when the file doesn't exist; the criterion, not the code, is wrong. Fix: reword it to warn only on an unreadable file. |
+
+Pass 2 (quick lens, after loop 1): 1 high, 1 medium, 7 low, 0 false, 0 maybe-false. Routes: 4 patch, 5 rejected. No row matched a pass-1 row.
+
+| Finding | Verdict | Route | Evidence |
+|---|---|---|---|
+| Removing your work from the library while its page is open can link the work to itself (E02-REQ-15, E02-REQ-16) | high | patch | The manga flow and `TitleIndex`'s library flow both react to the removal, and nothing orders them; in any frame where the page is no longer a favourite but the matcher still holds it, `unrefusedMatch` matches the page's own entry, the state turns `Firm(W)` and `AutoLink` writes `link(W.page, W.title, W.page)`. Fix: `unrefusedMatch` ignores a match whose work is the page itself; tested. |
+| The auto-link fires on any change into `Firm` while a page is shown, not only when it's opened, such as removing W1 while a duplicate W2 stays in the library (E02-REQ-01) | low | rejected | Real, but the page is then a firm match of a library work and is being looked at, which is what the link is for; the snackbar offers undo. Limiting it to the first state seen would add state to every screen. |
+| Answering No to one work hides the page from every other work its title matches (E02-REQ-05) | low | rejected | `TitleMatcher.match` returns one candidate, so a refused candidate leaves none. It needs two different library works with the same title and a No to one of them; trying the others needs the matcher to return every candidate, more than a direct correction. |
+| Right after a cold start the matcher is empty until `TitleIndex` first emits, so a linked page briefly looks unlinked and offers "Agregar a la biblioteca" (INV-3) | low | rejected | `TitleIndex.matcher` starts as `TitleMatcher.EMPTY`, from story 1.1. The window lasts until the library query returns after launch or after the process is restored; adding to the library in it takes a tap in those first moments. Fixing it needs a "not built yet" state in `TitleIndex` and in every reader. Told to the owner. |
+| History shows the heart on linked pages until `linkedMangaIds` first emits, on each first History screen of a session (INV-3, E02-REQ-18) | low | patch | `linkedMangaIds` used `WhileSubscribed` with `emptySet()`, so the ids were only looked up once History subscribed. Fix: `SharingStarted.Eagerly`, with the store started at launch. |
+| Linked pages that are later saved in the library themselves still show in "También en:" and count as linked (E02-REQ-15) | medium | patch | Neither `Work(links.pagesOf(page))` nor `linkedPagesInLibrary` excluded pages in the library. Reached by removing W, adding its linked page P, then re-adding W, or by previewing a migration target (`MigrateSearchScreen` long press pushes `MangaRoute`) and migrating with copy. Fix: both leave out linked pages that are library entries; tested. |
+| Composables write to the link store and insert page rows instead of going through interactors (AGENTS.md) | low | rejected | The approved Code Map puts `LinkStore` behind the composables, as story 1.1 did with `TitleIndex`; it's a Minfus file store, not Mihon's database or a repository, and no caller diverges. Moving it into interactors and the view model is a restructuring, not a direct correction. |
+| Global search's first results of a session can show without marks until the lazily built `LinkStore` reads its file (E01-REQ-04, OKR-1) | low | patch | `RecognizedWorkBadge` draws nothing while links are null, and only `BrowseSourceScreen` built the store before its list. Fix: `LinkStore.start()` reads the file at launch, called from `MainActivity.onCreate` after `titleIndex.start()`, replacing `init`. |
+| The device run AGENTS.md asks for hasn't been done | low | rejected | Names no defect in the code. Reported to the owner as pending: every row of the story's Verification table on the phone with the CI APK, and counting library works and categories before and after. |
 
 ## Design Notes
 

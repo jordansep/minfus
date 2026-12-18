@@ -43,6 +43,7 @@ import mihon.core.metro.IsDebugBuild
 import mihon.data.cache.ChapterCache
 import mihon.domain.extension.interactor.GetExtensionStoreCountAsFlow
 import mihon.domain.extension.repository.ExtensionStoreRepository
+import minfus.linked.LinkStore
 import minfus.linked.TitleIndex
 import nl.adaptivity.xmlutil.serialization.XML
 import tachiyomi.domain.backup.service.BackupPreferences
@@ -123,6 +124,7 @@ interface AppGraph : ViewModelGraph {
     val getExtensionStoreCountAsFlow: GetExtensionStoreCountAsFlow
 
     val titleIndex: TitleIndex
+    val linkStore: LinkStore
 
     @DependencyGraph.Factory
     fun interface Factory {

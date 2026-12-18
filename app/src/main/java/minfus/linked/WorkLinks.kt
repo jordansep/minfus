@@ -1,0 +1,125 @@
+package minfus.linked
+
+import kotlinx.serialization.Serializable
+import tachiyomi.domain.manga.model.Manga
+
+/**
+ * A page of an extension. Source and URL name the same page whatever its database id, which changes when the page's
+ * row is cleared or a backup is restored.
+ */
+@Serializable
+data class PageRef(val sourceId: Long, val url: String)
+
+fun Manga.toPageRef() = PageRef(sourceId = source, url = url)
+
+/** A page joined to a library work, with the page's title to recreate its row if it was cleared. */
+@Serializable
+data class LinkedPage(val page: PageRef, val title: String, val work: PageRef)
+
+/** A page the owner said isn't the given work, by answering No, undoing the link or unlinking it. */
+@Serializable
+data class RefusedPage(val page: PageRef, val work: PageRef)
+
+/** The pages linked to library works, and the pages refused for them. */
+@Serializable
+data class WorkLinks(
+    val linked: List<LinkedPage> = emptyList(),
+    val refused: Set<RefusedPage> = emptySet(),
+) {
+
+    fun workOf(page: PageRef): PageRef? = linked.firstOrNull { it.page == page }?.work
+
+    fun pagesOf(work: PageRef): List<LinkedPage> = linked.filter { it.work == work }
+
+    fun isRefused(page: PageRef, work: PageRef): Boolean = RefusedPage(page, work) in refused
+
+    /** Joins [page] to [work], replacing a link to a work that has since left the library. */
+    fun link(page: PageRef, title: String, work: PageRef): WorkLinks {
+        val otherLinks = linked.filterNot { it.page == page }
+        return copy(linked = otherLinks + LinkedPage(page, title, work))
+    }
+
+    /** Removes the link and refuses the page, so it isn't marked or linked to that work again. */
+    fun unlink(page: PageRef, work: PageRef): WorkLinks {
+        val otherLinks = linked.filterNot { it.page == page && it.work == work }
+        return copy(linked = otherLinks).refuse(page, work)
+    }
+
+    fun refuse(page: PageRef, work: PageRef): WorkLinks = copy(refused = refused + RefusedPage(page, work))
+
+    companion object {
+        val EMPTY = WorkLinks()
+    }
+}
+
+/** What the manga page of a page shows about links. */
+sealed interface PageLinkState {
+
+    data object None : PageLinkState
+
+    /** The page is your work, saved in the library, with the pages linked to it. */
+    data class Work(val linkedPages: List<LinkedPage>) : PageLinkState
+
+    data class Linked(val work: TitleEntry) : PageLinkState
+
+    /** A firm match that isn't linked yet: opening the page links it. */
+    data class Firm(val work: TitleEntry) : PageLinkState
+
+    /** A possible match that isn't linked yet: opening the page asks whether it's the work. */
+    data class Possible(val work: TitleEntry) : PageLinkState
+}
+
+/** How a page seen while browsing relates to the library, once its links and refusals are taken into account. */
+fun recognize(matcher: TitleMatcher, links: WorkLinks, page: PageRef, title: String): TitleMatch? {
+    val linkedWork = linkedWorkOf(matcher, links, page)
+    if (linkedWork != null) return TitleMatch.Exact(linkedWork.mangaId, linkedWork.chapter)
+
+    return unrefusedMatch(matcher, links, page, title)
+}
+
+fun pageLinkState(
+    matcher: TitleMatcher,
+    links: WorkLinks,
+    page: PageRef,
+    title: String,
+    isFavorite: Boolean,
+): PageLinkState {
+    if (isFavorite) return PageLinkState.Work(linkedPagesOutsideLibrary(links.pagesOf(page), matcher))
+
+    val linkedWork = linkedWorkOf(matcher, links, page)
+    if (linkedWork != null) return PageLinkState.Linked(linkedWork)
+
+    val match = unrefusedMatch(matcher, links, page, title) ?: return PageLinkState.None
+    val matchedWork = matcher.workOf(match)
+    return when (match) {
+        is TitleMatch.Exact -> PageLinkState.Firm(matchedWork)
+        is TitleMatch.Possible -> PageLinkState.Possible(matchedWork)
+    }
+}
+
+/**
+ * The linked pages whose work is in the library; the others wait for their work to return. A linked page saved in the
+ * library itself counts as a work of its own instead.
+ */
+fun linkedPagesInLibrary(links: WorkLinks, matcher: TitleMatcher): List<LinkedPage> {
+    val pagesWithWork = links.linked.filter { matcher.entry(it.work) != null }
+    return linkedPagesOutsideLibrary(pagesWithWork, matcher)
+}
+
+private fun linkedPagesOutsideLibrary(linkedPages: List<LinkedPage>, matcher: TitleMatcher): List<LinkedPage> {
+    return linkedPages.filter { matcher.entry(it.page) == null }
+}
+
+/** The work [page] is linked to, while that work is in the library. */
+fun linkedWorkOf(matcher: TitleMatcher, links: WorkLinks, page: PageRef): TitleEntry? {
+    val work = links.workOf(page) ?: return null
+    return matcher.entry(work)
+}
+
+private fun unrefusedMatch(matcher: TitleMatcher, links: WorkLinks, page: PageRef, title: String): TitleMatch? {
+    val match = matcher.match(title) ?: return null
+    val matchedWork = matcher.workOf(match)
+    // A page that just left the library matches itself until the index is rebuilt
+    val isItself = matchedWork.page == page
+    return match.takeUnless { isItself || links.isRefused(page, matchedWork.page) }
+}

@@ -39,6 +39,8 @@ private val HistoryItemHeight = 96.dp
 @Composable
 fun HistoryItem(
     history: HistoryWithRelations,
+    // True when the work is in the library, or the page is linked to a library work
+    isInLibrary: Boolean,
     timeFormatter: DateTimeFormatter,
     onClickCover: () -> Unit,
     onClickResume: () -> Unit,
@@ -89,7 +91,7 @@ fun HistoryItem(
             )
         }
 
-        if (!history.coverData.isMangaFavorite) {
+        if (!isInLibrary) {
             IconButton(onClick = onClickFavorite) {
                 Icon(
                     imageVector = MaterialSymbols.Rounded.Favorite,
@@ -119,6 +121,7 @@ private fun HistoryItemPreviews(
         Surface {
             HistoryItem(
                 history = historyWithRelations,
+                isInLibrary = historyWithRelations.coverData.isMangaFavorite,
                 timeFormatter = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT),
                 onClickCover = {},
                 onClickResume = {},

@@ -67,7 +67,7 @@ private fun BrowseSourceListItem(
         coverAlpha = if (manga.favorite) CommonMangaItemDefaults.BrowseFavoriteCoverAlpha else 1f,
         badge = {
             InLibraryBadge(enabled = manga.favorite)
-            RecognizedWorkBadge(title = manga.title, inLibraryHere = manga.favorite)
+            RecognizedWorkBadge(manga = manga)
         },
         onLongClick = onLongClick,
         onClick = onClick,
