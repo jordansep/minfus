@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Obras vinculadas entre extensiones · Brief de Minfus</title>
+<style>
+  :root {
+    --accent: #4A3AA8;
+    --accent-soft: #ECE9FB;
+    --ink: #1D1B26;
+    --muted: #5D5A6B;
+    --line: #DEDBEA;
+    --bg: #FAFAFC;
+    --card: #FFFFFF;
+    --warn: #8A5A00;
+    --warn-soft: #FFF4DC;
+    --on-accent: #FFFFFF;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --accent: #A99BF0;
+      --accent-soft: #2A2546;
+      --ink: #ECEAF4;
+      --muted: #A9A6B8;
+      --line: #34303F;
+      --bg: #15131C;
+      --card: #1E1B27;
+      --warn: #F0C46A;
+      --warn-soft: #33290F;
+      --on-accent: #15131C;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+  }
+  a { color: var(--accent); }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 32px 20px 64px; }
+  header { margin-bottom: 28px; }
+  .kicker { color: var(--accent); font-weight: 600; letter-spacing: .04em; text-transform: uppercase; font-size: 13px; }
+  h1 { font-size: clamp(28px, 5vw, 40px); line-height: 1.15; margin: 6px 0 10px; }
+  .meta { color: var(--muted); font-size: 14px; display: flex; gap: 14px; flex-wrap: wrap; }
+  .pill { background: var(--accent-soft); color: var(--accent); border-radius: 999px; padding: 2px 10px; font-weight: 600; }
+  nav { position: sticky; top: 0; z-index: 2; background: var(--bg); border-bottom: 1px solid var(--line); margin: 0 -20px 24px; padding: 10px 20px; overflow-x: auto; white-space: nowrap; }
+  nav a { text-decoration: none; color: var(--muted); font-size: 14px; margin-right: 16px; }
+  nav a:hover { color: var(--accent); }
+  section { margin: 36px 0; scroll-margin-top: 56px; }
+  h2 { font-size: 22px; margin: 0 0 12px; }
+  .lead { font-size: 18px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; }
+  .goal { border-left: 5px solid var(--accent); }
+  .goal strong { color: var(--accent); }
+  .flow { overflow-x: auto; }
+  .flow svg { width: 100%; min-width: 640px; height: auto; display: block; }
+  .on-accent { fill: var(--on-accent); }
+  .flow figcaption { color: var(--muted); font-size: 14px; margin-top: 8px; }
+  .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  .grid .card h3 { margin: 0 0 6px; font-size: 16px; }
+  .grid .card p { margin: 0; color: var(--muted); font-size: 15px; }
+  ol.scope { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+  ol.scope li { display: grid; grid-template-columns: 34px 1fr; gap: 10px; align-items: start; }
+  .num { width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; font-weight: 700; font-size: 14px; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: .03em; }
+  td.yes { color: var(--accent); font-weight: 700; }
+  .table-wrap { overflow-x: auto; }
+  .out li { color: var(--muted); }
+  .q { background: var(--warn-soft); border-color: transparent; }
+  .q h3 { margin: 0 0 4px; font-size: 16px; color: var(--warn); }
+  .q p { margin: 0; }
+  .tag { font-size: 13px; color: var(--warn); font-weight: 600; }
+  code { font-size: 14px; background: var(--accent-soft); padding: 1px 5px; border-radius: 5px; }
+  footer { margin-top: 48px; color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); padding-top: 16px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="kicker">Minfus · Product Brief</div>
+    <h1>Obras vinculadas entre extensiones</h1>
+    <div class="meta"><span class="pill">Final</span><span>18 de diciembre de 2026</span><span>Fork personal de Mihon</span></div>
+  </header>
+
+  <nav aria-label="Secciones">
+    <a href="#resumen">Resumen</a><a href="#problema">Problema</a><a href="#solucion">Solución</a><a href="#distinto">Qué lo hace distinto</a><a href="#exito">Éxito</a><a href="#alcance">Alcance</a><a href="#preguntas">Preguntas abiertas</a>
+  </nav>
+
+  <section id="resumen">
+    <h2>Resumen</h2>
+    <p class="lead">En Minfus, tu biblioteca deja de estar atada a una sola página. Cuando la extensión donde leés se atrasa y entrás a otra, tus obras aparecen marcadas mientras scrolleás, con el capítulo en el que ibas. No hay que buscarlas una por una ni migrarlas.</p>
+    <p>Minfus guarda en el teléfono todos los nombres conocidos de cada obra: el tuyo, los de la extensión y los de AniList y MyAnimeList. Con eso compara solo lo que ya está en pantalla, sin pedidos extra a la página. La obra reconocida se vincula a tu entrada, sin duplicados, y tu progreso sale de AniList y MyAnimeList, no de la página. Desde ahí, la biblioteca también busca capítulos nuevos en las páginas vinculadas y "seguir leyendo" te lleva a la que va más adelantada. Si ya tenés alguna obra guardada dos veces, Minfus te ofrece unirlas.</p>
+    <div class="card goal"><strong>La versión 1 está lograda si</strong> al entrar a una extensión, tus obras de la primera pantalla ya vienen marcadas sin esperar.</div>
+  </section>
+
+  <section id="problema">
+    <h2>Problema</h2>
+    <p>En Mihon, la biblioteca y el seguimiento están atados a una página, no a la obra. La misma obra en AsuraScans y en MangaKakalot son dos entradas distintas para la app.</p>
+    <p>Cuando Asura no tiene los capítulos nuevos y entrás a MangaKakalot, ninguna de tus 80 obras aparece como "en biblioteca" ni con tu progreso de AniList o MyAnimeList. Hay que buscarlas y abrirlas una por una.</p>
+    <div class="grid">
+      <div class="card"><h3>Aviso de duplicados</h3><p>Solo salta al <em>agregar</em> una obra, por título o ID de tracker. Mirar una extensión no dispara nada. <a href="https://github.com/jordansep/minfus/blob/main/data/src/main/sqldelight/tachiyomi/data/manga.sq">manga.sq</a></p></div>
+      <div class="card"><h3>Migración masiva</h3><p>Busca tus obras en otra página y copia progreso y seguimiento, pero es manual: "Copiar" duplica y "Migrar" saca la obra de la página original. <a href="https://github.com/jordansep/minfus/blob/main/app/src/main/java/mihon/domain/migration/usecases/MigrateMangaUseCase.kt">MigrateMangaUseCase.kt</a></p></div>
+    </div>
+  </section>
+
+  <section id="solucion">
+    <h2>Solución</h2>
+    <p>Minfus reconoce tus obras mientras scrolleás cualquier extensión y las vincula a la entrada que ya tenés, sin crear duplicados.</p>
+    <figure class="card flow" style="margin:16px 0">
+      <svg viewBox="0 0 820 300" role="img" aria-label="Flujo: biblioteca y trackers arman un índice local; las obras visibles se comparan con el índice y reciben un cartel">
+        <defs>
+          <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
+        </defs>
+        <g fill="none" stroke="currentColor" stroke-width="1.6" style="color: var(--muted)">
+          <path d="M190 52 H262" marker-end="url(#arr)"/>
+          <path d="M190 132 H230 V72 H262" marker-end="url(#arr)"/>
+          <path d="M440 60 H500 V112" marker-end="url(#arr)"/>
+          <path d="M190 228 H452" marker-end="url(#arr)"/>
+          <path d="M548 190 H600 V60 H622" marker-end="url(#arr)"/>
+          <path d="M556 228 H622" marker-end="url(#arr)"/>
+          <path d="M548 266 H600 V264 H622" marker-end="url(#arr)"/>
+        </g>
+        <g font-family="system-ui, sans-serif" font-size="15">
+          <rect x="10" y="30" width="180" height="44" rx="10" fill="var(--card)" stroke="var(--line)"/>
+          <text x="100" y="57" text-anchor="middle" fill="var(--ink)">Tus obras en biblioteca</text>
+          <rect x="10" y="110" width="180" height="44" rx="10" fill="var(--card)" stroke="var(--line)"/>
+          <text x="100" y="130" text-anchor="middle" fill="var(--ink)">Títulos de AniList</text>
+          <text x="100" y="147" text-anchor="middle" fill="var(--ink)">y MyAnimeList</text>
+          <rect x="264" y="34" width="176" height="52" rx="10" fill="var(--accent)"/>
+          <text x="352" y="57" text-anchor="middle" class="on-accent" font-weight="600">Índice local</text>
+          <text x="352" y="75" text-anchor="middle" class="on-accent" font-size="13">de títulos</text>
+          <rect x="10" y="206" width="180" height="44" rx="10" fill="var(--card)" stroke="var(--line)"/>
+          <text x="100" y="226" text-anchor="middle" fill="var(--ink)">Obras visibles</text>
+          <text x="100" y="243" text-anchor="middle" fill="var(--ink)">al scrollear</text>
+          <polygon points="502,116 556,228 502,300 448,228" fill="var(--accent-soft)" stroke="var(--accent)"/>
+          <text x="502" y="224" text-anchor="middle" fill="var(--ink)" font-size="13">¿Coincide</text>
+          <text x="502" y="240" text-anchor="middle" fill="var(--ink)" font-size="13">con el índice?</text>
+          <text x="612" y="50" text-anchor="end" fill="var(--muted)" font-size="12">exacto</text>
+          <rect x="624" y="36" width="190" height="48" rx="10" fill="var(--card)" stroke="var(--accent)"/>
+          <text x="719" y="56" text-anchor="middle" fill="var(--ink)" font-size="14">En tu biblioteca,</text>
+          <text x="719" y="74" text-anchor="middle" fill="var(--ink)" font-size="14">con tu progreso</text>
+          <text x="612" y="220" text-anchor="end" fill="var(--muted)" font-size="12">parecido</text>
+          <rect x="624" y="206" width="190" height="44" rx="10" fill="var(--card)" stroke="var(--line)"/>
+          <text x="719" y="226" text-anchor="middle" fill="var(--ink)" font-size="14">"Posible": se</text>
+          <text x="719" y="243" text-anchor="middle" fill="var(--ink)" font-size="14">confirma al abrir</text>
+          <text x="612" y="284" text-anchor="end" fill="var(--muted)" font-size="12">no</text>
+          <text x="630" y="270" fill="var(--muted)" font-size="14">Nada cambia</text>
+        </g>
+      </svg>
+      <figcaption>La comparación es local: sin pedidos a la página ni a los trackers mientras scrolleás.</figcaption>
+    </figure>
+    <div class="grid">
+      <div class="card"><h3>Índice de títulos</h3><p>Por cada obra: tu título, los alternativos de su extensión y los de AniList y MyAnimeList (romaji, inglés, original y sinónimos). A cada tracker se le pide una vez y queda guardado.</p></div>
+      <div class="card"><h3>Reconocer al scrollear</h3><p>Solo las obras que la extensión ya muestra en pantalla se comparan contra el índice. Ningún pedido extra a la página.</p></div>
+      <div class="card"><h3>Carteles</h3><p>Exacto (sin importar mayúsculas ni signos): "en tu biblioteca". Parecido: "posible", que se confirma al abrir, con el ID de AniList o MyAnimeList si la extensión lo informa.</p></div>
+      <div class="card"><h3>Vincular, sin duplicados</h3><p>La obra reconocida queda unida a tu entrada. Sigue siendo una sola obra, que ahora conoce dos páginas.</p></div>
+      <div class="card"><h3>Progreso desde los trackers</h3><p>El capítulo en el que vas sale de AniList y MyAnimeList. Al abrir la obra, se marcan leídos hasta ese número. Lo que leas actualiza tu entrada y los dos trackers. Si no coinciden, vale el mayor y Minfus actualiza el otro.</p></div>
+      <div class="card"><h3>Ya existe a medias</h3><p>Mihon hace esa sincronización solo con Komga, Kavita y Suwayomi. Minfus la extiende a AniList y MyAnimeList para las obras vinculadas. <a href="https://github.com/jordansep/minfus/blob/main/app/src/main/java/eu/kanade/domain/track/interactor/SyncChapterProgressWithTrack.kt">SyncChapterProgressWithTrack.kt</a></p></div>
+    </div>
+  </section>
+
+  <section id="distinto">
+    <h2>Qué lo hace distinto</h2>
+    <div class="table-wrap card" style="padding:6px 12px">
+      <table>
+        <thead><tr><th></th><th>Reconoce al scrollear</th><th>Une páginas</th><th>Sin duplicados</th></tr></thead>
+        <tbody>
+          <tr><td>Mihon</td><td>No: avisa solo al agregar</td><td>Migrando a mano</td><td>Copiar duplica; Migrar reemplaza</td></tr>
+          <tr><td>TachiyomiSY y Komikku <span class="tag">según sus README</span></td><td>No</td><td>A mano</td><td>Una vez unidas a mano</td></tr>
+          <tr><td><strong>Minfus</strong></td><td class="yes">Sí, solo lo que está en pantalla</td><td class="yes">Solo, al reconocer</td><td class="yes">Sí</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Con 80 obras, encontrarlas en una página nueva pasa de buscarlas una por una a verlas marcadas al pasar. Y como no hay búsquedas extra, no se arriesgan bloqueos de la página.</p>
+  </section>
+
+  <section id="para-quien">
+    <h2>Para quién es</h2>
+    <p>El dueño de Minfus: lee unas 80 obras, las sigue en AniList y MyAnimeList, y salta de extensión cuando la suya se atrasa. Lo ideal para él: abrir MangaKakalot, ver de entrada cuáles de sus obras están ahí y en qué capítulo iba, y seguir leyendo sin buscar nada.</p>
+  </section>
+
+  <section id="exito">
+    <h2>Criterio de éxito</h2>
+    <div class="card goal"><strong>Marcadas sin esperar:</strong> al entrar a una extensión, las obras de tu biblioteca que aparecen en la primera pantalla ya vienen marcadas en el mismo momento en que carga la lista, sin una espera extra.</div>
+    <p>Eso fija dos condiciones de diseño: el índice de títulos tiene que estar armado <em>antes</em> de abrir la extensión, y la comparación tiene que ser local, sin pedidos a la página ni a los trackers mientras scrolleás.</p>
+  </section>
+
+  <section id="alcance">
+    <h2>Alcance de la versión 1</h2>
+    <ol class="scope">
+      <li><span class="num">1</span><div><strong>Índice de títulos</strong> de cada obra: tu título, los alternativos de la extensión y los de AniList y MyAnimeList, guardados en el teléfono.</div></li>
+      <li><span class="num">2</span><div><strong>Reconocer al scrollear o buscar</strong> en cualquier extensión, con cartel firme o "posible".</div></li>
+      <li><span class="num">3</span><div><strong>Vincular sin duplicados.</strong> Las "posibles" se confirman antes de unirse.</div></li>
+      <li><span class="num">4</span><div><strong>Leer en la página vinculada</strong> desde el capítulo que marcan AniList y MyAnimeList. Lo que leas actualiza tu entrada y los dos trackers.</div></li>
+      <li><span class="num">5</span><div><strong>Capítulos nuevos en las páginas vinculadas:</strong> la actualización de la biblioteca también las revisa y te avisa ("hay 3 más en MangaKakalot").</div></li>
+      <li><span class="num">6</span><div><strong>"Seguir leyendo" elige la página más adelantada</strong> entre las vinculadas.</div></li>
+      <li><span class="num">7</span><div><strong>Unir los duplicados que ya tenés:</strong> si la misma obra ya está guardada desde dos páginas, Minfus lo detecta y te ofrece unirlas en una sola entrada vinculada.</div></li>
+    </ol>
+    <h3 style="margin-top:22px;font-size:16px">Queda afuera</h3>
+    <ul class="out">
+      <li>Revisar una extensión entera buscando tus obras. Solo se compara lo que aparece en pantalla.</li>
+      <li>Migrar o copiar obras, que ya existe en Mihon y sigue igual.</li>
+      <li>Otros trackers, además de AniList y MyAnimeList.</li>
+    </ul>
+  </section>
+
+  <section id="preguntas">
+    <h2>Preguntas abiertas</h2>
+    <div class="grid">
+      <div class="card q"><h3>Títulos alternativos de las extensiones</h3><p>¿AsuraScans y MangaKakalot informan títulos alternativos y el ID de AniList (campos nuevos de tachiyomix 1.7)? Si no, el índice depende sobre todo de AniList y MyAnimeList. <a href="https://github.com/jordansep/minfus/blob/main/source-api/src/main/kotlin/eu/kanade/tachiyomi/source/model/SManga.kt">SManga.kt</a></p></div>
+      <div class="card q"><h3>Pedidos al actualizar la biblioteca</h3><p>Revisar las páginas vinculadas suma pedidos por cada vínculo. Quizás conviene hacerlo solo cuando la página principal no trae capítulos nuevos.</p></div>
+      <div class="card q"><h3>Numeración de capítulos</h3><p>Cada página tiene que numerar como AniList y MyAnimeList. Falta definir qué pasa con las que reinician por temporada, y cómo elegir "la más adelantada" en ese caso.</p></div>
+      <div class="card q"><h3>Al unir dos entradas</h3><p>Cuál queda como principal y qué pasa con sus categorías, notas y descargas.</p></div>
+      <div class="card q"><h3>Dónde guardar los vínculos</h3><p>Fuera de la base de datos de Mihon, para no chocar con sus cambios en cada actualización. <span class="tag">Supuesto: un almacenamiento propio de Minfus alcanza; lo decide la arquitectura.</span></p></div>
+    </div>
+  </section>
+
+  <footer>Documento fuente: <code>brief-obras-vinculadas.md</code> · Plantilla Product Brief 1.4.0 de BMad · Fuentes: código de Mihon en Minfus y los README de TachiyomiSY y Komikku.</footer>
+</div>
+</body>
+</html>
