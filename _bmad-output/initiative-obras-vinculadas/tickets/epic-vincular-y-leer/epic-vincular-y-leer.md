@@ -29,6 +29,32 @@ Cuando la página donde leés se atrasa, el dueño sigue la misma obra en otra p
 - **INV-2 — Almacenamiento propio:** heredado de la iniciativa.
 - **INV-3 — Sin duplicados:** heredado de la iniciativa.
 
+## Requirements
+
+- **E02-REQ-01 — Vincular la firme:** CUANDO abrís una página con marca firme, Minfus deberá vincularla a tu obra.
+- **E02-REQ-02 — Aviso con deshacer:** CUANDO Minfus vincula una página por su cuenta, deberá mostrar el aviso "Vinculada a tu obra" con la opción de deshacer.
+- **E02-REQ-03 — Confirmar la posible:** CUANDO abrís una página con marca posible, Minfus deberá preguntar "¿Es tu obra «X»?" con las opciones Sí y No.
+- **E02-REQ-04 — Sí:** CUANDO respondés Sí, Minfus deberá vincular la página a esa obra.
+- **E02-REQ-05 — No:** CUANDO respondés No, Minfus deberá dejar de preguntar por esa página y de marcarla con esa obra.
+- **E02-REQ-06 — Deshacer o desvincular:** CUANDO deshacés el aviso o desvinculás una página, Minfus deberá dejar de vincularla y de marcarla con esa obra, como con No.
+- **E02-REQ-07 — También en:** CUANDO abrís tu obra, Minfus deberá mostrar "También en:" con la extensión de cada página vinculada.
+- **E02-REQ-08 — Abrir desde También en:** CUANDO tocás una extensión en "También en:", Minfus deberá abrir esa página.
+- **E02-REQ-09 — Vinculada a:** CUANDO abrís una página vinculada, Minfus deberá mostrar "Vinculada a tu obra «X»".
+- **E02-REQ-10 — Desvincular desde las dos:** Minfus deberá permitir desvincular una página desde tu obra y desde la página vinculada.
+- **E02-REQ-11 — Ya en tu biblioteca:** CUANDO abrís una página vinculada, el botón de biblioteca deberá mostrar que la obra ya está en tu biblioteca.
+- **E02-REQ-12 — Abrir tu obra:** CUANDO tocás el botón de biblioteca de una página vinculada, Minfus deberá abrir tu obra en vez de agregar la página.
+- **E02-REQ-13 — Mantener apretada al explorar:** CUANDO mantenés apretada una página vinculada al explorar, Minfus deberá abrir tu obra en vez de agregarla.
+- **E02-REQ-14 — Marca de la vinculada:** CUANDO una página está vinculada, Minfus deberá marcarla al explorar con el ícono de biblioteca y tu capítulo.
+- **E02-REQ-15 — Tu propia página:** SI abrís la página guardada en tu biblioteca, ENTONCES Minfus no deberá vincularla ni preguntar.
+- **E02-REQ-16 — Obra fuera de la biblioteca:** SI tu obra ya no está en la biblioteca, ENTONCES Minfus deberá dejar de tratar sus páginas como vinculadas.
+
+## Story Coverage Matrix
+
+| Story | Chunky Vertical Slice | Requirements Covered | Binding Invariants | OKRs Moved |
+| --- | --- | --- | --- | --- |
+| **S1** | Vincular una obra reconocida al abrirla, verla y deshacerla desde las dos fichas | E02-REQ-01 a E02-REQ-16 | INV-2, INV-3 | — |
+| **S2–S5** | Se detallan al llegar a cada historia | — | INV-2, INV-3 | — |
+
 ## Done when
 
 - Una obra guardada desde AsuraScans y reconocida en MangaKakalot queda vinculada, y la biblioteca sigue mostrando una sola entrada (INV-3).
@@ -49,6 +75,12 @@ Cuando la página donde leés se atrasa, el dueño sigue la misma obra en otra p
 
 ## Notes
 
+- Decision: 2026-12-18 — la épica se detalla historia por historia; las líneas de las historias 2 a 5 se suman al llegar a cada una, porque sus preguntas abiertas siguen sin cerrar.
+- Assumption: deshacer el aviso o desvincular cuenta como responder No (E02-REQ-06).
+- Assumption: tocar una extensión en "También en:" abre esa página (E02-REQ-08).
+- Assumption: mantener apretada una página vinculada al explorar abre tu obra, para no crear una segunda entrada (E02-REQ-13, INV-3).
+- Assumption: una página vinculada se marca firme aunque su título solo coincida como posible (E02-REQ-14).
+- Assumption: si tu obra sale de la biblioteca, sus vínculos dejan de valer, y vuelven si la obra vuelve (E02-REQ-16).
 - Open question: pedidos al actualizar la biblioteca con páginas vinculadas, y si conviene limitarlos, por ejemplo solo cuando la principal no trae capítulos nuevos. Bloquea la historia 3.
 - Open question: numeración de capítulos en páginas que reinician por temporada o numeran distinto, y cómo elegir la más adelantada en ese caso. Bloquea las historias 2 y 3.
 - Open question: copia de seguridad con vínculos que siga abriéndose en Mihon, y una de Mihon en Minfus. Bloquea la historia 5.
