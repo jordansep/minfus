@@ -14,7 +14,7 @@ lenses_ran: [quick]
 review_loop_iteration: 1
 followup_review_recommended: false
 context:
-  - _bmad-output/epic-obras-vinculadas/prototype-plan-reconocimiento/prototype-plan-reconocimiento.md
+  - _bmad-output/initiative-obras-vinculadas/prototype-plan-reconocimiento/prototype-plan-reconocimiento.md
 warnings: [oversized]
 deferred: []
 ---

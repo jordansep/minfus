@@ -12,6 +12,9 @@ Lector de manga, webtoons y cómics para Android (8.0 o superior). Es un fork pe
   propios datos. Para pasar la biblioteca, hacé una copia de seguridad en Mihon y restaurala en Minfus.
 - Sin aviso de actualizaciones ni estadísticas de uso: los dos apuntaban a los servidores de Mihon. Se apagan en
   `gradle.properties`.
+- Reconoce tus obras al explorar cualquier extensión, aunque las hayas guardado desde otra: las marca con el ícono
+  de biblioteca y el capítulo en el que vas en AniList o MyAnimeList, o con un signo de pregunta si la coincidencia es
+  dudosa.
 
 ## Compilar
 

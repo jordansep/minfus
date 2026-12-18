@@ -1,5 +1,6 @@
 package minfus.linked
 
+import eu.kanade.presentation.util.formatChapterNumber
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
@@ -135,21 +136,23 @@ class TitleMatcherTest {
     }
 
     @Test
-    fun `shows the furthest chapter read on the trackers`() {
+    fun `keeps the furthest chapter read on the trackers`() {
         val matcher = matcherOf(TitleEntry(1, listOf("Solo Leveling"), furthestChapter(listOf(57.0, 55.5))))
 
         val match = matcher.match("Solo Leveling")
 
         match shouldBe TitleMatch.Exact(1, chapter = 57.0)
-        match?.label shouldBe "En tu biblioteca · cap. 57"
-        TitleMatch.Exact(1, chapter = 55.5).label shouldBe "En tu biblioteca · cap. 55.5"
     }
 
     @Test
-    fun `shows no chapter when the trackers have no progress`() {
+    fun `badges show whole chapters without decimals`() {
+        formatChapterNumber(57.0) shouldBe "57"
+        formatChapterNumber(55.5) shouldBe "55.5"
+    }
+
+    @Test
+    fun `keeps no chapter when the trackers have no progress`() {
         furthestChapter(listOf(0.0)).shouldBeNull()
         furthestChapter(emptyList()).shouldBeNull()
-        TitleMatch.Exact(1, chapter = null).label shouldBe "En tu biblioteca"
-        TitleMatch.Possible(1).label shouldBe "¿Posible?"
     }
 }

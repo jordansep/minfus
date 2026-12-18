@@ -1,0 +1,25 @@
+# Épicas de la iniciativa, en orden de construcción. El orden entre historias de distintas épicas está en Notes de la iniciativa.
+
+[[epic]]
+id = 1
+slug = "epic-reconocer-al-scrollear"
+title = "Reconocer tus obras al scrollear"
+description = "Al scrollear o buscar en cualquier extensión, tus obras y las de tus listas de AniList y MyAnimeList aparecen marcadas con un ícono y tu capítulo."
+covers = ["CAP-1"]
+okrs = ["OKR-1", "OKR-2"]
+
+[[epic]]
+id = 2
+slug = "epic-vincular-y-leer"
+title = "Vincular y leer entre páginas"
+description = "Una obra reconocida queda vinculada a tu entrada sin duplicarla, y desde ahí leés, recibís capítulos nuevos y seguís leyendo en cualquiera de sus páginas."
+covers = ["CAP-2"]
+after = [{ epic = 1, needs = "el reconocimiento de obras al scrollear" }]
+
+[[epic]]
+id = 3
+slug = "epic-estado-de-publicacion"
+title = "Estado de publicación"
+description = "La ficha de cada obra muestra el estado de publicación de AniList y MyAnimeList, y la portada lleva un punto para las finalizadas, en hiatus y canceladas."
+covers = ["CAP-3"]
+after = [{ epic = 1, needs = "el pedido de títulos a los trackers del índice" }]
