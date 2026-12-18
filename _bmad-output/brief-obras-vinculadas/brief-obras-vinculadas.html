@@ -157,7 +157,7 @@
       <div class="card"><h3>Índice de títulos</h3><p>Por cada obra: tu título, los alternativos de su extensión y los de AniList y MyAnimeList (romaji, inglés, original y sinónimos). A cada tracker se le pide una vez y queda guardado.</p></div>
       <div class="card"><h3>Reconocer al scrollear</h3><p>Solo las obras que la extensión ya muestra en pantalla se comparan contra el índice. Ningún pedido extra a la página.</p></div>
       <div class="card"><h3>Carteles</h3><p>Exacto (sin importar mayúsculas ni signos): "en tu biblioteca". Parecido: "posible", que se confirma al abrir, con el ID de AniList o MyAnimeList si la extensión lo informa.</p></div>
-      <div class="card"><h3>Vincular, sin duplicados</h3><p>La obra reconocida queda unida a tu entrada. Sigue siendo una sola obra, que ahora conoce dos páginas.</p></div>
+      <div class="card"><h3>Vincular, sin duplicados</h3><p>La obra reconocida queda unida a tu entrada. Sigue siendo una sola obra, que ahora conoce dos páginas. Los vínculos se guardan en el celular, en un almacenamiento propio de Minfus, separado de la base de Mihon.</p></div>
       <div class="card"><h3>Progreso desde los trackers</h3><p>El capítulo en el que vas sale de AniList y MyAnimeList. Al abrir la obra, se marcan leídos hasta ese número. Lo que leas actualiza tu entrada y los dos trackers. Si no coinciden, vale el mayor y Minfus actualiza el otro.</p></div>
       <div class="card"><h3>Ya existe a medias</h3><p>Mihon hace esa sincronización solo con Komga, Kavita y Suwayomi. Minfus la extiende a AniList y MyAnimeList para las obras vinculadas. <a href="https://github.com/jordansep/minfus/blob/main/app/src/main/java/eu/kanade/domain/track/interactor/SyncChapterProgressWithTrack.kt">SyncChapterProgressWithTrack.kt</a></p></div>
     </div>
@@ -198,7 +198,7 @@
       <li><span class="num">4</span><div><strong>Leer en la página vinculada</strong> desde el capítulo que marcan AniList y MyAnimeList. Lo que leas actualiza tu entrada y los dos trackers.</div></li>
       <li><span class="num">5</span><div><strong>Capítulos nuevos en las páginas vinculadas:</strong> la actualización de la biblioteca también las revisa y te avisa ("hay 3 más en MangaKakalot").</div></li>
       <li><span class="num">6</span><div><strong>"Seguir leyendo" elige la página más adelantada</strong> entre las vinculadas.</div></li>
-      <li><span class="num">7</span><div><strong>Unir los duplicados que ya tenés:</strong> si la misma obra ya está guardada desde dos páginas, Minfus lo detecta y te ofrece unirlas en una sola entrada vinculada.</div></li>
+      <li><span class="num">7</span><div><strong>Unir los duplicados que ya tenés:</strong> si la misma obra ya está guardada desde dos páginas, Minfus lo detecta y te ofrece unirlas en una sola entrada vinculada. Queda como principal la que tiene más capítulos.</div></li>
     </ol>
     <h3 style="margin-top:22px;font-size:16px">Queda afuera</h3>
     <ul class="out">
@@ -214,8 +214,8 @@
       <div class="card q"><h3>Títulos alternativos de las extensiones</h3><p>¿AsuraScans y MangaKakalot informan títulos alternativos y el ID de AniList (campos nuevos de tachiyomix 1.7)? Si no, el índice depende sobre todo de AniList y MyAnimeList. <a href="https://github.com/jordansep/minfus/blob/main/source-api/src/main/kotlin/eu/kanade/tachiyomi/source/model/SManga.kt">SManga.kt</a></p></div>
       <div class="card q"><h3>Pedidos al actualizar la biblioteca</h3><p>Revisar las páginas vinculadas suma pedidos por cada vínculo. Quizás conviene hacerlo solo cuando la página principal no trae capítulos nuevos.</p></div>
       <div class="card q"><h3>Numeración de capítulos</h3><p>Cada página tiene que numerar como AniList y MyAnimeList. Falta definir qué pasa con las que reinician por temporada, y cómo elegir "la más adelantada" en ese caso.</p></div>
-      <div class="card q"><h3>Al unir dos entradas</h3><p>Cuál queda como principal y qué pasa con sus categorías, notas y descargas.</p></div>
-      <div class="card q"><h3>Dónde guardar los vínculos</h3><p>Fuera de la base de datos de Mihon, para no chocar con sus cambios en cada actualización. <span class="tag">Supuesto: un almacenamiento propio de Minfus alcanza; lo decide la arquitectura.</span></p></div>
+      <div class="card q"><h3>Al unir dos entradas</h3><p>Qué pasa con las categorías, notas y descargas de la que no queda como principal.</p></div>
+      <div class="card q"><h3>Copias de seguridad</h3><p>Como los vínculos viven fuera de la base de Mihon, su copia de seguridad no los incluye. Si se pierden, se vuelven a reconocer al scrollear, salvo los "posibles" que confirmaste a mano.</p></div>
     </div>
   </section>
 
