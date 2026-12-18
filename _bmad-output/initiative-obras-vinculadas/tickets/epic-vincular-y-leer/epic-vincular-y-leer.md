@@ -47,12 +47,15 @@ Cuando la página donde leés se atrasa, el dueño sigue la misma obra en otra p
 - **E02-REQ-14 — Marca de la vinculada:** CUANDO una página está vinculada, Minfus deberá marcarla al explorar con el ícono de biblioteca y tu capítulo.
 - **E02-REQ-15 — Tu propia página:** SI abrís la página guardada en tu biblioteca, ENTONCES Minfus no deberá vincularla ni preguntar.
 - **E02-REQ-16 — Obra fuera de la biblioteca:** SI tu obra ya no está en la biblioteca, ENTONCES Minfus deberá dejar de tratar sus páginas como vinculadas.
+- **E02-REQ-17 — Descargar en la vinculada:** CUANDO descargás un capítulo en una página vinculada, Minfus no deberá ofrecer agregarla a la biblioteca.
+- **E02-REQ-18 — Historial sin agregar:** CUANDO el historial muestra una página vinculada, Minfus no deberá mostrar su botón de agregar a la biblioteca.
+- **E02-REQ-19 — Confirmar desvincular:** CUANDO pedís desvincular una página, Minfus deberá pedir confirmación antes de desvincularla.
 
 ## Story Coverage Matrix
 
 | Story | Chunky Vertical Slice | Requirements Covered | Binding Invariants | OKRs Moved |
 | --- | --- | --- | --- | --- |
-| **S1** | Vincular una obra reconocida al abrirla, verla y deshacerla desde las dos fichas | E02-REQ-01 a E02-REQ-16 | INV-2, INV-3 | — |
+| **S1** | Vincular una obra reconocida al abrirla, verla y deshacerla desde las dos fichas | E02-REQ-01 a E02-REQ-19 | INV-2, INV-3 | — |
 | **S2–S5** | Se detallan al llegar a cada historia | — | INV-2, INV-3 | — |
 
 ## Done when
@@ -76,7 +79,7 @@ Cuando la página donde leés se atrasa, el dueño sigue la misma obra en otra p
 ## Notes
 
 - Decision: 2026-12-18 — la épica se detalla historia por historia; las líneas de las historias 2 a 5 se suman al llegar a cada una, porque sus preguntas abiertas siguen sin cerrar.
-- Decision: 2026-12-18 — el dueño confirmó los supuestos de la historia 1 (E02-REQ-06, 08, 13, 14 y 16); ver su Notes.
+- Decision: 2026-12-18 — el dueño confirmó los supuestos de la historia 1 (E02-REQ-06, 08, 13, 14 y 16), y sumó E02-REQ-17 a 19 tras la revisión; ver su Notes.
 - Open question: pedidos al actualizar la biblioteca con páginas vinculadas, y si conviene limitarlos, por ejemplo solo cuando la principal no trae capítulos nuevos. Bloquea la historia 3.
 - Open question: numeración de capítulos en páginas que reinician por temporada o numeran distinto, y cómo elegir la más adelantada en ese caso. Bloquea las historias 2 y 3.
 - Open question: copia de seguridad con vínculos que siga abriéndose en Mihon, y una de Mihon en Minfus. Bloquea la historia 5.

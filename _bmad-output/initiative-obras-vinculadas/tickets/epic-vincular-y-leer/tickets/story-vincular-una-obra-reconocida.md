@@ -3,7 +3,7 @@ id: 1
 type: story
 title: "Vincular una obra reconocida"
 parent: epic-vincular-y-leer
-covers: [E02-REQ-01, E02-REQ-02, E02-REQ-03, E02-REQ-04, E02-REQ-05, E02-REQ-06, E02-REQ-07, E02-REQ-08, E02-REQ-09, E02-REQ-10, E02-REQ-11, E02-REQ-12, E02-REQ-13, E02-REQ-14, E02-REQ-15, E02-REQ-16]
+covers: [E02-REQ-01, E02-REQ-02, E02-REQ-03, E02-REQ-04, E02-REQ-05, E02-REQ-06, E02-REQ-07, E02-REQ-08, E02-REQ-09, E02-REQ-10, E02-REQ-11, E02-REQ-12, E02-REQ-13, E02-REQ-14, E02-REQ-15, E02-REQ-16, E02-REQ-17, E02-REQ-18, E02-REQ-19]
 okrs: []
 invariants: [INV-2, INV-3]
 context:
@@ -39,6 +39,9 @@ Al abrir una obra reconocida en otra extensión, queda vinculada a tu entrada de
 - **E02-REQ-14 — Marca de la vinculada:** CUANDO una página está vinculada, Minfus deberá marcarla al explorar con el ícono de biblioteca y tu capítulo.
 - **E02-REQ-15 — Tu propia página:** SI abrís la página guardada en tu biblioteca, ENTONCES Minfus no deberá vincularla ni preguntar.
 - **E02-REQ-16 — Obra fuera de la biblioteca:** SI tu obra ya no está en la biblioteca, ENTONCES Minfus deberá dejar de tratar sus páginas como vinculadas.
+- **E02-REQ-17 — Descargar en la vinculada:** CUANDO descargás un capítulo en una página vinculada, Minfus no deberá ofrecer agregarla a la biblioteca.
+- **E02-REQ-18 — Historial sin agregar:** CUANDO el historial muestra una página vinculada, Minfus no deberá mostrar su botón de agregar a la biblioteca.
+- **E02-REQ-19 — Confirmar desvincular:** CUANDO pedís desvincular una página, Minfus deberá pedir confirmación antes de desvincularla.
 - **Vínculos guardados:** Minfus deberá conservar los vínculos y los No al cerrar y volver a abrir la app.
 - **Textos en dos idiomas:** cada texto nuevo deberá estar en inglés y en castellano en los textos propios de Minfus.
 
@@ -63,6 +66,9 @@ Al abrir una obra reconocida en otra extensión, queda vinculada a tu entrada de
 | E02-REQ-13, INV-3 | Mantener apretada una página vinculada al explorar | Abre tu obra; la biblioteca no suma entradas | Prueba en el celular |
 | E02-REQ-15 | Abrir la página guardada en tu biblioteca | Sin aviso ni pregunta | Prueba en el celular |
 | E02-REQ-16 | Sacar tu obra de la biblioteca y abrir la página vinculada | Sin "Vinculada a"; el botón agrega como en Mihon | Test unitario y prueba en el celular |
+| E02-REQ-17 | Descargar un capítulo en una página vinculada | No aparece "Agregar a la biblioteca" | Prueba en el celular |
+| E02-REQ-18 | Leer una página vinculada y abrir el historial | Su fila no tiene el corazón de agregar | Prueba en el celular |
+| E02-REQ-19 | Tocar desvincular en las dos fichas, cancelar y después confirmar | Cancelar no cambia nada; confirmar desvincula | Prueba en el celular |
 | Vínculos guardados, INV-2 | Vincular, decir No a otra, cerrar y abrir la app | El vínculo y el No siguen; no hay migraciones nuevas | Test unitario y `./gradlew check` |
 
 Verify: Una obra guardada desde AsuraScans, abierta en MangaKakalot, queda vinculada; su ficha en AsuraScans muestra "También en: MangaKakalot" y la biblioteca sigue con una sola entrada.
@@ -78,4 +84,5 @@ Verify: Una obra guardada desde AsuraScans, abierta en MangaKakalot, queda vincu
 - Decision: 2026-12-18 — firme se vincula sola al abrirla con aviso y deshacer; posible pregunta con Sí y No; el vínculo se ve y se deshace en las dos fichas; el botón de biblioteca de una página vinculada abre tu obra (elecciones del dueño).
 - Decision: 2026-12-18 — deshacer o desvincular cuenta como No (E02-REQ-06); el toque largo sobre una página vinculada abre tu obra (E02-REQ-13); una página vinculada se marca con el ícono de biblioteca (E02-REQ-14); los vínculos de una obra que sale de la biblioteca quedan guardados y vuelven con ella (E02-REQ-16) (respuestas del dueño).
 - Decision: 2026-12-18 — tocar una extensión en "También en:" abre esa página (E02-REQ-08), aprobado con el plan.
+- Decision: 2026-12-18 — en una página vinculada, descargar no ofrece agregarla, el historial oculta su corazón y desvincular pide confirmación en las dos fichas (respuestas del dueño a la revisión).
 - Check beyond criteria (risk high): contar las obras y categorías de la biblioteca antes y después de todo el recorrido; tienen que ser las mismas.

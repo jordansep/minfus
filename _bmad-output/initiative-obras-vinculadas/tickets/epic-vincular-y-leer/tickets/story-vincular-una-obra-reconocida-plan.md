@@ -3,15 +3,15 @@ title: 'Link a recognised work when its page is opened'
 type: feature
 ticket: '1'
 created: '2026-12-18'
-status: in-progress
+status: draft
 baseline_revision: '20c13d370e27b849b7b35f5737a88f6c1a813f87'
 route: full
 route_source: auto
 risk: high
-review: ''
-review_source: ''
-lenses_ran: []
-review_loop_iteration: 0
+review: quick
+review_source: pinned
+lenses_ran: [quick]
+review_loop_iteration: 1
 context:
   - _bmad-output/initiative-obras-vinculadas/tickets/epic-vincular-y-leer/tickets/story-vincular-una-obra-reconocida.md
   - _bmad-output/initiative-obras-vinculadas/tickets/epic-vincular-y-leer/epic-vincular-y-leer.md
@@ -22,7 +22,7 @@ context:
 
 ## Intent
 
-**Traces:** E02-REQ-01, E02-REQ-02, E02-REQ-03, E02-REQ-04, E02-REQ-05, E02-REQ-06, E02-REQ-07, E02-REQ-08, E02-REQ-09, E02-REQ-10, E02-REQ-11, E02-REQ-12, E02-REQ-13, E02-REQ-14, E02-REQ-15, E02-REQ-16; INV-2, INV-3
+**Traces:** E02-REQ-01, E02-REQ-02, E02-REQ-03, E02-REQ-04, E02-REQ-05, E02-REQ-06, E02-REQ-07, E02-REQ-08, E02-REQ-09, E02-REQ-10, E02-REQ-11, E02-REQ-12, E02-REQ-13, E02-REQ-14, E02-REQ-15, E02-REQ-16, E02-REQ-17, E02-REQ-18, E02-REQ-19; INV-2, INV-3
 
 **Problem:** Story 1.1 marks your works on other extensions, but opening one of those pages still offers to add it as a second library entry, and nothing remembers that the page is the same work.
 
@@ -31,6 +31,8 @@ context:
 Owner decisions (2026-12-18): firm links itself on open with "Vinculada a tu obra" and undo; possible asks with Sí/No and No stops asking and marking; links shown and removable on both pages; the linked page's library button shows it's in the library and opens your work; Minfus strings go in `strings_minfus.xml` in English and Spanish.
 
 Owner answers to the plan's questions (2026-12-18): undo and unlink count as No (E02-REQ-06); long press on a linked page while browsing opens your work (E02-REQ-13); a linked page shows the library icon and your chapter in browse lists even when its title only matches as possible (E02-REQ-14); a work removed from the library keeps its links on disk, ignored until it returns (E02-REQ-16).
+
+Owner answers after the first review (2026-12-18): downloading on a linked page doesn't offer to add it to the library (E02-REQ-17); History hides the add-to-library heart of a linked page (E02-REQ-18); unlinking asks for confirmation first, on both pages (E02-REQ-19).
 
 ## Boundaries & Constraints
 
@@ -52,7 +54,10 @@ Owner answers to the plan's questions (2026-12-18): undo and unlink count as No 
 | E02-REQ-14 | Linked page in browse | Title only a possible match | Library icon and your chapter | No error expected |
 | E02-REQ-15 | Your own saved page opened | Favorite page | No link, no snackbar, no dialog | No error expected |
 | E02-REQ-16 | Work left the library | Link kept on disk | Page treated as unlinked; link back if the work returns | No error expected |
-| INV-2 | Restart | Links and refusals saved | Both still apply | Unreadable file → no links, logged |
+| E02-REQ-17 | Download a chapter | Linked page | No "Add to library?" snackbar | No error expected |
+| E02-REQ-18 | History row | Linked page that was read | No add-to-library heart | No error expected |
+| E02-REQ-19 | Unlink tapped | Either page | Confirmation dialog; Cancel keeps the link, Unlink removes it | No error expected |
+| INV-2 | Restart | Links and refusals saved | Both still apply, also on a screen opened before anything read the file | Unreadable file → no links, logged |
 
 </frozen-after-approval>
 
@@ -66,7 +71,10 @@ Owner answers to the plan's questions (2026-12-18): undo and unlink count as No 
 - `app/src/main/java/eu/kanade/tachiyomi/ui/browse/source/browse/BrowseSourceScreen.kt:218` -- `onMangaLongClick`: remove / duplicate dialog / add. Global search long press already only opens the page.
 - `app/src/main/java/mihon/app/di/AppGraph.kt:125` -- `val titleIndex: TitleIndex`; add the store beside it.
 - `domain/.../manga/interactor/GetManga.kt` -- `subscribe(url, sourceId): Flow<Manga?>` finds a page row; `NetworkToLocalManga` inserts one. Don't upsert an existing row: its conflict clause overwrites `remote_memo`.
-- `android.util.AtomicFile` -- atomic file writes, as `DownloadCache` uses.
+- `android.util.AtomicFile` -- atomic file writes, as `DownloadCache` uses; `androidx.core.util.readText`/`writeText` wrap it.
+- `app/src/main/java/eu/kanade/tachiyomi/ui/manga/MangaViewModel.kt:705` -- after a download, prompts "Add to library?" when `!isFavorited && !hasPromptedToAddBefore`; Metro assisted view model, so a `LinkStore` constructor parameter is injected.
+- `app/src/main/java/eu/kanade/presentation/history/components/HistoryItem.kt:92` -- shows the heart when `!history.coverData.isMangaFavorite`; `HistoryWithRelations` has `mangaId` but no page URL, so linked rows are found by database id. Called from `HistoryScreen.kt:140` and its own preview.
+- `GetManga.subscribe(url, sourceId)` per linked page gives the database ids reactively, without a schema change.
 - `i18n/src/commonMain/moko-resources/{base,es}/strings_minfus.xml` -- Mihon has no undo, yes or no strings.
 
 ## Tasks & Acceptance
@@ -75,32 +83,58 @@ Owner answers to the plan's questions (2026-12-18): undo and unlink count as No 
 - [ ] `app/src/main/java/minfus/linked/TitleMatcher.kt` -- add `page: PageRef` and display `title` to `TitleEntry`; add `entry(mangaId)` and `entry(page)` lookups -- links resolve to library works by source and URL
 - [ ] `app/src/main/java/minfus/linked/TitleIndex.kt` -- fill `page` and `title` -- feeds the lookups
 - [ ] `app/src/main/java/minfus/linked/WorkLinks.kt` -- new: `PageRef`, `WorkLinks` (linked pages with their title, refusals) with `link`, `unlink`, `refuse`, `workOf`, `pagesOf`; `recognize()` for badges and `pageLinkState()` (`None`, `Work`, `Linked`, `Firm`, `Possible`) for the manga page -- pure, unit-tested logic
-- [ ] `app/src/main/java/minfus/linked/LinkStore.kt` -- new Metro singleton: `StateFlow<WorkLinks>` read from and written to `filesDir/minfus/links.json` off the main thread; `localMangaId(page)` finds or inserts the page row; `linkedWorkId(manga)` -- persistence and lookups for UI
-- [ ] `app/src/main/java/minfus/linked/LinkedWorkSection.kt` -- new composables: the "También en:" row with a chip per page (tap opens, close icon unlinks) and the "Vinculada a tu obra «X»" row with an unlink button; `LinkPrompts`: auto-link with undo snackbar in a screen-scoped coroutine, and the Sí/No dialog -- the manga page UI
+- [ ] `app/src/main/java/minfus/linked/LinkStore.kt` -- new Metro singleton: `StateFlow<WorkLinks?>`, null until `filesDir/minfus/links.json` is read off the main thread; changes wait for that read; `localMangaId(page)` finds or inserts the page row; `linkedWork(manga)`; `linkedMangaIds: StateFlow<Set<Long>>`, the database ids of linked pages whose work is in the library -- persistence and lookups for UI
+- [ ] `app/src/main/java/minfus/linked/LinkedWorkSection.kt` -- new composables: the "También en:" row with a chip per page (tap opens, close icon asks to unlink) and the "Vinculada a tu obra «X»" row with an unlink button that asks too; `LinkPrompts`: auto-link with undo snackbar in a coroutine scope remembered by `LinkPrompts` itself, and the Sí/No dialog; no link state while links are still null -- the manga page UI
 - [ ] `app/src/main/java/minfus/linked/RecognizedWorkBadge.kt` and its 4 call sites -- take the `Manga` and use `recognize()` -- refusals and links change the badge
 - [ ] `app/src/main/java/eu/kanade/presentation/manga/MangaScreen.kt` -- add `isInLibrary` and a `linkedWorkSection` slot, shown under `MangaActionRow` in both layouts
 - [ ] `app/src/main/java/eu/kanade/tachiyomi/ui/manga/MangaScreen.kt` -- wire state, slot, prompts; library button opens your work on a linked page
 - [ ] `app/src/main/java/eu/kanade/tachiyomi/ui/browse/source/browse/BrowseSourceScreen.kt` -- long press on a linked page opens your work
+- [ ] `app/src/main/java/eu/kanade/tachiyomi/ui/manga/MangaViewModel.kt` -- skip the "Add to library?" download prompt on a linked page
+- [ ] `app/src/main/java/eu/kanade/presentation/history/components/HistoryItem.kt`, `.../history/HistoryScreen.kt` -- `isInLibrary` parameter decides the heart; the screen passes favorite or in `linkedMangaIds`
 - [ ] `app/src/main/java/mihon/app/di/AppGraph.kt` -- expose `linkStore`
-- [ ] `i18n/.../{base,es}/strings_minfus.xml` -- linked, linked to «%1$s», is this your work «%1$s», also on, unlink, undo, yes, no
+- [ ] `i18n/.../{base,es}/strings_minfus.xml` -- linked, linked to «%1$s», is this your work «%1$s», also on, unlink, undo, yes, no, "Unlink %1$s?" and its consequence
 - [ ] `app/src/test/java/minfus/linked/WorkLinksTest.kt` -- every matrix row's logic plus JSON round trip; adjust `TitleMatcherTest` to the new `TitleEntry`
 - [ ] `CHANGELOG.md`, `README.md` -- one line each, plain words
 
 **Acceptance Criteria:**
-- WHEN the link file is missing or unreadable, Minfus shall start with no links and log a warning.
+- WHEN the link file is missing, Minfus shall start with no links.
+- WHEN the link file is unreadable, Minfus shall start with no links and log a warning.
 - WHEN a link changes, Minfus shall write the file without blocking the main thread.
 
 ## Implementation Notes
 
+- Implemented directly in the session, without a coding subagent; the owner asked to implement it here.
+- `TitleMatcher` gained `entry(page)` and `workOf(match)`; `TitleMatch` keeps carrying the manga id, so story 1.1's tests only changed how they build entries.
+- `WorkLinks.kt` holds the pure logic (`recognize`, `pageLinkState`, `linkedWorkOf`); `LinkStore` reads the file once, and every change waits for that read so an early link can't be overwritten by it.
+- The small layout shows the section as its own list item (`MangaScreenItem.LINKED_WORK`); the large layout puts it under the action row in its column.
+- Global search's `MangaItem` now takes the `Manga`, since the badge needs its source and URL.
+- Minfus strings for undo, yes and no are prefixed `link_` so a future Mihon `action_undo` can't clash.
+- Matrix audit: every row's logic has a test in `WorkLinksTest` (14) and the matcher keeps its 18; recreating a cleared page row and reading an unreadable file go through Android APIs, so they're checked by reading the code and on the phone.
+- `./gradlew check`: BUILD SUCCESSFUL, no compiler warnings, app lint 0 errors, 103 warnings, 1 hint, as before.
+
 ## Plan Change Log
 
+- 2026-12-18, review pass 1. Findings: the undo snackbar's scope died with the `Firm` branch; prompts acted on empty links before the file was read; the download prompt and History's heart still added linked pages; the unlink target was tiny and permanent; the missing-file criterion asked for a warning on every fresh install. Amended: Code Map (download prompt, History row, page ids), tasks for `LinkStore`, `LinkedWorkSection`, `MangaViewModel` and History, strings, both acceptance criteria on the file, Design Notes on the snackbar scope and unread links. Known-bad states avoided: undo that can't be reached; refused pages linked again after a cold start; a second library entry through a download or History; one mis-tap unlinking a page for good. KEEP: everything else in the reverted code, saved as `/tmp/claude-0/s/903382559982/scratchpad/story-2-1-keep.patch` — the `PageRef`/`WorkLinks` model and its pure functions, `TitleEntry.page`/`title`, the badge's `Manga` parameter and its four call sites, the `isInLibrary` + `linkedWorkSection` slot in both layouts with the `LINKED_WORK` item, the route wiring, the browse long press, the strings, the 14 + 18 tests, and the changelog and README lines.
+
 ## Review Triage Log
+
+Pass 1 (quick lens): 2 high, 2 medium, 1 low, 0 false, 0 maybe-false. Routes: 2 intent_gap, 1 bad_plan, 2 patch (moot until the loopback re-derives the code).
+
+| Finding | Verdict | Route | Evidence |
+|---|---|---|---|
+| `AutoLink`'s `rememberCoroutineScope()` leaves the composition with the `Firm` branch, so the undo snackbar is cancelled as soon as the link lands (E02-REQ-02, E02-REQ-06) | high | patch | `LinkPrompts` composes `AutoLink` only under `is PageLinkState.Firm`; `change()` sets `links.value` first, the state turns `Linked`, `AutoLink` and its scope go; M3 `showSnackbar` clears the snackbar on cancel. Fix: hoist the scope into `LinkPrompts`. |
+| Links start empty and are read asynchronously by a lazily built `LinkStore`, so a refused page computes `Firm` on a cold-started manga screen and gets linked again (E02-REQ-05, E02-REQ-06, INV-2 restart row) | high | patch | `LinkStore` is first built inside `rememberPageLinkState`; `links` is `EMPTY` until `init`'s read; `AutoLink` then calls `link()`, and `change()` applies it after `load()` without re-checking the refusal. Fix: hold links as unknown until read, and show no link state until then. |
+| Downloading on a linked page still offers "Add to library?", and History's heart still adds a linked page, leaving a second entry (INV-3) | medium | intent_gap | `MangaViewModel.kt:705-714` prompts when `!isFavorited` and calls `toggleFavorite()`; `HistoryItem.kt:93` → `HistoryViewModel.addFavorite` adds any non-library row. What each should do on a linked page isn't settled by the intent. |
+| The unlink icon in "También en:" is an 18 dp target inside a chip that opens the page, and unlinking is permanent (E02-REQ-08, E02-REQ-10) | medium | intent_gap | `Modifier.size(InputChipDefaults.IconSize).clickable`; `unlink` also refuses the page, with no undo. Confirming first or a larger target is the owner's call. |
+| The acceptance criterion asks for a warning when the file is missing, but a missing file is every fresh install | low | bad_plan | `read()` returns empty without logging when the file doesn't exist; the criterion, not the code, is wrong. Fix: reword it to warn only on an unreadable file. |
 
 ## Design Notes
 
 Both sides of a link are `PageRef(sourceId, url)`, not manga ids: page rows can be cleared from the database and ids change on restore, so 2.5 can copy the file as is. The page's title is kept so its row can be recreated.
 
-The auto-link snackbar runs in `rememberCoroutineScope()`, not the `LaunchedEffect` that starts it: linking turns the state from `Firm` into `Linked`, which would cancel the effect and dismiss the snackbar.
+The auto-link snackbar runs in a `rememberCoroutineScope()` remembered by `LinkPrompts`, which stays composed for the whole screen, not in the `LaunchedEffect` that starts it nor in anything composed only while the state is `Firm`: linking turns the state into `Linked`, which removes those and would dismiss the snackbar.
+
+Links are null until the file has been read, and nothing shows or acts on links until then: a screen opened before anything else touched the store would otherwise see no refusals and link a refused page again.
 
 `TitleIndex` keeps its own cache write; switching it to `AtomicFile` is outside this story.
 
