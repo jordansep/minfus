@@ -8,7 +8,7 @@ invariants: []
 context: []
 after: []
 assignee: ""
-refined: false
+refined: true
 hitl: true
 risk: low
 severity: P2
@@ -64,7 +64,7 @@ En el celular, el dueño corre las filas de búsqueda a mano, interruptor e inst
 ## Notes
 
 - Decision: 2026-12-19 — el dueño eligió las dos cosas: buscar por otro camino de GitHub que no cuente para el límite, como la página de versiones, y, si también falla, avisar el límite con la hora para volver a buscar.
-- Assumption: es un error suelto, fuera de "Obras vinculadas", y se construye antes de "Leer en la página vinculada".
-- Assumption: por el otro camino, la pantalla de versión nueva muestra las mismas notas de la versión que muestra hoy.
-- Assumption: la búsqueda automática sigue sin mostrar avisos cuando falla, como en Mihon.
-- Assumption: riesgo bajo; si sale mal, el APK se sigue bajando a mano desde la página de la versión.
+- Decision: 2026-12-19 — es un error suelto, fuera de "Obras vinculadas", y se construye antes de "Leer en la página vinculada". Confirmado por el dueño.
+- Decision: 2026-12-19 — por el otro camino, la pantalla de versión nueva muestra las mismas notas de la versión que muestra hoy. Confirmado por el dueño.
+- Decision: 2026-12-19 — la búsqueda automática sigue sin mostrar avisos cuando falla, como en Mihon. Confirmado por el dueño.
+- Decision: 2026-12-19 — riesgo bajo; si sale mal, el APK se sigue bajando a mano desde la página de la versión. Confirmado por el dueño.
