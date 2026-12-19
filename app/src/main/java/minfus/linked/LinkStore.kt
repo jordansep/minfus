@@ -77,7 +77,9 @@ class LinkStore(
     /** Reads the links at launch, so the first pages browsed already show them. Once they're read, calls do nothing. */
     fun start() {
         scope.launch(Dispatchers.IO) {
-            fileMutex.withLock { loadedLinks() }
+            fileMutex.withLock {
+                if (links.value == null) links.value = read()
+            }
         }
     }
 
