@@ -50,4 +50,9 @@ class BasePreferences(
         Preference.appStateKey("skipped_app_update"),
         "",
     )
+
+    val includePrereleaseUpdates: Preference<Boolean> = preferenceStore.getBoolean(
+        "include_prerelease_updates",
+        true,
+    )
 }

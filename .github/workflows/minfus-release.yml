@@ -1,0 +1,97 @@
+name: Minfus release
+on:
+  workflow_run:
+    workflows:
+      - Build & Test
+    types:
+      - completed
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    # Pull requests from a branch named main also report main, so only pushes are released
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+    name: Publish prerelease
+    runs-on: 'ubuntu-26.04'
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          # The tag and the app's version are the commit count
+          fetch-depth: 0
+          # Keeps the write token away from the build; the release step gets it on its own
+          persist-credentials: false
+
+      - name: Get tag name
+        id: tag
+        # A rerun of Build & Test must not turn a promoted release back into a prerelease or replace its APKs
+        run: |
+          tag="r$(git rev-list --count HEAD)"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+          if gh api "repos/${{ github.repository }}/releases/tags/$tag" --silent 2> "$RUNNER_TEMP/release-check.txt"; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          elif grep -q "HTTP 404" "$RUNNER_TEMP/release-check.txt"; then
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          else
+            cat "$RUNNER_TEMP/release-check.txt" >&2
+            exit 1
+          fi
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      - name: Set up JDK
+        if: steps.tag.outputs.exists == 'false'
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          java-version-file: .github/.java-version
+          distribution: temurin
+
+      - name: Set up Gradle
+        if: steps.tag.outputs.exists == 'false'
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+
+      - name: Decode signing keystore
+        if: steps.tag.outputs.exists == 'false'
+        run: echo "$SIGNING_KEY" | base64 -d > "${{ runner.temp }}/minfus.keystore"
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+
+      - name: Build
+        if: steps.tag.outputs.exists == 'false'
+        run: ./gradlew assembleRelease -Pdist=github -Penable-updater=true
+        env:
+          MIHON_GITHUB_RELEASE: true
+          storeFile: ${{ runner.temp }}/minfus.keystore
+          storePassword: ${{ secrets.KEY_STORE_PASSWORD }}
+          keyAlias: ${{ secrets.ALIAS }}
+          keyPassword: ${{ secrets.KEY_PASSWORD }}
+
+      - name: Rename APKs
+        if: steps.tag.outputs.exists == 'false'
+        run: |
+          set -e
+
+          mv app/build/outputs/apk/release/app-universal-release.apk minfus-${{ steps.tag.outputs.tag }}.apk
+          mv app/build/outputs/apk/release/app-arm64-v8a-release.apk minfus-arm64-v8a-${{ steps.tag.outputs.tag }}.apk
+
+      - name: Publish prerelease
+        if: steps.tag.outputs.exists == 'false'
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
+        with:
+          tag_name: ${{ steps.tag.outputs.tag }}
+          name: Minfus ${{ steps.tag.outputs.tag }}
+          target_commitish: ${{ github.event.workflow_run.head_sha }}
+          generate_release_notes: true
+          prerelease: true
+          files: |
+            minfus-${{ steps.tag.outputs.tag }}.apk
+            minfus-arm64-v8a-${{ steps.tag.outputs.tag }}.apk

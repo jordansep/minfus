@@ -6,6 +6,7 @@ import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import eu.kanade.tachiyomi.network.GET
+import eu.kanade.tachiyomi.network.HttpException
 import eu.kanade.tachiyomi.network.NetworkHelper
 import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.network.parseAs
@@ -26,13 +27,12 @@ class ReleaseServiceImpl(
 
     override suspend fun latest(arguments: GetApplicationRelease.Arguments): Release? {
         val release = withContext(Dispatchers.IO) {
-            with(json) {
-                networkService.client
-                    .newCall(GET("https://api.github.com/repos/${arguments.repository}/releases/latest"))
-                    .awaitSuccess()
-                    .parseAs<GithubRelease>()
+            if (arguments.includePrerelease) {
+                getNewestRelease(arguments.repository)
+            } else {
+                getLatestStableRelease(arguments.repository)
             }
-        }
+        } ?: return null
 
         val downloadLink = getDownloadLink(release = release, isFoss = arguments.isFoss) ?: return null
 
@@ -44,6 +44,30 @@ class ReleaseServiceImpl(
             releaseLink = release.releaseLink,
             downloadLink = downloadLink,
         )
+    }
+
+    private suspend fun getNewestRelease(repository: String): GithubRelease? {
+        return with(json) {
+            networkService.client
+                .newCall(GET("https://api.github.com/repos/$repository/releases?per_page=1"))
+                .awaitSuccess()
+                .parseAs<List<GithubRelease>>()
+                .firstOrNull()
+        }
+    }
+
+    private suspend fun getLatestStableRelease(repository: String): GithubRelease? {
+        return try {
+            with(json) {
+                networkService.client
+                    .newCall(GET("https://api.github.com/repos/$repository/releases/latest"))
+                    .awaitSuccess()
+                    .parseAs<GithubRelease>()
+            }
+        } catch (e: HttpException) {
+            // GitHub answers 404 while every release is still a prerelease
+            if (e.code == 404) null else throw e
+        }
     }
 
     private fun getDownloadLink(release: GithubRelease, isFoss: Boolean): String? {

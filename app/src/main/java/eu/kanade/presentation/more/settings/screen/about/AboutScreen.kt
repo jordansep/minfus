@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.domain.ui.UiPreferences
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.more.LogoHeader
+import eu.kanade.presentation.more.settings.widget.SwitchPreferenceWidget
 import eu.kanade.presentation.more.settings.widget.TextPreferenceWidget
 import eu.kanade.presentation.util.rememberIs24HourSystem
 import eu.kanade.tachiyomi.BuildConfig
@@ -60,6 +61,7 @@ import tachiyomi.presentation.core.components.LinkIcon
 import tachiyomi.presentation.core.components.ScrollbarLazyColumn
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.util.collectAsState
 import java.util.Locale
 import kotlin.time.Instant
 
@@ -72,6 +74,7 @@ fun AboutScreen() {
     val navigator = LocalNavigator.current
     var isCheckingUpdates by remember { mutableStateOf(false) }
     val crashLogUtil = remember { context.appGraph.crashLogUtil }
+    val includePrereleaseUpdatesPref = remember { context.appGraph.basePreferences.includePrereleaseUpdates }
     val is24HourSystem = rememberIs24HourSystem()
 
     Scaffold(
@@ -147,9 +150,19 @@ fun AboutScreen() {
                         },
                     )
                 }
+
+                item {
+                    val includePrereleaseUpdates by includePrereleaseUpdatesPref.collectAsState()
+                    SwitchPreferenceWidget(
+                        title = stringResource(MR.strings.pref_include_prerelease_updates),
+                        checked = includePrereleaseUpdates,
+                        onCheckedChanged = includePrereleaseUpdatesPref::set,
+                    )
+                }
             }
 
-            if (!BuildConfig.DEBUG) {
+            // Only the builds published as releases have a release page to link to
+            if (updaterEnabled) {
                 item {
                     TextPreferenceWidget(
                         title = stringResource(MR.strings.whats_new),
@@ -267,13 +280,14 @@ fun getVersionName(buildTime: String?): String {
             }
         }
         else -> {
-            val channel = if (isFossBuildType) "FOSS" else "Stable"
-            "$channel v${BuildConfig.VERSION_NAME}".let {
-                if (buildTime != null) {
-                    "$it ($buildTime)"
-                } else {
-                    it
-                }
+            // Matches the r<commit count> tags of Minfus releases. No "Stable": a build can't know whether its
+            // release gets promoted
+            val version = "r${BuildConfig.COMMIT_COUNT}"
+            val label = if (isFossBuildType) "FOSS $version" else version
+            if (buildTime != null) {
+                "$label ($buildTime)"
+            } else {
+                label
             }
         }
     }
