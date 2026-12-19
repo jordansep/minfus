@@ -197,15 +197,14 @@ class ReleaseServiceImplTest {
     }
 
     @Test
-    fun `On the automatic check, offers a newer stable release from the website when the API is limited`() =
-        runTest {
-            val responses = rateLimitedApi + mapOf(LATEST_STABLE_JSON_URL to ok(release("r815", prerelease = false)))
+    fun `When the API is limited without prereleases, offers a newer stable release from the website`() = runTest {
+        val responses = rateLimitedApi + mapOf(LATEST_STABLE_JSON_URL to ok(release("r815", prerelease = false)))
 
-            val result = createGetApplicationRelease(responses)
-                .await(arguments(installedCount = 800, includePrerelease = false).copy(forceCheck = false))
+        val result = createGetApplicationRelease(responses)
+            .await(arguments(installedCount = 800, includePrerelease = false))
 
-            result.shouldBeInstanceOf<GetApplicationRelease.Result.NewUpdate>().release.version shouldBe "r815"
-        }
+        result.shouldBeInstanceOf<GetApplicationRelease.Result.NewUpdate>().release.version shouldBe "r815"
+    }
 
     @Test
     fun `When the API is limited by a 429, also checks the website`() = runTest {
@@ -229,6 +228,8 @@ class ReleaseServiceImplTest {
             // The newest release predates release.json
             mapOf(FEED_URL to ok(feed("r815"))),
             mapOf(FEED_URL to FakeResponse(500, "")),
+            // The feed lists no release, though the app came from one
+            mapOf(FEED_URL to ok(feed())),
         )
 
         failingWebsites.forEach { website ->
@@ -238,7 +239,7 @@ class ReleaseServiceImplTest {
             }
 
             error.retryAt shouldBe RATE_LIMIT_RESET
-            error.suppressed.single().shouldBeInstanceOf<HttpException>()
+            error.suppressed.single().shouldBeInstanceOf<Exception>()
         }
 
         val stableError = shouldThrow<GitHubRateLimitException> {
@@ -315,7 +316,6 @@ class ReleaseServiceImplTest {
         commitCount = installedCount,
         versionName = "0.21.3",
         repository = REPOSITORY,
-        forceCheck = true,
         includePrerelease = includePrerelease,
     )
 

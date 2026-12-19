@@ -125,17 +125,18 @@ class ReleaseServiceImpl(
         }
     }
 
-    private suspend fun getNewestReleaseFromWebsite(repository: String): GithubRelease? {
+    private suspend fun getNewestReleaseFromWebsite(repository: String): GithubRelease {
         val feed = networkService.client
             .newCall(GET("https://github.com/$repository/releases.atom"))
             .awaitSuccess()
             .body
             .string()
+        // The app was installed from a release, so a feed without one means the website failed
         val newestTag = Jsoup.parse(feed, "", Parser.xmlParser())
             .selectFirst("entry > link")
             ?.attr("href")
             ?.substringAfterLast('/')
-            ?: return null
+            ?: error("GitHub's release feed lists no release")
 
         return with(json) {
             networkService.client
