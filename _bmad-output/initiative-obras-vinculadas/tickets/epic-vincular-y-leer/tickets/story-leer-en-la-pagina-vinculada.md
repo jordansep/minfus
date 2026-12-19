@@ -77,6 +77,6 @@ Verify: Con AniList en el 57 y MyAnimeList en el 55, al abrir la página vincula
 - Decision: 2026-12-19 — leer en la página vinculada marca tu página principal hasta ese número (elección del dueño).
 - Decision: 2026-12-19 — los trackers siguen los ajustes de seguimiento, como en tu obra (elección del dueño).
 - Decision: 2026-12-19 — si AniList y MyAnimeList no coinciden, el más atrasado se pone al día cuando terminás el capítulo siguiente, no al abrir (elección del dueño).
-- Assumption: los capítulos sin grupo cuentan como un mismo grupo, así se detecta una página sin grupos que reinicia por temporada.
-- Assumption: marcar leído a mano en la página vinculada también marca tu página principal (E02-REQ-29).
+- Decision: 2026-12-19 — los capítulos sin grupo cuentan como un mismo grupo, así se detecta una página sin grupos que reinicia por temporada (confirmado por el dueño).
+- Decision: 2026-12-19 — marcar leído a mano en la página vinculada también marca tu página principal (E02-REQ-29, confirmado por el dueño).
 - Check beyond criteria (risk high): mirar AniList y MyAnimeList en la web antes y después del recorrido; ningún tracker baja de capítulo.
