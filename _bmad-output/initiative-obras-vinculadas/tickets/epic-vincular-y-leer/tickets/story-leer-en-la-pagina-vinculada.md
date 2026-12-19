@@ -3,14 +3,14 @@ id: 2
 type: story
 title: "Leer en la página vinculada"
 parent: epic-vincular-y-leer
-covers: [E02-REQ-20, E02-REQ-21, E02-REQ-22, E02-REQ-23, E02-REQ-24, E02-REQ-25, E02-REQ-26, E02-REQ-27, E02-REQ-28, E02-REQ-29, E02-REQ-30, E02-REQ-31, E02-REQ-32]
+covers: [E02-REQ-20, E02-REQ-21, E02-REQ-22, E02-REQ-23, E02-REQ-24, E02-REQ-25, E02-REQ-26, E02-REQ-27, E02-REQ-28, E02-REQ-29, E02-REQ-30, E02-REQ-31, E02-REQ-32, E02-REQ-33]
 okrs: []
 invariants: [INV-2, INV-3]
 context:
   - _bmad-output/initiative-obras-vinculadas/tickets/epic-vincular-y-leer/epic-vincular-y-leer.md
   - _bmad-output/initiative-obras-vinculadas/tickets/epic-vincular-y-leer/tickets/story-vincular-una-obra-reconocida.md
 after: [1]
-refined: false
+refined: true
 hitl: true
 risk: high
 ---
@@ -36,6 +36,7 @@ Cuando abrís tu obra en una página vinculada, sus capítulos ya están leídos
 - **E02-REQ-30 — Trackers al leer:** MIENTRAS "Actualizar progreso al terminar un capítulo" está activado, CUANDO terminás un capítulo en una página vinculada, Minfus deberá subir los trackers a ese número.
 - **E02-REQ-31 — Trackers al marcar a mano:** CUANDO marcás leído a mano un capítulo en una página vinculada, Minfus deberá actualizar los trackers como indica "Actualizar el progreso al marcarlo como leído".
 - **E02-REQ-32 — Sin bajar:** SI el capítulo no supera tu progreso en un tracker, ENTONCES Minfus no deberá cambiar ese tracker.
+- **E02-REQ-33 — Aviso una sola vez:** SI Minfus ya avisó por los números repetidos de una página, ENTONCES no deberá volver a avisarlo al abrirla.
 - **Textos en dos idiomas:** el aviso nuevo deberá estar en inglés y en castellano en los textos propios de Minfus.
 
 ## Invariants & Boundaries
@@ -50,18 +51,24 @@ Cuando abrís tu obra en una página vinculada, sus capítulos ya están leídos
 
 | Case / ID | Input / Condition | Expected Observable Output | Check Method |
 | --- | --- | --- | --- |
-| E02-REQ-20, E02-REQ-21, E02-REQ-22 | AniList en el 57, MyAnimeList en el 55; abrir la página vinculada | Capítulos hasta el 57 leídos; el botón sigue desde el siguiente | Test unitario y prueba en el celular |
-| E02-REQ-23 | Abrir la página vinculada | AniList y MyAnimeList siguen en 57 y 55 | Test unitario y prueba en el celular |
+| E02-REQ-20, E02-REQ-21, E02-REQ-22 | Guardados AniList en 57 y MyAnimeList en 55, aunque en la web ya vayan en 60; abrir la página vinculada | Capítulos hasta el 57 leídos; "Reanudar" abre el 58 | Test unitario y prueba en el celular |
+| E02-REQ-21 | Guardados MyAnimeList en 57 y AniList en 55 | Capítulos hasta el 57 leídos | Test unitario |
+| E02-REQ-20 | Obra seguida solo en AniList, guardada en 57 | Capítulos hasta el 57 leídos | Test unitario |
+| E02-REQ-23 | Abrir la página vinculada con trackers de prueba que fallan si se los llama | Ningún pedido a AniList ni a MyAnimeList; los trackers siguen en 57 y 55 | Test unitario y prueba en el celular |
 | E02-REQ-24 | Obra sin progreso en los trackers | Ningún capítulo marcado | Test unitario |
 | E02-REQ-25 | Página con un capítulo "Extra" sin número | Ese capítulo queda sin leer | Test unitario |
-| E02-REQ-26, E02-REQ-27 | Un mismo grupo tiene dos capítulos 1, por temporadas | Ningún capítulo marcado; aparece el aviso de numeración | Test unitario y prueba en el celular |
+| E02-REQ-26, E02-REQ-27 | Un mismo grupo tiene dos capítulos 1, por temporadas; abrir la página por primera vez | Ningún capítulo marcado; aparece el aviso de numeración | Test unitario y prueba en el celular |
+| E02-REQ-26, E02-REQ-27 | Página sin grupos que reinicia la numeración por temporada | Ningún capítulo marcado; aparece el aviso de numeración | Test unitario |
 | E02-REQ-26 | Dos grupos distintos suben el capítulo 30 | Marca hasta tu capítulo, sin aviso | Test unitario |
-| E02-REQ-28, E02-REQ-30 | Terminar el 58 en la página vinculada, con el ajuste activado | Tu página principal marca hasta el 58 que tenga; los dos trackers pasan al 58 | Prueba en el celular |
-| E02-REQ-30 | Lo mismo, con el ajuste desactivado | Tu página principal se marca; los trackers no cambian | Prueba en el celular |
-| E02-REQ-29, E02-REQ-31 | Marcar a mano el 59, con el ajuste en "preguntar" | Tu página principal marca hasta el 59; Minfus pregunta antes de actualizar los trackers | Prueba en el celular |
+| E02-REQ-33 | Volver a abrir esa página, también después de cerrar y abrir la app | Ningún capítulo marcado; no aparece el aviso | Test unitario y prueba en el celular |
+| E02-REQ-28, E02-REQ-30 | Terminar el 58 en la página vinculada, con "Actualizar progreso al terminar un capítulo" activado | Tu página principal marca hasta el 58 que tenga; los dos trackers pasan al 58 | Prueba en el celular |
+| E02-REQ-30 | Lo mismo, con ese ajuste desactivado | Tu página principal se marca; los trackers no cambian | Prueba en el celular |
+| E02-REQ-29, E02-REQ-31 | Marcar a mano el 59, con "Actualizar el progreso al marcarlo como leído" en "preguntar" | Tu página principal marca hasta el 59; Minfus pregunta antes de actualizar los trackers | Prueba en el celular |
+| E02-REQ-31 | Lo mismo, con ese ajuste en "siempre" | Los trackers pasan al 59 sin preguntar | Test unitario |
+| E02-REQ-31 | Lo mismo, con ese ajuste en "nunca" | Tu página principal se marca; los trackers no cambian ni se pregunta | Test unitario |
 | E02-REQ-32 | Releer el 40 en la página vinculada | Los trackers siguen en su capítulo | Test unitario |
 | INV-3 | Leer y marcar en la página vinculada | La biblioteca no suma entradas | Prueba en el celular |
-
+| INV-2, Textos en dos idiomas | Avisar una vez, cerrar y abrir la app | Lo avisado se guarda fuera de la base de Mihon, sin migraciones nuevas; el aviso está en inglés y en castellano | `./gradlew check` y revisar los textos propios de Minfus |
 Verify: Con AniList en el 57 y MyAnimeList en el 55, al abrir la página vinculada los capítulos hasta el 57 están leídos. Al terminar el 58 ahí, tu página principal lo marca si lo tiene y los dos trackers pasan al 58.
 
 ## References
@@ -79,4 +86,6 @@ Verify: Con AniList en el 57 y MyAnimeList en el 55, al abrir la página vincula
 - Decision: 2026-12-19 — si AniList y MyAnimeList no coinciden, el más atrasado se pone al día cuando terminás el capítulo siguiente, no al abrir (elección del dueño).
 - Decision: 2026-12-19 — los capítulos sin grupo cuentan como un mismo grupo, así se detecta una página sin grupos que reinicia por temporada (confirmado por el dueño).
 - Decision: 2026-12-19 — marcar leído a mano en la página vinculada también marca tu página principal (E02-REQ-29, confirmado por el dueño).
+- Decision: 2026-12-19 — el aviso de numeración sale solo la primera vez que abrís esa página; después Minfus sigue sin marcar, en silencio (E02-REQ-33, elección del dueño).
+- Decision: 2026-12-19 — la verificación suma los casos que propuso la validación: MyAnimeList adelante, un solo tracker, página sin grupos, los ajustes en siempre y nunca, trackers que fallan si se los llama, la base de Mihon y los dos idiomas (aprobado por el dueño).
 - Check beyond criteria (risk high): mirar AniList y MyAnimeList en la web antes y después del recorrido; ningún tracker baja de capítulo.
