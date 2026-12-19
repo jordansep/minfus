@@ -92,6 +92,9 @@ fun MangaScreen(
     onDownloadChapter: ((List<ChapterList.Item>, ChapterDownloadAction) -> Unit)?,
     downloadProgressProvider: (chapterId: Long) -> Int,
     onAddToLibraryClicked: () -> Unit,
+    // True when this page, or the library work it's linked to, is in the library
+    isInLibrary: Boolean,
+    linkedWorkSection: @Composable () -> Unit,
     onWebViewClicked: (() -> Unit)?,
     onWebViewLongClicked: (() -> Unit)?,
     onTrackingClicked: () -> Unit,
@@ -148,6 +151,8 @@ fun MangaScreen(
             onDownloadChapter = onDownloadChapter,
             downloadProgressProvider = downloadProgressProvider,
             onAddToLibraryClicked = onAddToLibraryClicked,
+            isInLibrary = isInLibrary,
+            linkedWorkSection = linkedWorkSection,
             onWebViewClicked = onWebViewClicked,
             onWebViewLongClicked = onWebViewLongClicked,
             onTrackingClicked = onTrackingClicked,
@@ -185,6 +190,8 @@ fun MangaScreen(
             onDownloadChapter = onDownloadChapter,
             downloadProgressProvider = downloadProgressProvider,
             onAddToLibraryClicked = onAddToLibraryClicked,
+            isInLibrary = isInLibrary,
+            linkedWorkSection = linkedWorkSection,
             onWebViewClicked = onWebViewClicked,
             onWebViewLongClicked = onWebViewLongClicked,
             onTrackingClicked = onTrackingClicked,
@@ -225,6 +232,8 @@ private fun MangaScreenSmallImpl(
     onDownloadChapter: ((List<ChapterList.Item>, ChapterDownloadAction) -> Unit)?,
     downloadProgressProvider: (chapterId: Long) -> Int,
     onAddToLibraryClicked: () -> Unit,
+    isInLibrary: Boolean,
+    linkedWorkSection: @Composable () -> Unit,
     onWebViewClicked: (() -> Unit)?,
     onWebViewLongClicked: (() -> Unit)?,
     onTrackingClicked: () -> Unit,
@@ -388,7 +397,7 @@ private fun MangaScreenSmallImpl(
                         contentType = MangaScreenItem.ACTION_ROW,
                     ) {
                         MangaActionRow(
-                            favorite = state.manga.favorite,
+                            favorite = isInLibrary,
                             trackingCount = state.trackingCount,
                             nextUpdate = nextUpdate,
                             isUserIntervalMode = state.manga.fetchInterval < 0,
@@ -399,6 +408,13 @@ private fun MangaScreenSmallImpl(
                             onEditIntervalClicked = onEditIntervalClicked,
                             onEditCategory = onEditCategoryClicked,
                         )
+                    }
+
+                    item(
+                        key = MangaScreenItem.LINKED_WORK,
+                        contentType = MangaScreenItem.LINKED_WORK,
+                    ) {
+                        linkedWorkSection()
                     }
 
                     item(
@@ -459,6 +475,8 @@ fun MangaScreenLargeImpl(
     onDownloadChapter: ((List<ChapterList.Item>, ChapterDownloadAction) -> Unit)?,
     downloadProgressProvider: (chapterId: Long) -> Int,
     onAddToLibraryClicked: () -> Unit,
+    isInLibrary: Boolean,
+    linkedWorkSection: @Composable () -> Unit,
     onWebViewClicked: (() -> Unit)?,
     onWebViewLongClicked: (() -> Unit)?,
     onTrackingClicked: () -> Unit,
@@ -608,7 +626,7 @@ fun MangaScreenLargeImpl(
                             doSearch = onSearch,
                         )
                         MangaActionRow(
-                            favorite = state.manga.favorite,
+                            favorite = isInLibrary,
                             trackingCount = state.trackingCount,
                             nextUpdate = nextUpdate,
                             isUserIntervalMode = state.manga.fetchInterval < 0,
@@ -619,6 +637,7 @@ fun MangaScreenLargeImpl(
                             onEditIntervalClicked = onEditIntervalClicked,
                             onEditCategory = onEditCategoryClicked,
                         )
+                        linkedWorkSection()
                         ExpandableMangaDescription(
                             defaultExpandState = true,
                             description = state.manga.description,

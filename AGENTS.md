@@ -39,6 +39,9 @@ what it is, not an arbitrary variant of the other.
 Base English strings live in `i18n/src/commonMain/moko-resources/base/`. Translations come from Weblate, so don't
 hand-edit the translated locale files.
 
+Weblate doesn't translate Minfus's own strings. They go in `strings_minfus.xml` instead, in `base/` and in `es/`,
+written by hand in both languages.
+
 Every file holding substantial code copied from elsewhere names its source, copyright holders and licence in its header,
 wherever the code lands: `// From <repo url>` for a verbatim copy, or `// Adapted from <repo url>` for code that was
 modified, split or partly taken, followed by `// Copyright <holders>, <licence>`. A file that already has such a header

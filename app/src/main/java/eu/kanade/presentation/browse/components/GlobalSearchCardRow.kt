@@ -18,7 +18,6 @@ import eu.kanade.presentation.library.components.CommonMangaItemDefaults
 import eu.kanade.presentation.library.components.MangaComfortableGridItem
 import minfus.linked.RecognizedWorkBadge
 import tachiyomi.domain.manga.model.Manga
-import tachiyomi.domain.manga.model.MangaCover
 import tachiyomi.domain.manga.model.asMangaCover
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.material.padding
@@ -43,9 +42,7 @@ fun GlobalSearchCardRow(
         items(titles) {
             val title by getManga(it)
             MangaItem(
-                title = title.title,
-                cover = title.asMangaCover(),
-                isFavorite = title.favorite,
+                manga = title,
                 onClick = { onClick(title) },
                 onLongClick = { onLongClick(title) },
             )
@@ -55,22 +52,20 @@ fun GlobalSearchCardRow(
 
 @Composable
 private fun MangaItem(
-    title: String,
-    cover: MangaCover,
-    isFavorite: Boolean,
+    manga: Manga,
     onClick: () -> Unit,
     onLongClick: () -> Unit,
 ) {
     Box(modifier = Modifier.width(96.dp)) {
         MangaComfortableGridItem(
-            title = title,
+            title = manga.title,
             titleMaxLines = 3,
-            coverData = cover,
+            coverData = manga.asMangaCover(),
             coverBadgeStart = {
-                InLibraryBadge(enabled = isFavorite)
-                RecognizedWorkBadge(title = title, inLibraryHere = isFavorite)
+                InLibraryBadge(enabled = manga.favorite)
+                RecognizedWorkBadge(manga = manga)
             },
-            coverAlpha = if (isFavorite) CommonMangaItemDefaults.BrowseFavoriteCoverAlpha else 1f,
+            coverAlpha = if (manga.favorite) CommonMangaItemDefaults.BrowseFavoriteCoverAlpha else 1f,
             onClick = onClick,
             onLongClick = onLongClick,
         )

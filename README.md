@@ -15,6 +15,9 @@ Lector de manga, webtoons y cómics para Android (8.0 o superior). Es un fork pe
 - Reconoce tus obras al explorar cualquier extensión, aunque las hayas guardado desde otra: las marca con el ícono
   de biblioteca y el capítulo en el que vas en AniList o MyAnimeList, o con un signo de pregunta si la coincidencia es
   dudosa.
+- Al abrir una obra reconocida, la vincula a la que tenés en la biblioteca, sin guardarla dos veces: si la coincidencia
+  es segura se vincula sola y podés deshacerlo, y si es dudosa te pregunta. Las dos fichas muestran el vínculo y
+  permiten quitarlo.
 
 ## Compilar
 
@@ -53,6 +56,9 @@ y cómo atribuir los commits. Siguen valiendo acá mientras no las cambies.
 
 Una ya cambió: en Minfus, el autor de cada commit es siempre el dueño del repo y el agente figura siempre como
 coautor, sin importar quién lideró el cambio. Lo que se mande a Mihon sigue sus reglas de atribución.
+
+Otra también: Weblate solo traduce los textos de Mihon, así que los propios de Minfus van en `strings_minfus.xml`,
+escritos a mano en inglés y en castellano.
 
 ## Aviso
 
