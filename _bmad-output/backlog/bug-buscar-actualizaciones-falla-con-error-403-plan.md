@@ -3,14 +3,14 @@ title: 'Buscar actualizaciones por la web de GitHub cuando la API está limitada
 type: bugfix
 ticket: '1'
 created: '2026-12-19'
-status: draft
+status: in-review
 baseline_revision: '433af9db1d065d8ab37b2369e73e1d5b58709faa'
 route: full
 route_source: auto
 risk: low
-review: ''
-review_source: ''
-lenses_ran: []
+review: quick
+review_source: pinned
+lenses_ran: [quick]
 review_loop_iteration: 0
 context: []
 ---
@@ -72,12 +72,12 @@ Probado en vivo desde acá: `releases/latest/download/<archivo>` responde 404 mi
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `domain/src/main/java/tachiyomi/domain/release/model/GitHubRateLimitException.kt` (nuevo) -- `GitHubRateLimitException(val retryAt: Instant)`, con `kotlin.time.Instant` y un KDoc que diga cuándo se lanza. -- El dominio es el único tipo que ven tanto `data` como la UI.
-- [ ] `data/src/main/java/tachiyomi/data/release/ReleaseServiceImpl.kt`, `data/build.gradle.kts` -- Las llamadas a la API lanzan `GitHubRateLimitException` con el reset cuando GitHub responde 403 o 429 con `x-ratelimit-remaining: 0`. `latest()` la atrapa y busca por la web. Con versiones de prueba, toma el tag del primer `entry > link` de `https://github.com/<repo>/releases.atom` y lee `https://github.com/<repo>/releases/download/<tag>/release.json`. Sin ellas, lee `https://github.com/<repo>/releases/latest/download/release.json`, y un 404 significa que no hay estable. Si la web lanza un error, `latest()` relanza la excepción original con ese error como suppressed. `CancellationException` se relanza tal cual. `getDownloadLink` mira solo los assets `.apk`.
-- [ ] `.github/workflows/minfus-release.yml` -- Agregar un paso después de publicar, con el mismo `if`: `gh api repos/<repo>/releases/tags/<tag> > release.json`, después `gh release upload <tag> release.json --repo <repo>`, con `GH_TOKEN: ${{ github.token }}`.
-- [ ] `AboutScreen.kt`, `i18n/src/commonMain/moko-resources/{base,es}/strings_minfus.xml` -- Atrapar `GitHubRateLimitException` antes que `Exception`, mostrar un toast largo con `update_check_rate_limited` y la hora, y registrarlo. EN: "GitHub limited update checks. Try again at %1$s". ES: "GitHub limitó las búsquedas de actualizaciones. Probá de nuevo a las %1$s".
-- [ ] `ReleaseServiceImplTest.kt` -- Una prueba por fila de la matriz, incluido el 403 sin `remaining: 0`. El fake responde a `api.github.com` con 403 y los headers del límite.
-- [ ] `README.md`, `CHANGELOG.md` -- En "Releases y actualizaciones", decir que cada release lleva `release.json` y para qué. En `CHANGELOG.md`, una línea `Fixed` en palabras simples.
+- [x] `domain/src/main/java/tachiyomi/domain/release/model/GitHubRateLimitException.kt` (nuevo) -- `GitHubRateLimitException(val retryAt: Instant)`, con `kotlin.time.Instant` y un KDoc que diga cuándo se lanza. -- El dominio es el único tipo que ven tanto `data` como la UI.
+- [x] `data/src/main/java/tachiyomi/data/release/ReleaseServiceImpl.kt`, `data/build.gradle.kts` -- Las llamadas a la API lanzan `GitHubRateLimitException` con el reset cuando GitHub responde 403 o 429 con `x-ratelimit-remaining: 0`. `latest()` la atrapa y busca por la web. Con versiones de prueba, toma el tag del primer `entry > link` de `https://github.com/<repo>/releases.atom` y lee `https://github.com/<repo>/releases/download/<tag>/release.json`. Sin ellas, lee `https://github.com/<repo>/releases/latest/download/release.json`, y un 404 significa que no hay estable. Si la web lanza un error, `latest()` relanza la excepción original con ese error como suppressed. `CancellationException` se relanza tal cual. `getDownloadLink` mira solo los assets `.apk`.
+- [x] `.github/workflows/minfus-release.yml` -- Agregar un paso después de publicar, con el mismo `if`: `gh api repos/<repo>/releases/tags/<tag> > release.json`, después `gh release upload <tag> release.json --repo <repo>`, con `GH_TOKEN: ${{ github.token }}`.
+- [x] `AboutScreen.kt`, `i18n/src/commonMain/moko-resources/{base,es}/strings_minfus.xml` -- Atrapar `GitHubRateLimitException` antes que `Exception`, mostrar un toast largo con `update_check_rate_limited` y la hora, y registrarlo. EN: "GitHub limited update checks. Try again at %1$s". ES: "GitHub limitó las búsquedas de actualizaciones. Probá de nuevo a las %1$s".
+- [x] `ReleaseServiceImplTest.kt` -- Una prueba por fila de la matriz, incluido el 403 sin `remaining: 0`. El fake responde a `api.github.com` con 403 y los headers del límite.
+- [x] `README.md`, `CHANGELOG.md` -- En "Releases y actualizaciones", decir que cada release lleva `release.json` y para qué. En `CHANGELOG.md`, una línea `Fixed` en palabras simples.
 
 **Acceptance Criteria:**
 - CUANDO el workflow publica un release, ese release deberá llevar `release.json` con la misma respuesta que da la API para él.
@@ -85,6 +85,12 @@ Probado en vivo desde acá: `releases/latest/download/<archivo>` responde 404 mi
 - MIENTRAS `getDownloadLink` elige el APK, `release.json` no deberá reemplazar al APK universal.
 
 ## Implementation Notes
+
+- `ReleaseServiceImpl`: las dos llamadas a la API usan `awaitApiSuccess()`, que lanza `GitHubRateLimitException` con 403 o 429, `x-ratelimit-remaining: 0` y un `x-ratelimit-reset` legible; si falta el reset, sigue siendo `HttpException`. `getReleaseFromWebsite` atrapa todo menos `CancellationException` y relanza la excepción de la API con el error de la web como suppressed.
+- El feed se lee con jsoup en modo XML (`Parser.xmlParser()`), y el tag es lo que sigue a la última `/` del `href` del primer `entry > link`.
+- Pruebas: 10 nuevas. Sobre el `ReleaseServiceImpl` de `baseline_revision` (con solo `GitHubRateLimitException` agregada para compilar) fallan 9 con `HttpException`; la de "403 con consultas restantes" pasa también ahí, porque cuida que ese caso siga igual.
+- El filtro `.apk` no tiene prueba que falle sin él: las pruebas usan el APK FOSS porque `Build.SUPPORTED_ABIS` es null, y la clave `null` del APK universal solo se usa fuera de FOSS. La prueba de instalar sí pone `release.json` entre los assets de la API.
+- No se pudo leer un `releases.atom` real: el proxy de esta sesión también lo bloqueó. El fixture sigue el formato conocido, con los `link` del `feed` antes de las entradas.
 
 ## Plan Change Log
 
