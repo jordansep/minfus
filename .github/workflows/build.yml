@@ -12,6 +12,10 @@ on:
   push:
     branches:
       - main
+    # Every successful push to main publishes a Minfus release, so pushes that change no code don't run
+    paths:
+      - '**'
+      - '!**.md'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}

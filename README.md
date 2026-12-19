@@ -10,8 +10,9 @@ Lector de manga, webtoons y cómics para Android (8.0 o superior). Es un fork pe
 - Nombre, ícono y color de acento propios.
 - `applicationId` propio (`io.github.jordansep.minfus`): se instala al lado de Mihon sin pisarlo, y cada app guarda sus
   propios datos. Para pasar la biblioteca, hacé una copia de seguridad en Mihon y restaurala en Minfus.
-- Sin aviso de actualizaciones ni estadísticas de uso: los dos apuntaban a los servidores de Mihon. Se apagan en
-  `gradle.properties`.
+- Busca actualizaciones en los releases de Minfus, no en los de Mihon, y solo en los APK de esos releases (ver
+  [Releases y actualizaciones](#releases-y-actualizaciones)).
+- Sin estadísticas de uso: apuntaban a los servidores de Mihon. Se apagan en `gradle.properties`.
 - Reconoce tus obras al explorar cualquier extensión, aunque las hayas guardado desde otra: las marca con el ícono
   de biblioteca y el capítulo en el que vas en AniList o MyAnimeList, o con un signo de pregunta si la coincidencia es
   dudosa.
@@ -32,6 +33,63 @@ los secretos del repo.
 ./gradlew assembleDebug   # APK de prueba en app/build/outputs/apk/debug/
 ./gradlew check           # formato, lint, pruebas y migraciones
 ```
+
+## Releases y actualizaciones
+
+Cada push a `main` que pasa *Build & Test* dispara el workflow *Minfus release*, que publica un prerelease
+`r<cantidad de commits>` en [Releases](https://github.com/jordansep/minfus/releases) con dos APK firmados con la clave
+fija: `minfus-arm64-v8a-r<n>.apk`, el de casi cualquier celular, y `minfus-r<n>.apk`, universal. Un push que solo
+cambia archivos `.md` no corre *Build & Test* y no publica nada.
+
+Solo esos APK buscan actualizaciones: al abrir la app y en Más → Acerca de → *Buscar actualizaciones*. Debajo, el
+interruptor *Include prereleases* elige qué se ofrece:
+
+- Prendido, como viene: el release más nuevo, sea prerelease o estable.
+- Apagado: solo releases estables.
+
+La app lee los releases sin token, así que el repo tiene que ser público.
+
+**Al cerrar una épica**, su último prerelease pasa a estable: en Releases, editalo, destildá *Set as a pre-release*,
+tildá *Set as the latest release* y guardá. También se lo podés pedir a Claude.
+
+### Clave de firma
+
+Los releases y los APK de CI se firman con una clave fija, para que cada uno se instale encima del anterior. Se crea una
+sola vez, con `keytool`, que viene con el JDK:
+
+```sh
+keytool -genkeypair -v -keystore minfus.keystore -alias minfus -keyalg RSA -keysize 4096 -validity 10000
+base64 -w 0 minfus.keystore > minfus.keystore.b64   # en macOS: base64 -i minfus.keystore -o minfus.keystore.b64
+```
+
+Creala fuera de la carpeta del repo, para no subirla por error. En GitHub, en Settings → Secrets and variables →
+Actions, guardá cuatro secretos:
+
+| Secreto              | Valor                                                    |
+|----------------------|----------------------------------------------------------|
+| `SIGNING_KEY`        | el contenido de `minfus.keystore.b64`                    |
+| `KEY_STORE_PASSWORD` | la contraseña que pediste a `keytool`                    |
+| `ALIAS`              | `minfus`                                                 |
+| `KEY_PASSWORD`       | la misma contraseña (`keytool` usa una sola por defecto) |
+
+Guardalos antes de mergear a `main`: sin ellos, *Minfus release* falla. Después de guardarlos, se puede volver a
+correr desde *Actions*.
+
+Guardá una copia de `minfus.keystore` y de la contraseña en un lugar seguro, fuera del repo, y borrá
+`minfus.keystore.b64`. Si la clave se pierde, ningún APK nuevo se instala encima del que tengas: hay que volver a hacer
+el paso de abajo con una clave nueva.
+
+### Pasar a la clave fija
+
+Una sola vez: el Minfus que tenés instalado se firmó con una clave de depuración del runner, así que el primer release
+no se instala encima.
+
+1. En Más → Ajustes → Datos y almacenamiento, tocá *Crear una copia de seguridad*.
+2. Desinstalá Minfus.
+3. Instalá `minfus-arm64-v8a-r<n>.apk` del último release.
+4. En Más → Ajustes → Datos y almacenamiento, tocá *Restaurar copia de seguridad*.
+
+Desde ahí, cada release y cada APK de CI se instala encima, con la biblioteca.
 
 ## Traer los cambios de Mihon
 
