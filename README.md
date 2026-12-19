@@ -49,17 +49,6 @@ quedate con la versión de Minfus. Para que los merges sean fáciles, los cambio
 código de Mihon: los recursos del ícono conservan sus nombres y las funciones nuevas conviene sumarlas en archivos
 propios.
 
-## Agentes de IA
-
-Mihon trae `AGENTS.md` (y `CLAUDE.md`, que lo incluye) con sus reglas para agentes de IA: arquitectura, verificación
-y cómo atribuir los commits. Siguen valiendo acá mientras no las cambies.
-
-Una ya cambió: en Minfus, el autor de cada commit es siempre el dueño del repo y el agente figura siempre como
-coautor, sin importar quién lideró el cambio. Lo que se mande a Mihon sigue sus reglas de atribución.
-
-Otra también: Weblate solo traduce los textos de Mihon, así que los propios de Minfus van en `strings_minfus.xml`,
-escritos a mano en inglés y en castellano.
-
 ## Aviso
 
 Esta app no aloja contenido ni tiene relación con los sitios de donde lo obtienen las extensiones.
