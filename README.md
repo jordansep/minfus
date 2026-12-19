@@ -52,6 +52,11 @@ interruptor *Include prereleases* elige qué se ofrece:
 
 La app lee los releases sin token, así que el repo tiene que ser público.
 
+Sin token, la API de GitHub deja hacer 60 consultas por hora desde cada conexión. Cuando se agotan, la app busca por
+la web de GitHub, que no cuenta para ese límite. Por eso el workflow adjunta a cada release un `release.json`: la misma
+respuesta que da la API para ese release, con las mismas notas y los mismos APK, que la app lee desde la web. Si la web
+también falla, Acerca de avisa a qué hora se puede volver a buscar.
+
 **Al cerrar una épica**, su último prerelease pasa a estable: en Releases, editalo, destildá *Set as a pre-release*,
 tildá *Set as the latest release* y guardá. También se lo podés pedir a Claude.
 
