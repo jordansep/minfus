@@ -28,9 +28,11 @@ fun furthestChapter(chaptersRead: Collection<Double>): Double? {
     return chaptersRead.maxOrNull()?.takeIf { it > 0.0 }
 }
 
-/** Every title a library work is known by, and the chapter its trackers say was read. */
+/** A library work: the page it was saved from, every title it's known by, and the chapter its trackers say was read. */
 data class TitleEntry(
     val mangaId: Long,
+    val page: PageRef,
+    val title: String,
     val titles: Collection<String>,
     val chapter: Double?,
 )
@@ -56,7 +58,15 @@ class TitleMatcher(entries: List<TitleEntry>) {
 
     private val wordsByKey: Map<String, Set<String>> = mangaIdsByKey.keys.associateWith { it.split(' ').toSet() }
 
-    private val chapterByMangaId: Map<Long, Double?> = entries.associate { it.mangaId to it.chapter }
+    private val entriesByMangaId: Map<Long, TitleEntry> = entries.associateBy { it.mangaId }
+
+    private val entriesByPage: Map<PageRef, TitleEntry> = entries.associateBy { it.page }
+
+    /** The library work saved from [page], if any. */
+    fun entry(page: PageRef): TitleEntry? = entriesByPage[page]
+
+    /** The library work [match] points to, which this matcher always knows since it made the match. */
+    fun workOf(match: TitleMatch): TitleEntry = entriesByMangaId.getValue(match.mangaId)
 
     fun match(title: String): TitleMatch? {
         val key = normalizeTitle(title)
@@ -66,7 +76,11 @@ class TitleMatcher(entries: List<TitleEntry>) {
         if (mangaIds != null) {
             val mangaId = mangaIds.first()
             val isFirm = mangaIds.size == 1 && key.count { it != ' ' } >= MIN_FIRM_KEY_CHARS
-            return if (isFirm) TitleMatch.Exact(mangaId, chapterByMangaId[mangaId]) else TitleMatch.Possible(mangaId)
+            return if (isFirm) {
+                TitleMatch.Exact(mangaId, entriesByMangaId.getValue(mangaId).chapter)
+            } else {
+                TitleMatch.Possible(mangaId)
+            }
         }
 
         val words = key.split(' ').toSet()

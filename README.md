@@ -16,6 +16,9 @@ Lector de manga, webtoons y cómics para Android (8.0 o superior). Es un fork pe
 - Reconoce tus obras al explorar cualquier extensión, aunque las hayas guardado desde otra: las marca con el ícono
   de biblioteca y el capítulo en el que vas en AniList o MyAnimeList, o con un signo de pregunta si la coincidencia es
   dudosa.
+- Al abrir una obra reconocida, la vincula a la que tenés en la biblioteca, sin guardarla dos veces: si la coincidencia
+  es segura se vincula sola y podés deshacerlo, y si es dudosa te pregunta. Las dos fichas muestran el vínculo y
+  permiten quitarlo.
 
 ## Compilar
 
@@ -103,14 +106,6 @@ Si hay conflictos en este README, en el ícono, en `gradle.properties` o en la s
 quedate con la versión de Minfus. Para que los merges sean fáciles, los cambios propios tocan lo menos posible del
 código de Mihon: los recursos del ícono conservan sus nombres y las funciones nuevas conviene sumarlas en archivos
 propios.
-
-## Agentes de IA
-
-Mihon trae `AGENTS.md` (y `CLAUDE.md`, que lo incluye) con sus reglas para agentes de IA: arquitectura, verificación
-y cómo atribuir los commits. Siguen valiendo acá mientras no las cambies.
-
-Una ya cambió: en Minfus, el autor de cada commit es siempre el dueño del repo y el agente figura siempre como
-coautor, sin importar quién lideró el cambio. Lo que se mande a Mihon sigue sus reglas de atribución.
 
 ## Aviso
 

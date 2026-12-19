@@ -63,6 +63,11 @@ import mihon.core.navigation.TrackInfoDialogRoute
 import mihon.core.navigation.WebViewRoute
 import mihon.feature.migration.dialog.MigrateMangaDialog
 import mihon.presentation.core.util.isTabletUi
+import minfus.linked.LinkPrompts
+import minfus.linked.LinkedWorkSection
+import minfus.linked.PageLinkState
+import minfus.linked.rememberPageLinkState
+import minfus.linked.toPageRef
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.chapter.model.Chapter
 import tachiyomi.domain.manga.model.Manga
@@ -107,6 +112,9 @@ fun MangaScreen(
         }
     }
 
+    val linkState = rememberPageLinkState(successState.manga)
+    val page = successState.manga.toPageRef()
+
     MangaScreen(
         state = successState,
         snackbarHostState = viewModel.snackbarHostState,
@@ -119,12 +127,21 @@ fun MangaScreen(
         onDownloadChapter = viewModel::runChapterDownloadActions.takeIf { !successState.source.isLocalOrStub() },
         downloadProgressProvider = viewModel::getDownloadProgress,
         onAddToLibraryClicked = {
-            if (successState.manga.favorite) {
-                viewModel.showRemoveFromLibraryDialog()
-            } else {
-                viewModel.toggleFavorite()
+            when {
+                // Already in the library through your work, so it opens that rather than adding a second entry
+                linkState is PageLinkState.Linked -> navigator.push(MangaRoute(linkState.work.mangaId))
+                successState.manga.favorite -> viewModel.showRemoveFromLibraryDialog()
+                else -> viewModel.toggleFavorite()
             }
             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+        },
+        isInLibrary = successState.manga.favorite || linkState is PageLinkState.Linked,
+        linkedWorkSection = {
+            LinkedWorkSection(
+                state = linkState,
+                page = page,
+                onOpenManga = { navigator.push(MangaRoute(it)) },
+            )
         },
         onWebViewClicked = {
             openMangaInWebView(
@@ -177,6 +194,13 @@ fun MangaScreen(
         onChapterSelected = viewModel::toggleSelection,
         onAllChapterSelected = viewModel::toggleAllSelection,
         onInvertSelection = viewModel::invertSelection,
+    )
+
+    LinkPrompts(
+        state = linkState,
+        page = page,
+        pageTitle = successState.manga.title,
+        snackbarHostState = viewModel.snackbarHostState,
     )
 
     var showScanlatorsDialog by remember { mutableStateOf(false) }

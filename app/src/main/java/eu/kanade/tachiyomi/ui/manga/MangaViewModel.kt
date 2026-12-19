@@ -78,6 +78,7 @@ import logcat.LogPriority
 import mihon.core.metro.AppCoroutineScope
 import mihon.domain.chapter.interactor.FilterChaptersForDownload
 import mihon.domain.source.interactor.UpdateMangaFromRemote
+import minfus.linked.LinkStore
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.core.common.preference.CheckboxState
 import tachiyomi.core.common.preference.TriState
@@ -144,6 +145,7 @@ class MangaViewModel(
     private val sourceManager: SourceManager,
     private val refreshTracks: RefreshTracks,
     private val coverCache: CoverCache,
+    private val linkStore: LinkStore,
 ) : ViewModel() {
 
     private val subscriberGate = SubscriberGate()
@@ -702,7 +704,9 @@ class MangaViewModel(
             }.join()
             if (startNowId == null) toggleAllSelection(false)
 
-            if (!isFavorited && !hasPromptedToAddBefore) {
+            // A linked page is already in the library through the work it's linked to
+            val isLinked = manga?.let(linkStore::linkedWork) != null
+            if (!isFavorited && !isLinked && !hasPromptedToAddBefore) {
                 hasPromptedToAddBefore = true
                 val result = snackbarHostState.showSnackbar(
                     message = context.stringResource(MR.strings.snack_add_to_library),

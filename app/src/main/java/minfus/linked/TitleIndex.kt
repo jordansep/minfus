@@ -114,6 +114,8 @@ class TitleIndex(
             }
             TitleEntry(
                 mangaId = work.manga.id,
+                page = work.manga.toPageRef(),
+                title = work.manga.title,
                 titles = (listOf(work.manga.title) + work.manga.altTitles + trackTitles).toSet(),
                 chapter = furthestChapter(work.tracks.map { it.lastChapterRead }),
             )

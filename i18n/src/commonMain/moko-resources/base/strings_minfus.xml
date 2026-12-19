@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="possible_match">Possible match</string>
+    <string name="linked_to_your_work">Linked to your work</string>
+    <string name="linked_to_your_work_titled">Linked to your work “%1$s”</string>
+    <string name="linked_also_on">Also on:</string>
+    <string name="link_question">Is this your work “%1$s”?</string>
+    <string name="link_answer_yes">Yes</string>
+    <string name="link_answer_no">No</string>
+    <string name="link_undo">Undo</string>
+    <string name="link_remove">Unlink</string>
+    <string name="link_remove_question">Unlink %1$s?</string>
+    <string name="link_remove_consequence">It won’t be marked or linked to this work again.</string>
+</resources>

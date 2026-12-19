@@ -9,16 +9,24 @@ class TitleMatcherTest {
 
     private fun matcherOf(vararg entries: TitleEntry) = TitleMatcher(entries.toList())
 
+    private fun workEntry(mangaId: Long, titles: List<String>, chapter: Double?) = TitleEntry(
+        mangaId = mangaId,
+        page = PageRef(sourceId = 1, url = "/manga/$mangaId"),
+        title = titles.first(),
+        titles = titles,
+        chapter = chapter,
+    )
+
     @Test
     fun `matches a title exactly despite case and punctuation`() {
-        val matcher = matcherOf(TitleEntry(1, listOf("Ore dake Level Up na Ken", "solo leveling"), chapter = null))
+        val matcher = matcherOf(workEntry(1, listOf("Ore dake Level Up na Ken", "solo leveling"), chapter = null))
 
         matcher.match("Solo Leveling!") shouldBe TitleMatch.Exact(1, chapter = null)
     }
 
     @Test
     fun `matches a title exactly despite accents`() {
-        val matcher = matcherOf(TitleEntry(1, listOf("lucifer el regreso"), chapter = null))
+        val matcher = matcherOf(workEntry(1, listOf("lucifer el regreso"), chapter = null))
 
         matcher.match("Lúcifer: El Regreso") shouldBe TitleMatch.Exact(1, chapter = null)
     }
@@ -31,8 +39,8 @@ class TitleMatcherTest {
     @Test
     fun `only offers a possible match for a title two works share`() {
         val matcher = matcherOf(
-            TitleEntry(1, listOf("The Hero"), chapter = 10.0),
-            TitleEntry(2, listOf("the hero!"), chapter = null),
+            workEntry(1, listOf("The Hero"), chapter = 10.0),
+            workEntry(2, listOf("the hero!"), chapter = null),
         )
 
         val match = matcher.match("The Hero")
@@ -42,7 +50,7 @@ class TitleMatcherTest {
 
     @Test
     fun `never matches a short title exactly`() {
-        val matcher = matcherOf(TitleEntry(1, listOf("ORV", "Omniscient Reader"), chapter = 57.0))
+        val matcher = matcherOf(workEntry(1, listOf("ORV", "Omniscient Reader"), chapter = 57.0))
 
         matcher.match("orv") shouldBe TitleMatch.Possible(1)
     }
@@ -50,9 +58,9 @@ class TitleMatcherTest {
     @Test
     fun `needs five characters besides spaces for an exact match`() {
         val matcher = matcherOf(
-            TitleEntry(1, listOf("Nana"), chapter = null),
-            TitleEntry(2, listOf("Ao Ha"), chapter = null),
-            TitleEntry(3, listOf("Gantz"), chapter = null),
+            workEntry(1, listOf("Nana"), chapter = null),
+            workEntry(2, listOf("Ao Ha"), chapter = null),
+            workEntry(3, listOf("Gantz"), chapter = null),
         )
 
         matcher.match("Nana") shouldBe TitleMatch.Possible(1)
@@ -62,7 +70,7 @@ class TitleMatcherTest {
 
     @Test
     fun `keeps the kana voicing marks`() {
-        val matcher = matcherOf(TitleEntry(1, listOf("が"), chapter = null))
+        val matcher = matcherOf(workEntry(1, listOf("が"), chapter = null))
 
         normalizeTitle("が") shouldBe "が"
         normalizeTitle("ｶﾞ") shouldBe "ガ"
@@ -71,7 +79,7 @@ class TitleMatcherTest {
 
     @Test
     fun `counts each hangul syllable as one character`() {
-        val matcher = matcherOf(TitleEntry(1, listOf("괴물"), chapter = null))
+        val matcher = matcherOf(workEntry(1, listOf("괴물"), chapter = null))
 
         normalizeTitle("괴물").length shouldBe 2
         matcher.match("괴물") shouldBe TitleMatch.Possible(1)
@@ -79,7 +87,7 @@ class TitleMatcherTest {
 
     @Test
     fun `offers a possible match for reordered words`() {
-        val matcher = matcherOf(TitleEntry(1, listOf("The Max Level Hero Has Returned"), chapter = null))
+        val matcher = matcherOf(workEntry(1, listOf("The Max Level Hero Has Returned"), chapter = null))
 
         matcher.match("Hero Has Returned: The Max Level") shouldBe TitleMatch.Possible(1)
     }
@@ -87,7 +95,7 @@ class TitleMatcherTest {
     @Test
     fun `offers a possible match when nearly every word is shared`() {
         val matcher = matcherOf(
-            TitleEntry(1, listOf("The Greatest Estate Developer of the Kingdom in Another World"), chapter = null),
+            workEntry(1, listOf("The Greatest Estate Developer of the Kingdom in Another World"), chapter = null),
         )
 
         matcher.match("The Greatest Estate Developer of the New Kingdom in Another World") shouldBe
@@ -97,7 +105,7 @@ class TitleMatcherTest {
 
     @Test
     fun `offers a possible match when a title of three words or more contains the other`() {
-        val matcher = matcherOf(TitleEntry(1, listOf("The Beginning After the End"), chapter = null))
+        val matcher = matcherOf(workEntry(1, listOf("The Beginning After the End"), chapter = null))
 
         matcher.match("The Beginning After the End Official") shouldBe TitleMatch.Possible(1)
         matcher.match("Beginning After") shouldBe null
@@ -105,7 +113,7 @@ class TitleMatcherTest {
 
     @Test
     fun `ignores a containing title when the contained one has fewer than three words`() {
-        val matcher = matcherOf(TitleEntry(1, listOf("Solo Leveling"), chapter = null))
+        val matcher = matcherOf(workEntry(1, listOf("Solo Leveling"), chapter = null))
 
         matcher.match("Solo Leveling Ragnarok").shouldBeNull()
     }
@@ -113,8 +121,8 @@ class TitleMatcherTest {
     @Test
     fun `offers a possible match from exactly three contained words`() {
         val matcher = matcherOf(
-            TitleEntry(1, listOf("Tower of God"), chapter = null),
-            TitleEntry(2, listOf("Blue Lock"), chapter = null),
+            workEntry(1, listOf("Tower of God"), chapter = null),
+            workEntry(2, listOf("Blue Lock"), chapter = null),
         )
 
         matcher.match("Tower of God Official") shouldBe TitleMatch.Possible(1)
@@ -123,7 +131,7 @@ class TitleMatcherTest {
 
     @Test
     fun `ignores unrelated and blank titles`() {
-        val matcher = matcherOf(TitleEntry(1, listOf("Solo Leveling"), chapter = null))
+        val matcher = matcherOf(workEntry(1, listOf("Solo Leveling"), chapter = null))
 
         matcher.match("Unrelated Title").shouldBeNull()
         matcher.match("").shouldBeNull()
@@ -137,7 +145,7 @@ class TitleMatcherTest {
 
     @Test
     fun `keeps the furthest chapter read on the trackers`() {
-        val matcher = matcherOf(TitleEntry(1, listOf("Solo Leveling"), furthestChapter(listOf(57.0, 55.5))))
+        val matcher = matcherOf(workEntry(1, listOf("Solo Leveling"), furthestChapter(listOf(57.0, 55.5))))
 
         val match = matcher.match("Solo Leveling")
 
