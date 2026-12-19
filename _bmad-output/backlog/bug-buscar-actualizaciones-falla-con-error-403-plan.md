@@ -3,7 +3,7 @@ title: 'Buscar actualizaciones por la web de GitHub cuando la API está limitada
 type: bugfix
 ticket: '1'
 created: '2026-12-19'
-status: in-review
+status: built
 baseline_revision: '433af9db1d065d8ab37b2369e73e1d5b58709faa'
 route: full
 route_source: auto
@@ -91,10 +91,22 @@ Probado en vivo desde acá: `releases/latest/download/<archivo>` responde 404 mi
 - Pruebas: 10 nuevas. Sobre el `ReleaseServiceImpl` de `baseline_revision` (con solo `GitHubRateLimitException` agregada para compilar) fallan 9 con `HttpException`; la de "403 con consultas restantes" pasa también ahí, porque cuida que ese caso siga igual.
 - El filtro `.apk` no tiene prueba que falle sin él: las pruebas usan el APK FOSS porque `Build.SUPPORTED_ABIS` es null, y la clave `null` del APK universal solo se usa fuera de FOSS. La prueba de instalar sí pone `release.json` entre los assets de la API.
 - No se pudo leer un `releases.atom` real: el proxy de esta sesión también lo bloqueó. El fixture sigue el formato conocido, con los `link` del `feed` antes de las entradas.
+- Después de la revisión, el paso que adjunta `release.json` ya no lleva el `if` de los otros pasos, al revés de lo que decía la tarea. Corre también en los reruns y usa `--clobber`, así un release cuyo adjunto falló lo recibe al volver a correr el workflow. Un feed sin releases ahora es una falla de la web y lleva al aviso del límite, en lugar de "No new updates available".
 
 ## Plan Change Log
 
 ## Review Triage Log
+
+### 2026-12-19 — Revisión (quick)
+- veredictos: 8 hallazgos. high 0, medium 1, low 5, false 2, maybe-false 0.
+- `[medium]` `[patch]` `getNewestReleaseFromWebsite`: si el feed responde 200 pero sin `entry > link`, `?: return null` contesta "No new updates available" en vez del aviso del límite (BUG-02, BUG-03). Es real: la app salió de un release, así que un feed vacío es una falla de la web, y el formato del feed no se pudo comprobar acá. Arreglo: lanzar un error en lugar de devolver null.
+- `[low]` `[patch]` `minfus-release.yml`: si "Publish prerelease" anda y el paso nuevo falla, el rerun encuentra el release (`exists=true`) y saltea todo, así que ese release queda sin `release.json`. Cuando se promueve, un 404 en `releases/latest/download/release.json` se lee como "no hay estable". Es real: lo confirman las condiciones de los pasos. Arreglo: que el paso nuevo corra también en los reruns, con `--clobber`.
+- `[low]` `[patch]` `ReleaseServiceImplTest`: nadie lee `forceCheck` (solo `AppUpdateChecker` lo pasa), así que el `forceCheck = true` del helper y el `.copy(forceCheck = false)` no hacen nada, y el nombre "On the automatic check" promete más de lo que prueba. Arreglo: sacar las dos cosas y nombrar la prueba por lo que comprueba.
+- `[low]` `[patch]` `CHANGELOG.md`: "HTTP error 403" es un término técnico, y AGENTS.md pide palabras simples. Arreglo: reescribir la línea sin el código.
+- `[low]` `[reject]` El filtro `.apk` no tiene una prueba que falle sin él. Es real, pero probarlo pide Robolectric o una costura para los ABI, y el filtro se comprobó leyendo el código. Es poco probable que alguien se tope con esto.
+- `[low]` `[reject]` `awaitApiSuccess` construye sus excepciones después de reanudar, así que pierde la pila de llamadas que guarda `awaitSuccess`. Es real, pero solo empeora un poco el log de errores de la API que no son el límite. Arreglarlo agrega código para capturar la pila, por un caso que casi nadie va a ver.
+- `[low]` `[reject]` Sin dispositivo ni emulador: esta máquina no tiene KVM, así que no se puede arreglar desde acá. Se le avisa al dueño en la entrega como no comprobado. La parte de "no se sabe si `./gradlew check` pasó" es falsa: pasó, con BUILD SUCCESSFUL.
+- `[false]` BUG-04 no se cumpliría porque la prueba del 403 con consultas restantes pasa sobre `baseline_revision`. Esa prueba cubre la fila "Sin límite", donde lo esperado es justamente lo que ya hace el baseline, así que no puede fallar ahí. Las 9 pruebas de las filas del error sí fallan sobre el baseline, y se volvió a comprobar en esta sesión.
 
 ## Design Notes
 
