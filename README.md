@@ -23,9 +23,9 @@ Lector de manga, webtoons y cómics para Android (8.0 o superior). Es un fork pe
 corre las pruebas y las migraciones de la base y arma el APK. El APK queda en la corrida, en *Artifacts*, como
 `arm64-v8a-<commit>`.
 
-El APK se firma con la clave de depuración del runner, que no es fija. Si cambia entre corridas, un APK nuevo no se
-instala encima del anterior: hacé una copia de seguridad, desinstalá y restaurá. Se arregla guardando una clave fija en
-los secretos del repo.
+El APK se firma con la clave fija de los secretos del repo (ver [Clave de firma](#clave-de-firma)), así que se instala
+encima de un release y al revés. Sin los secretos, como en los pull requests desde un fork, se firma con la clave de
+depuración del runner, que cambia entre corridas. Estos APK no buscan actualizaciones.
 
 **En tu compu.** Con Android Studio y JDK 21:
 
