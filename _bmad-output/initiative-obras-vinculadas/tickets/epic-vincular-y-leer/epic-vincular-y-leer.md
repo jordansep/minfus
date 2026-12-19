@@ -50,13 +50,27 @@ Cuando la página donde leés se atrasa, el dueño sigue la misma obra en otra p
 - **E02-REQ-17 — Descargar en la vinculada:** CUANDO descargás un capítulo en una página vinculada, Minfus no deberá ofrecer agregarla a la biblioteca.
 - **E02-REQ-18 — Historial sin agregar:** CUANDO el historial muestra una página vinculada, Minfus no deberá mostrar su botón de agregar a la biblioteca.
 - **E02-REQ-19 — Confirmar desvincular:** CUANDO pedís desvincular una página, Minfus deberá pedir confirmación antes de desvincularla.
+- **E02-REQ-20 — Marcar al abrir:** CUANDO abrís una página vinculada, Minfus deberá marcar leídos sus capítulos hasta tu capítulo de AniList y MyAnimeList.
+- **E02-REQ-21 — Vale el mayor:** SI AniList y MyAnimeList no coinciden, ENTONCES Minfus deberá marcar hasta el mayor de los dos.
+- **E02-REQ-22 — Lo guardado:** CUANDO abrís una página vinculada, Minfus deberá tomar tu capítulo de lo que ya tiene guardado de AniList y MyAnimeList.
+- **E02-REQ-23 — Sin pedidos al abrir:** CUANDO abrís una página vinculada, Minfus no deberá enviar pedidos a AniList ni a MyAnimeList.
+- **E02-REQ-24 — Sin progreso:** SI tu obra no tiene capítulos leídos en AniList ni en MyAnimeList, ENTONCES Minfus no deberá marcar capítulos al abrir la página vinculada.
+- **E02-REQ-25 — Capítulos sin número:** SI un capítulo de la página vinculada no tiene número, ENTONCES Minfus no deberá marcarlo al abrirla.
+- **E02-REQ-26 — Numeración distinta:** SI un mismo grupo repite un número de capítulo en la página vinculada, ENTONCES Minfus no deberá marcar capítulos al abrirla.
+- **E02-REQ-27 — Aviso de numeración:** SI Minfus no marca capítulos por un número repetido, ENTONCES deberá avisar "Esta página numera los capítulos distinto, así que no se marcaron leídos".
+- **E02-REQ-28 — Leer marca tu página:** CUANDO terminás un capítulo en una página vinculada, Minfus deberá marcar leídos los capítulos de tu página principal hasta ese número.
+- **E02-REQ-29 — Marcar a mano:** CUANDO marcás leído a mano un capítulo en una página vinculada, Minfus deberá marcar leídos los capítulos de tu página principal hasta ese número.
+- **E02-REQ-30 — Trackers al leer:** MIENTRAS "Actualizar progreso al terminar un capítulo" está activado, CUANDO terminás un capítulo en una página vinculada, Minfus deberá subir los trackers a ese número.
+- **E02-REQ-31 — Trackers al marcar a mano:** CUANDO marcás leído a mano un capítulo en una página vinculada, Minfus deberá actualizar los trackers como indica "Actualizar el progreso al marcarlo como leído".
+- **E02-REQ-32 — Sin bajar:** SI el capítulo no supera tu progreso en un tracker, ENTONCES Minfus no deberá cambiar ese tracker.
 
 ## Story Coverage Matrix
 
 | Story | Chunky Vertical Slice | Requirements Covered | Binding Invariants | OKRs Moved |
 | --- | --- | --- | --- | --- |
 | **S1** | Vincular una obra reconocida al abrirla, verla y deshacerla desde las dos fichas | E02-REQ-01 a E02-REQ-19 | INV-2, INV-3 | — |
-| **S2–S5** | Se detallan al llegar a cada historia | — | INV-2, INV-3 | — |
+| **S2** | Leer en la página vinculada desde tu capítulo de los trackers, y que lo leído marque tu página y suba los trackers | E02-REQ-20 a E02-REQ-32 | INV-2, INV-3 | — |
+| **S3–S5** | Se detallan al llegar a cada historia | — | INV-2, INV-3 | — |
 
 ## Done when
 
@@ -81,5 +95,6 @@ Cuando la página donde leés se atrasa, el dueño sigue la misma obra en otra p
 - Decision: 2026-12-18 — la épica se detalla historia por historia; las líneas de las historias 2 a 5 se suman al llegar a cada una, porque sus preguntas abiertas siguen sin cerrar.
 - Decision: 2026-12-18 — el dueño confirmó los supuestos de la historia 1 (E02-REQ-06, 08, 13, 14 y 16), y sumó E02-REQ-17 a 19 tras la revisión; ver su Notes.
 - Open question: pedidos al actualizar la biblioteca con páginas vinculadas, y si conviene limitarlos, por ejemplo solo cuando la principal no trae capítulos nuevos. Bloquea la historia 3.
-- Open question: numeración de capítulos en páginas que reinician por temporada o numeran distinto, y cómo elegir la más adelantada en ese caso. Bloquea las historias 2 y 3.
+- Decision: 2026-12-19 — para la historia 2, si un mismo grupo repite un número de capítulo en la página vinculada, Minfus no marca nada y avisa; ver su Notes (respuesta del dueño).
+- Open question: cómo elegir la página más adelantada cuando las páginas vinculadas numeran distinto. Bloquea la historia 3.
 - Open question: copia de seguridad con vínculos que siga abriéndose en Mihon, y una de Mihon en Minfus. Bloquea la historia 5.
