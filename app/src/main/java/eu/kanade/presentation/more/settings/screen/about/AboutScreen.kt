@@ -2,6 +2,7 @@ package eu.kanade.presentation.more.settings.screen.about
 
 import android.content.Context
 import android.text.format.DateFormat
+import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
@@ -29,6 +30,7 @@ import eu.kanade.presentation.util.rememberIs24HourSystem
 import eu.kanade.tachiyomi.BuildConfig
 import eu.kanade.tachiyomi.data.updater.RELEASE_URL
 import eu.kanade.tachiyomi.util.lang.toDateTimestampString
+import eu.kanade.tachiyomi.util.lang.toTimestampString
 import eu.kanade.tachiyomi.util.system.copyToClipboard
 import eu.kanade.tachiyomi.util.system.isFossBuildType
 import eu.kanade.tachiyomi.util.system.isNightlyBuildType
@@ -54,8 +56,10 @@ import mihon.icons.simpleicons.Reddit
 import mihon.icons.simpleicons.SimpleIcons
 import mihon.icons.simpleicons.X
 import tachiyomi.core.common.Constants
+import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.release.interactor.GetApplicationRelease
+import tachiyomi.domain.release.model.GitHubRateLimitException
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.LinkIcon
 import tachiyomi.presentation.core.components.ScrollbarLazyColumn
@@ -250,6 +254,16 @@ private suspend fun checkVersion(
                     context.toast(MR.strings.update_check_eol)
                 }
             }
+        } catch (e: GitHubRateLimitException) {
+            val uiPreferences = context.appGraph.uiPreferences
+            val timeFormatter = UiPreferences.timeFormat(
+                uiPreferences.timeFormat.get(),
+                Locale.getDefault(),
+                DateFormat.is24HourFormat(context),
+            )
+            val retryTime = e.retryAt.toTimestampString(timeFormatter)
+            context.toast(context.stringResource(MR.strings.update_check_rate_limited, retryTime), Toast.LENGTH_LONG)
+            logcat(LogPriority.ERROR, e)
         } catch (e: Exception) {
             context.toast(e.message)
             logcat(LogPriority.ERROR, e)

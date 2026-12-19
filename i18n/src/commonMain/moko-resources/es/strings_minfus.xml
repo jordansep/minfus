@@ -12,4 +12,5 @@
     <string name="link_remove_question">¿Desvincular %1$s?</string>
     <string name="link_remove_consequence">No se va a volver a marcar ni a vincular con esta obra.</string>
     <string name="pref_include_prerelease_updates">Incluir versiones de prueba</string>
+    <string name="update_check_rate_limited">GitHub limitó las búsquedas de actualizaciones. Probá de nuevo a las %1$s</string>
 </resources>
