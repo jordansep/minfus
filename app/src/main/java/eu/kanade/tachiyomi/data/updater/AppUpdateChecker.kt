@@ -1,9 +1,9 @@
 package eu.kanade.tachiyomi.data.updater
 
 import dev.zacsweers.metro.Inject
+import eu.kanade.domain.base.BasePreferences
 import eu.kanade.tachiyomi.BuildConfig
 import eu.kanade.tachiyomi.util.system.isFossBuildType
-import eu.kanade.tachiyomi.util.system.isNightlyBuildType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import tachiyomi.domain.release.interactor.GetApplicationRelease
@@ -11,6 +11,7 @@ import tachiyomi.domain.release.interactor.GetApplicationRelease
 @Inject
 class AppUpdateChecker(
     private val getApplicationRelease: GetApplicationRelease,
+    private val basePreferences: BasePreferences,
 ) {
 
     suspend fun checkForUpdate(forceCheck: Boolean = false): GetApplicationRelease.Result {
@@ -22,12 +23,14 @@ class AppUpdateChecker(
         return withContext(Dispatchers.IO) {
             val result = getApplicationRelease.await(
                 GetApplicationRelease.Arguments(
-                    isFossBuildType,
-                    isNightlyBuildType,
-                    BuildConfig.COMMIT_COUNT.toInt(),
-                    BuildConfig.VERSION_NAME,
-                    GITHUB_REPO,
-                    forceCheck,
+                    isFoss = isFossBuildType,
+                    // Minfus tags its releases with the commit count, as Mihon does only for nightlies
+                    isNightly = true,
+                    commitCount = BuildConfig.COMMIT_COUNT.toInt(),
+                    versionName = BuildConfig.VERSION_NAME,
+                    repository = GITHUB_REPO,
+                    forceCheck = forceCheck,
+                    includePrerelease = basePreferences.includePrereleaseUpdates.get(),
                 ),
             )
 
@@ -36,20 +39,8 @@ class AppUpdateChecker(
     }
 }
 
-val GITHUB_REPO: String by lazy {
-    if (isNightlyBuildType) {
-        "mihonapp/mihon-preview"
-    } else {
-        "mihonapp/mihon"
-    }
-}
+const val GITHUB_REPO = "jordansep/minfus"
 
-val RELEASE_TAG: String by lazy {
-    if (isNightlyBuildType) {
-        "r${BuildConfig.COMMIT_COUNT}"
-    } else {
-        "v${BuildConfig.VERSION_NAME}"
-    }
-}
+val RELEASE_TAG = "r${BuildConfig.COMMIT_COUNT}"
 
 val RELEASE_URL = "https://github.com/$GITHUB_REPO/releases/tag/$RELEASE_TAG"

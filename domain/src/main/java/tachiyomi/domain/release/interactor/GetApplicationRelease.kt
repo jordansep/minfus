@@ -61,6 +61,7 @@ class GetApplicationRelease(
         val versionName: String,
         val repository: String,
         val forceCheck: Boolean = false,
+        val includePrerelease: Boolean = false,
     )
 
     sealed interface Result {
