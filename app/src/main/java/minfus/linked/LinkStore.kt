@@ -11,6 +11,7 @@ import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.tachiyomi.source.getNameForMangaInfo
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -94,6 +95,13 @@ class LinkStore(
         val workLinks = links.value ?: return null
         return linkedWorkOf(titleIndex.matcher.value, workLinks, manga.toPageRef())
     }
+
+    /** The id of the library work [page] is linked to, as links and the library change; null while links are unread. */
+    fun linkedWorkId(page: PageRef): Flow<Long?> = links
+        .combine(titleIndex.matcher) { workLinks, matcher ->
+            workLinks?.let { linkedWorkOf(matcher, it, page)?.mangaId }
+        }
+        .distinctUntilChanged()
 
     /** The database id of [linkedPage]'s row, recreating the row if it was cleared. */
     suspend fun localMangaId(linkedPage: LinkedPage): Long = withContext(Dispatchers.IO) {
