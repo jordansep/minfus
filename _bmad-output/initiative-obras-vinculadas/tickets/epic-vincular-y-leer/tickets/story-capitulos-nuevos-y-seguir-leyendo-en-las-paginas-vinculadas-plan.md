@@ -43,6 +43,8 @@ deferred:
 
 Owner decisions (2026-12-20): the update always checks linked pages, with Mihon's filters; the "+N" goes only on the work's page, in that page's chip; furthest = highest numbered chapter, without pages below your progress, your page on a tie; "+N" counts over your page's highest numbered chapter; the library's unread count stays your page's; the library button also shows when only a linked page has chapters after your progress.
 
+Owner decision after the build (2026-12-20): a linked page whose last library update failed isn't chosen for continue reading until an update succeeds again; it still shows in "También en:".
+
 ## Boundaries & Constraints
 
 **Always:** your progress is 2.2's saved progress (stored AniList/MyAnimeList tracks and your entry's read chapters), with no tracker request. When your page wins, or the work has no linked pages, every button behaves exactly as in Mihon. INV-2 — no tables or migrations; INV-3 — a linked page never enters the library.
@@ -63,6 +65,7 @@ Owner decisions (2026-12-20): the update always checks linked pages, with Mihon'
 | REQ-28 | Page restarts by season | Page max 12, progress 60 | Never chosen | No error expected |
 | REQ-29 | Tie | Both reach 63 | Your page, as Mihon picks it | No error expected |
 | — | No progress | Nothing read anywhere | Highest page from its first unread numbered chapter | No error expected |
+| Owner, after build | Furthest page's last update failed | Page to 63 stored, update errors | Next furthest page, or yours, is chosen; chosen again after an update succeeds | Failure logged |
 | Boundary | No linked pages | Any | Update and continue reading as in Mihon | No error expected |
 
 </intent-contract>
@@ -112,6 +115,8 @@ Owner decisions (2026-12-20): the update always checks linked pages, with Mihon'
 - `LinkedChapters` is exposed on `AppGraph` for `AlsoOnRow`.
 - Tests: `FurthestPageTest` (15) covers every matrix rule; `LinkedChaptersTest` (5, mockk) covers one row per linked page, none for a page saved in the library or linked to another work, and the links file awaited. All 87 `minfus.linked` tests pass.
 - `./gradlew check` BUILD SUCCESSFUL; no compiler warnings; lint 0 errors, 105 warnings as on main (the one in `MangaViewModel` is the pre-existing `StaticFieldLeak` on `context`). Not run on a phone.
+
+- Owner follow-up after the build (applied in the orchestrating session): `WorkLinks.failing` (a set of pages, default empty, so older links files still read) with `recordUpdate(page, succeeded)`, cleared on unlink; `LinkStore.recordUpdate`, and `change` skips the write when nothing changed; `LibraryUpdateWorker.updateLinkedPages` records each linked page's result, rethrowing a cancellation instead of recording it; `LinkedChapters.nextLinkedChapter` leaves failing pages out before choosing, while "+N" still counts them. Only the library update records results: a manual refresh of the page doesn't clear the mark. Tests: 3 in `WorkLinksTest`, 3 in `LinkedChaptersTest` (furthest page chosen, a failing one gives way, all failing → your page). 93 `minfus.linked` tests pass.
 
 ## Plan Change Log
 
