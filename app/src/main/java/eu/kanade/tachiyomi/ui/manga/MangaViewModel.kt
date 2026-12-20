@@ -419,6 +419,9 @@ class MangaViewModel(
             )
                 .getOrThrow()
 
+            // A linked page that answers again can be chosen to continue reading again
+            if (updateChapters && !manga.favorite) linkStore.recordUpdate(manga.toPageRef(), succeeded = true)
+
             if (manualFetch) {
                 downloadNewChapters(update.newChapters)
             }
