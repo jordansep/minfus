@@ -30,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import mihon.app.di.appGraph
@@ -59,24 +60,31 @@ fun rememberPageLinkState(manga: Manga): PageLinkState {
 fun LinkedWorkSection(
     state: PageLinkState,
     page: PageRef,
+    mangaId: Long,
     onOpenManga: (mangaId: Long) -> Unit,
 ) {
     when (state) {
-        is PageLinkState.Work -> if (state.linkedPages.isNotEmpty()) AlsoOnRow(state.linkedPages, onOpenManga)
+        is PageLinkState.Work -> if (state.linkedPages.isNotEmpty()) AlsoOnRow(mangaId, state.linkedPages, onOpenManga)
         is PageLinkState.Linked -> LinkedToRow(work = state.work, page = page)
         else -> {}
     }
 }
 
-/** Your work's linked pages: tapping one opens it, its close icon asks to unlink it. */
+/**
+ * Your work's linked pages, each with how many chapters it has beyond yours: tapping one opens it, its close icon asks
+ * to unlink it.
+ */
 @Composable
-private fun AlsoOnRow(linkedPages: List<LinkedPage>, onOpenManga: (mangaId: Long) -> Unit) {
+private fun AlsoOnRow(workId: Long, linkedPages: List<LinkedPage>, onOpenManga: (mangaId: Long) -> Unit) {
     val context = LocalContext.current
     val linkStore = remember { context.appGraph.linkStore }
+    val linkedChapters = remember { context.appGraph.linkedChapters }
     val scope = rememberCoroutineScope()
     val sourceNames by produceState(emptyMap(), linkedPages) {
         value = linkedPages.associate { it.page.sourceId to linkStore.sourceName(it.page.sourceId) }
     }
+    val extraChapters by remember(workId) { linkedChapters.extraChapters(workId) }
+        .collectAsStateWithLifecycle(emptyMap())
     val unlinkDescription = stringResource(MR.strings.link_remove)
     var pageToUnlink by remember { mutableStateOf<LinkedPage?>(null) }
 
@@ -90,7 +98,17 @@ private fun AlsoOnRow(linkedPages: List<LinkedPage>, onOpenManga: (mangaId: Long
             InputChip(
                 selected = false,
                 onClick = { scope.launch { onOpenManga(linkStore.localMangaId(linkedPage)) } },
-                label = { Text(text = sourceNames[linkedPage.page.sourceId].orEmpty()) },
+                label = {
+                    val sourceName = sourceNames[linkedPage.page.sourceId].orEmpty()
+                    val pageExtraChapters = extraChapters[linkedPage.page] ?: 0
+                    Text(
+                        text = if (pageExtraChapters > 0) {
+                            stringResource(MR.strings.linked_page_extra_chapters, sourceName, pageExtraChapters)
+                        } else {
+                            sourceName
+                        },
+                    )
+                },
                 trailingIcon = {
                     Icon(
                         imageVector = MaterialSymbols.Rounded.Close,

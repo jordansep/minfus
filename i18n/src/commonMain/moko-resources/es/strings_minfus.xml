@@ -12,5 +12,6 @@
     <string name="link_remove_question">¿Desvincular %1$s?</string>
     <string name="link_remove_consequence">No se va a volver a marcar ni a vincular con esta obra.</string>
     <string name="linked_page_behind">Esta página llega hasta el capítulo %1$s y vas por el %2$s</string>
+    <string name="linked_page_extra_chapters">%1$s +%2$d</string>
     <string name="pref_include_prerelease_updates">Incluir versiones de prueba</string>
 </resources>

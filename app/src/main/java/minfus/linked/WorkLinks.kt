@@ -20,11 +20,12 @@ data class LinkedPage(val page: PageRef, val title: String, val work: PageRef)
 @Serializable
 data class RefusedPage(val page: PageRef, val work: PageRef)
 
-/** The pages linked to library works, and the pages refused for them. */
+/** The pages linked to library works, the pages refused for them, and the linked pages whose last update failed. */
 @Serializable
 data class WorkLinks(
     val linked: List<LinkedPage> = emptyList(),
     val refused: Set<RefusedPage> = emptySet(),
+    val failing: Set<PageRef> = emptySet(),
 ) {
 
     fun workOf(page: PageRef): PageRef? = linked.firstOrNull { it.page == page }?.work
@@ -42,7 +43,12 @@ data class WorkLinks(
     /** Removes the link and refuses the page, so it isn't marked or linked to that work again. */
     fun unlink(page: PageRef, work: PageRef): WorkLinks {
         val otherLinks = linked.filterNot { it.page == page && it.work == work }
-        return copy(linked = otherLinks).refuse(page, work)
+        return copy(linked = otherLinks, failing = failing - page).refuse(page, work)
+    }
+
+    /** Records whether the library update of the linked [page] worked; a failing page isn't chosen to continue reading. */
+    fun recordUpdate(page: PageRef, succeeded: Boolean): WorkLinks {
+        return copy(failing = if (succeeded) failing - page else failing + page)
     }
 
     fun refuse(page: PageRef, work: PageRef): WorkLinks = copy(refused = refused + RefusedPage(page, work))

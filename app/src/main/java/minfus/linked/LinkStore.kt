@@ -84,11 +84,19 @@ class LinkStore(
         }
     }
 
+    /** The links, reading the file first when nothing has yet, such as in a worker started before the app's UI. */
+    suspend fun awaitLinks(): WorkLinks {
+        links.value?.let { return it }
+        return withContext(Dispatchers.IO) { fileMutex.withLock { loadedLinks() } }
+    }
+
     fun link(page: PageRef, title: String, work: PageRef) = change { it.link(page, title, work) }
 
     fun unlink(page: PageRef, work: PageRef) = change { it.unlink(page, work) }
 
     fun refuse(page: PageRef, work: PageRef) = change { it.refuse(page, work) }
+
+    fun recordUpdate(page: PageRef, succeeded: Boolean) = change { it.recordUpdate(page, succeeded) }
 
     /** The library work [manga] is linked to, if any. */
     fun linkedWork(manga: Manga): TitleEntry? {
@@ -121,7 +129,10 @@ class LinkStore(
     private fun change(transform: (WorkLinks) -> WorkLinks) {
         scope.launch(Dispatchers.IO) {
             fileMutex.withLock {
-                val changedLinks = transform(loadedLinks())
+                val currentLinks = loadedLinks()
+                val changedLinks = transform(currentLinks)
+                // Every update of a linked page records its result, which rarely changes anything
+                if (changedLinks == currentLinks) return@withLock
                 links.value = changedLinks
                 write(changedLinks)
             }

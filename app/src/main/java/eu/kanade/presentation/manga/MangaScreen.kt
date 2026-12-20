@@ -105,6 +105,8 @@ fun MangaScreen(
     onFilterButtonClicked: () -> Unit,
     onRefresh: () -> Unit,
     onContinueReading: () -> Unit,
+    // A linked page goes further than yours, so continue reading has a chapter even with all of yours read
+    hasLinkedChapterAhead: Boolean,
     onSearch: (query: String, global: Boolean) -> Unit,
 
     // For cover dialog
@@ -161,6 +163,7 @@ fun MangaScreen(
             onFilterClicked = onFilterButtonClicked,
             onRefresh = onRefresh,
             onContinueReading = onContinueReading,
+            hasLinkedChapterAhead = hasLinkedChapterAhead,
             onSearch = onSearch,
             onCoverClicked = onCoverClicked,
             onShareClicked = onShareClicked,
@@ -200,6 +203,7 @@ fun MangaScreen(
             onFilterButtonClicked = onFilterButtonClicked,
             onRefresh = onRefresh,
             onContinueReading = onContinueReading,
+            hasLinkedChapterAhead = hasLinkedChapterAhead,
             onSearch = onSearch,
             onCoverClicked = onCoverClicked,
             onShareClicked = onShareClicked,
@@ -245,6 +249,7 @@ private fun MangaScreenSmallImpl(
     onFilterClicked: () -> Unit,
     onRefresh: () -> Unit,
     onContinueReading: () -> Unit,
+    hasLinkedChapterAhead: Boolean,
     onSearch: (query: String, global: Boolean) -> Unit,
 
     // For cover dialog
@@ -334,7 +339,7 @@ private fun MangaScreenSmallImpl(
         },
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         floatingActionButton = {
-            val isFABVisible = state.hasUnreadChapters && !isAnySelected
+            val isFABVisible = (state.hasUnreadChapters || hasLinkedChapterAhead) && !isAnySelected
             SmallExtendedFloatingActionButton(
                 text = {
                     Text(
@@ -488,6 +493,7 @@ fun MangaScreenLargeImpl(
     onFilterButtonClicked: () -> Unit,
     onRefresh: () -> Unit,
     onContinueReading: () -> Unit,
+    hasLinkedChapterAhead: Boolean,
     onSearch: (query: String, global: Boolean) -> Unit,
 
     // For cover dialog
@@ -575,7 +581,7 @@ fun MangaScreenLargeImpl(
         },
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         floatingActionButton = {
-            val isFABVisible = state.hasUnreadChapters && !isAnySelected
+            val isFABVisible = (state.hasUnreadChapters || hasLinkedChapterAhead) && !isAnySelected
             SmallExtendedFloatingActionButton(
                 text = {
                     Text(
