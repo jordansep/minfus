@@ -1,13 +1,21 @@
 package minfus.linked
 
+import eu.kanade.domain.base.BasePreferences
+import eu.kanade.tachiyomi.data.download.DownloadCache
 import io.kotest.matchers.shouldBe
 import io.mockk.coEvery
 import io.mockk.coVerify
+import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Test
+import tachiyomi.domain.chapter.model.Chapter
 import tachiyomi.domain.manga.interactor.GetManga
+import tachiyomi.domain.manga.interactor.GetMangaWithChapters
 import tachiyomi.domain.manga.model.Manga
 import kotlin.time.Instant
 
@@ -94,6 +102,57 @@ class LinkedChaptersTest {
 
         linkedChapters.linkedPagesToUpdate(work).map { it.source } shouldBe listOf(10L)
         coVerify(exactly = 1) { val _ = linkStore.awaitLinks() }
+    }
+
+    private fun numbered(upTo: Int, mangaId: Long, readUpTo: Int = 0) = (1..upTo).map {
+        Chapter.create().copy(id = mangaId * 1000 + it, mangaId = mangaId, number = "$it", read = it <= readUpTo)
+    }
+
+    /** Your page read to 60, and linked pages on sources 10 (to 65) and 20 (to 63), with [failing] marked failing. */
+    private fun chapterAheadWith(failing: Set<Long>): LinkedChapters {
+        val pages = mapOf(10L to 65, 20L to 63).map { (sourceId, upTo) ->
+            Manga.create().copy(id = sourceId, source = sourceId, url = "/page") to numbered(upTo, sourceId)
+        }
+        val workLinks = WorkLinks(
+            linked = pages.map { (page, _) -> LinkedPage(page.toPageRef(), "Page", workRef) },
+            failing = pages.map { (page, _) -> page.toPageRef() }.filter { it.sourceId in failing }.toSet(),
+        )
+        return LinkedChapters(
+            linkStore = mockk { every { links } returns MutableStateFlow(workLinks) },
+            titleIndex = mockk(),
+            linkedReading = mockk { every { savedProgress(WORK_ID) } returns flowOf(60.0) },
+            getManga = mockk {
+                pages.forEach { (page, _) -> every { subscribe(page.url, page.source) } returns flowOf(page) }
+            },
+            getMangaWithChapters = mockk<GetMangaWithChapters> {
+                coEvery { subscribe(WORK_ID, any()) } returns flowOf(work to numbered(60, WORK_ID, readUpTo = 60))
+                pages.forEach { (page, chapters) ->
+                    coEvery { subscribe(page.id, true) } returns
+                        flowOf(page to chapters)
+                }
+            },
+            basePreferences = mockk<BasePreferences> { every { downloadedOnly.changes() } returns flowOf(false) },
+            downloadManager = mockk(),
+            downloadCache = mockk<DownloadCache> { every { changes } returns MutableStateFlow(Unit) },
+        )
+    }
+
+    @Test
+    fun `the furthest linked page opens after your progress`() = runTest {
+        val chapter = chapterAheadWith(failing = emptySet()).chapterAhead(WORK_ID).first()
+
+        chapter?.mangaId shouldBe 10L
+        chapter?.chapterNumber shouldBe 61.0
+    }
+
+    @Test
+    fun `a page whose last update failed gives way to the next furthest`() = runTest {
+        chapterAheadWith(failing = setOf(10L)).chapterAhead(WORK_ID).first()?.mangaId shouldBe 20L
+    }
+
+    @Test
+    fun `with every page ahead failing your page continues`() = runTest {
+        chapterAheadWith(failing = setOf(10L, 20L)).chapterAhead(WORK_ID).first() shouldBe null
     }
 
     companion object {

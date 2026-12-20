@@ -99,8 +99,10 @@ class LinkedChapters(
 
     private fun nextLinkedChapter(linkedWork: LinkedWork, progress: Double?, downloadedOnly: Boolean): Chapter? {
         if (!linkedWork.work.favorite) return null
+        // A page whose last update failed would likely fail to open too, and its chapters may be stale
+        val workingPages = linkedWork.pages.filterNot { (page, _) -> page.toPageRef() in linkedWork.failingPages }
         // Each page is its own key, so the chosen one comes back with its chapters
-        val pagesByThemselves = linkedWork.pages.map { pageWithChapters -> pageWithChapters to pageWithChapters.second }
+        val pagesByThemselves = workingPages.map { pageWithChapters -> pageWithChapters to pageWithChapters.second }
         val (page, pageChapters) = furthestLinkedPage(progress, linkedWork.chapters, pagesByThemselves) ?: return null
         // The page's own chapter filters and offline mode apply, as Mihon's button applies yours
         return nextChapterAfter(progress, pageChapters.applyFilters(page, downloadedOnly, downloadManager))
@@ -116,7 +118,10 @@ class LinkedChapters(
                 if (pages.isEmpty()) return@flatMapLatest flowOf(emptyList())
                 combine(pages.map(::pageWithChapters)) { it.filterNotNull() }
             }
-        return combine(workWithChapters, linkedPages) { (work, chapters), pages -> LinkedWork(work, chapters, pages) }
+        val failingPages = linkStore.links.filterNotNull().map { it.failing }.distinctUntilChanged()
+        return combine(workWithChapters, linkedPages, failingPages) { (work, chapters), pages, failing ->
+            LinkedWork(work, chapters, pages, failing)
+        }
     }
 
     /** A linked page's row and chapters, or null while it has no row or is saved in the library itself. */
@@ -134,5 +139,6 @@ class LinkedChapters(
         val work: Manga,
         val chapters: List<Chapter>,
         val pages: List<Pair<Manga, List<Chapter>>>,
+        val failingPages: Set<PageRef>,
     )
 }

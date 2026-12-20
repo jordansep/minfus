@@ -47,7 +47,9 @@ import mihon.app.di.appGraph
 import mihon.core.metro.metroGraph
 import mihon.domain.chapter.interactor.FilterChaptersForDownload
 import mihon.domain.source.interactor.UpdateMangaFromRemote
+import minfus.linked.LinkStore
 import minfus.linked.LinkedChapters
+import minfus.linked.toPageRef
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.core.common.preference.getAndSet
 import tachiyomi.core.common.util.system.logcat
@@ -106,6 +108,8 @@ class LibraryUpdateWorker(private val context: Context, workerParams: WorkerPara
     @Inject private lateinit var notifier: LibraryUpdateNotifier
 
     @Inject private lateinit var linkedChapters: LinkedChapters
+
+    @Inject private lateinit var linkStore: LinkStore
 
     private var mangaToUpdate: List<LibraryManga> = mutableListOf()
 
@@ -366,9 +370,13 @@ class LibraryUpdateWorker(private val context: Context, workerParams: WorkerPara
                                     updateChapters = true,
                                     fetchWindow = fetchWindow,
                                 )
-                                update.exceptionOrNull()?.let { e ->
-                                    logcat(LogPriority.WARN, e) { "Couldn't update the linked page ${page.title}" }
+                                val error = update.exceptionOrNull()
+                                // A cancelled update says nothing about the page
+                                if (error is CancellationException) throw error
+                                if (error != null) {
+                                    logcat(LogPriority.WARN, error) { "Couldn't update the linked page ${page.title}" }
                                 }
+                                linkStore.recordUpdate(page.toPageRef(), succeeded = error == null)
                             }
                         }
                     }

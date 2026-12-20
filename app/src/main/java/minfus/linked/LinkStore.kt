@@ -96,6 +96,8 @@ class LinkStore(
 
     fun refuse(page: PageRef, work: PageRef) = change { it.refuse(page, work) }
 
+    fun recordUpdate(page: PageRef, succeeded: Boolean) = change { it.recordUpdate(page, succeeded) }
+
     /** The library work [manga] is linked to, if any. */
     fun linkedWork(manga: Manga): TitleEntry? {
         val workLinks = links.value ?: return null
@@ -127,7 +129,10 @@ class LinkStore(
     private fun change(transform: (WorkLinks) -> WorkLinks) {
         scope.launch(Dispatchers.IO) {
             fileMutex.withLock {
-                val changedLinks = transform(loadedLinks())
+                val currentLinks = loadedLinks()
+                val changedLinks = transform(currentLinks)
+                // Every update of a linked page records its result, which rarely changes anything
+                if (changedLinks == currentLinks) return@withLock
                 links.value = changedLinks
                 write(changedLinks)
             }

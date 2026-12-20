@@ -167,4 +167,34 @@ class WorkLinksTest {
 
         Json.decodeFromString<WorkLinks>(Json.encodeToString(links)) shouldBe links
     }
+
+    @Test
+    fun `a failed update marks the linked page failing until one works`() {
+        val failing = WorkLinks.EMPTY.link(
+            otherPage,
+            "Solo Leveling",
+            workPage,
+        ).recordUpdate(otherPage, succeeded = false)
+
+        failing.failing shouldBe setOf(otherPage)
+        failing.recordUpdate(otherPage, succeeded = true).failing shouldBe emptySet()
+    }
+
+    @Test
+    fun `unlinking forgets that the page was failing`() {
+        val failing = WorkLinks.EMPTY.link(
+            otherPage,
+            "Solo Leveling",
+            workPage,
+        ).recordUpdate(otherPage, succeeded = false)
+
+        failing.unlink(otherPage, workPage).failing shouldBe emptySet()
+    }
+
+    @Test
+    fun `a links file written before failing pages were kept still reads`() {
+        val oldFile = """{"linked":[],"refused":[]}"""
+
+        Json.decodeFromString<WorkLinks>(oldFile) shouldBe WorkLinks.EMPTY
+    }
 }
