@@ -38,6 +38,7 @@ import eu.kanade.domain.track.model.AutoTrackState
 import eu.kanade.domain.track.service.TrackPreferences
 import eu.kanade.presentation.manga.DownloadAction
 import eu.kanade.presentation.manga.components.ChapterDownloadAction
+import eu.kanade.presentation.util.formatChapterNumber
 import eu.kanade.presentation.util.formattedMessage
 import eu.kanade.tachiyomi.data.cache.CoverCache
 import eu.kanade.tachiyomi.data.download.DownloadCache
@@ -58,17 +59,20 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterIsInstance
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.runningReduce
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -79,6 +83,9 @@ import mihon.core.metro.AppCoroutineScope
 import mihon.domain.chapter.interactor.FilterChaptersForDownload
 import mihon.domain.source.interactor.UpdateMangaFromRemote
 import minfus.linked.LinkStore
+import minfus.linked.LinkedReading
+import minfus.linked.OpeningOutcome
+import minfus.linked.toPageRef
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.core.common.preference.CheckboxState
 import tachiyomi.core.common.preference.TriState
@@ -146,6 +153,7 @@ class MangaViewModel(
     private val refreshTracks: RefreshTracks,
     private val coverCache: CoverCache,
     private val linkStore: LinkStore,
+    private val linkedReading: LinkedReading,
 ) : ViewModel() {
 
     private val subscriberGate = SubscriberGate()
@@ -340,7 +348,39 @@ class MangaViewModel(
                 )
                 isRefreshingData.value = false
             }
+
+            if (!manga.favorite) syncLinkedPage(manga)
         }
+    }
+
+    /**
+     * Marks [page] read each time it's linked to a work, including a link made while it's shown, and again each time
+     * your saved progress on that work rises while it stays linked, such as after reading in your entry.
+     */
+    private suspend fun syncLinkedPage(page: Manga) {
+        // The page can join the library during the visit, so each call sees its current state
+        fun currentPage() = manga ?: page
+        linkStore.linkedWorkId(page.toPageRef())
+            .collectLatest { workId ->
+                if (workId == null) return@collectLatest
+                showLinkedPageOutcome(linkedReading.onPageOpened(currentPage()))
+                linkedReading.savedProgress(workId)
+                    .filterNotNull()
+                    .runningReduce { highestProgress, progress -> maxOf(highestProgress, progress) }
+                    .distinctUntilChanged()
+                    .collect { highestProgress -> linkedReading.markUpTo(currentPage(), highestProgress) }
+            }
+    }
+
+    // Launched apart, since a snackbar suspends until it's dismissed
+    private fun showLinkedPageOutcome(outcome: OpeningOutcome) {
+        if (outcome !is OpeningOutcome.PageBehind) return
+        val message = context.stringResource(
+            MR.strings.linked_page_behind,
+            formatChapterNumber(outcome.pageMax),
+            formatChapterNumber(outcome.progress),
+        )
+        viewModelScope.launch { snackbarHostState.showSnackbar(message = message) }
     }
 
     fun fetchAllFromSource(manualFetch: Boolean = true) {

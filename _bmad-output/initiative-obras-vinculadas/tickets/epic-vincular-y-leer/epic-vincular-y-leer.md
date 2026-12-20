@@ -50,13 +50,19 @@ Cuando la página donde leés se atrasa, el dueño sigue la misma obra en otra p
 - **E02-REQ-17 — Descargar en la vinculada:** CUANDO descargás un capítulo en una página vinculada, Minfus no deberá ofrecer agregarla a la biblioteca.
 - **E02-REQ-18 — Historial sin agregar:** CUANDO el historial muestra una página vinculada, Minfus no deberá mostrar su botón de agregar a la biblioteca.
 - **E02-REQ-19 — Confirmar desvincular:** CUANDO pedís desvincular una página, Minfus deberá pedir confirmación antes de desvincularla.
+- **E02-REQ-20 — Tu progreso al abrir:** CUANDO abrís una página vinculada, Minfus deberá marcar leídos sus capítulos hasta tu progreso, el mayor entre AniList, MyAnimeList y tu entrada.
+- **E02-REQ-21 — Progreso desparejo:** SI AniList, MyAnimeList y tu entrada marcan capítulos distintos, ENTONCES Minfus deberá subir los trackers que van atrás hasta tu progreso.
+- **E02-REQ-22 — Leer en la vinculada:** CUANDO leés un capítulo en una página vinculada, Minfus deberá subir tu progreso en AniList y MyAnimeList y marcar leídos en tu entrada los capítulos hasta ese número.
+- **E02-REQ-23 — Numeración distinta:** SI el capítulo más alto de una página vinculada es menor que tu progreso, ENTONCES Minfus no deberá marcar sus capítulos y deberá avisar hasta qué capítulo llega la página y por cuál vas.
+- **E02-REQ-24 — Tracker sin respuesta:** SI un tracker no responde al abrir una página vinculada, ENTONCES Minfus deberá usar el último progreso guardado de ese tracker.
 
 ## Story Coverage Matrix
 
 | Story | Chunky Vertical Slice | Requirements Covered | Binding Invariants | OKRs Moved |
 | --- | --- | --- | --- | --- |
 | **S1** | Vincular una obra reconocida al abrirla, verla y deshacerla desde las dos fichas | E02-REQ-01 a E02-REQ-19 | INV-2, INV-3 | — |
-| **S2–S5** | Se detallan al llegar a cada historia | — | INV-2, INV-3 | — |
+| **S2** | Abrir una página vinculada con tu progreso marcado y que lo que leés ahí suba tu entrada y los trackers | E02-REQ-20 a E02-REQ-24 | INV-2, INV-3 | — |
+| **S3–S5** | Se detallan al llegar a cada historia | — | INV-2, INV-3 | — |
 
 ## Done when
 
@@ -81,5 +87,6 @@ Cuando la página donde leés se atrasa, el dueño sigue la misma obra en otra p
 - Decision: 2026-12-18 — la épica se detalla historia por historia; las líneas de las historias 2 a 5 se suman al llegar a cada una, porque sus preguntas abiertas siguen sin cerrar.
 - Decision: 2026-12-18 — el dueño confirmó los supuestos de la historia 1 (E02-REQ-06, 08, 13, 14 y 16), y sumó E02-REQ-17 a 19 tras la revisión; ver su Notes.
 - Open question: pedidos al actualizar la biblioteca con páginas vinculadas, y si conviene limitarlos, por ejemplo solo cuando la principal no trae capítulos nuevos. Bloquea la historia 3.
-- Open question: numeración de capítulos en páginas que reinician por temporada o numeran distinto, y cómo elegir la más adelantada en ese caso. Bloquea las historias 2 y 3.
+- Decision: 2026-12-20 — en la historia 2, el progreso es el mayor entre AniList, MyAnimeList y tu entrada; se marca cada vez que abrís la página vinculada; leer ahí también marca tu entrada; y si la página llega a un capítulo menor que tu progreso, no se marca nada y se avisa (elecciones del dueño). En incógnito no se guarda nada, con la actualización automática apagada no se escribe en los trackers, y si tu entrada va más adelante los trackers suben hasta ella (respuestas del dueño del mismo día).
+- Open question: cómo elegir la página más adelantada cuando las páginas numeran distinto. Bloquea la historia 3.
 - Open question: copia de seguridad con vínculos que siga abriéndose en Mihon, y una de Mihon en Minfus. Bloquea la historia 5.

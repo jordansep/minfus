@@ -76,6 +76,7 @@ import kotlinx.coroutines.withContext
 import logcat.LogPriority
 import mihon.core.metro.AppCoroutineScope
 import mihon.data.cache.ChapterCache
+import minfus.linked.LinkedReading
 import tachiyomi.core.common.preference.toggle
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.chapter.interactor.GetChaptersByMangaId
@@ -127,6 +128,7 @@ class ReaderViewModel(
     private val coverCache: CoverCache,
     private val chapterCache: ChapterCache,
     private val downloadCache: DownloadCache,
+    private val linkedReading: LinkedReading,
 ) : ViewModel() {
 
     @AssistedFactory
@@ -708,6 +710,7 @@ class ReaderViewModel(
 
     private suspend fun updateChapterProgressOnComplete(readerChapter: ReaderChapter) {
         updateTrackChapterRead(readerChapter)
+        updateLinkedWorkRead(readerChapter)
         deleteChapterIfNeeded(readerChapter)
 
         val markDuplicateAsRead = libraryPreferences.markDuplicateReadChapterAsRead.get()
@@ -1068,6 +1071,17 @@ class ReaderViewModel(
         // Reading the last page and leaving right away is common, so it outlives the reader
         appScope.launch {
             trackChapter.await(context, manga.id, readerChapter.chapter.chapterNumber)
+        }
+    }
+
+    /** Marks the library work a linked page is joined to, and raises its trackers. */
+    private fun updateLinkedWorkRead(readerChapter: ReaderChapter) {
+        val manga = manga?.takeUnless { it.favorite } ?: return
+        val chapter = readerChapter.chapter
+
+        // Off the progress writes, since it waits on the trackers
+        appScope.launch {
+            linkedReading.onChapterRead(manga, chapter)
         }
     }
 
