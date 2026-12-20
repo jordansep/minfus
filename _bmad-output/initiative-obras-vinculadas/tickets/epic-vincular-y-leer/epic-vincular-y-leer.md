@@ -55,6 +55,12 @@ Cuando la página donde leés se atrasa, el dueño sigue la misma obra en otra p
 - **E02-REQ-22 — Leer en la vinculada:** CUANDO leés un capítulo en una página vinculada, Minfus deberá subir tu progreso en AniList y MyAnimeList y marcar leídos en tu entrada los capítulos hasta ese número.
 - **E02-REQ-23 — Numeración distinta:** SI el capítulo más alto de una página vinculada es menor que tu progreso, ENTONCES Minfus no deberá marcar sus capítulos y deberá avisar hasta qué capítulo llega la página y por cuál vas.
 - **E02-REQ-24 — Tracker sin respuesta:** SI un tracker no responde al abrir una página vinculada, ENTONCES Minfus deberá usar el último progreso guardado de ese tracker.
+- **E02-REQ-25 — Revisar las vinculadas:** CUANDO se actualiza la biblioteca, Minfus deberá traer también los capítulos de las páginas vinculadas de cada obra que actualiza, con los mismos filtros que esa obra.
+- **E02-REQ-26 — Cuántos más:** CUANDO una página vinculada tiene capítulos numerados por encima del más alto de tu página, la ficha de tu obra deberá mostrar cuántos tiene de más junto a esa página en "También en:".
+- **E02-REQ-27 — La más adelantada:** CUANDO tocás seguir leyendo en la biblioteca, en la ficha de tu obra o en el historial, Minfus deberá abrir el primer capítulo sin leer después de tu progreso en la página de capítulo numerado más alto, entre la tuya y las vinculadas.
+- **E02-REQ-28 — Página que no llega:** SI el capítulo más alto de una página vinculada es menor que tu progreso, ENTONCES Minfus no deberá elegirla como la más adelantada.
+- **E02-REQ-29 — Empate:** SI tu página llega al mismo capítulo que la más adelantada de las vinculadas, ENTONCES Minfus deberá abrir tu página.
+- **E02-REQ-30 — Botón por una vinculada:** CUANDO solo una página vinculada tiene capítulos sin leer después de tu progreso, la biblioteca deberá mostrar el botón de seguir leyendo de tu obra.
 
 ## Story Coverage Matrix
 
@@ -62,13 +68,14 @@ Cuando la página donde leés se atrasa, el dueño sigue la misma obra en otra p
 | --- | --- | --- | --- | --- |
 | **S1** | Vincular una obra reconocida al abrirla, verla y deshacerla desde las dos fichas | E02-REQ-01 a E02-REQ-19 | INV-2, INV-3 | — |
 | **S2** | Abrir una página vinculada con tu progreso marcado y que lo que leés ahí suba tu entrada y los trackers | E02-REQ-20 a E02-REQ-24 | INV-2, INV-3 | — |
-| **S3–S5** | Se detallan al llegar a cada historia | — | INV-2, INV-3 | — |
+| **S3** | La actualización trae los capítulos de las páginas vinculadas, la ficha dice cuántos de más tiene cada una y seguir leyendo abre la más adelantada | E02-REQ-25 a E02-REQ-30 | INV-2, INV-3 | — |
+| **S4–S5** | Se detallan al llegar a cada historia | — | INV-2, INV-3 | — |
 
 ## Done when
 
 - Una obra guardada desde AsuraScans y reconocida en MangaKakalot queda vinculada, y la biblioteca sigue mostrando una sola entrada (INV-3).
 - Al abrirla en MangaKakalot, los capítulos hasta el mayor de AniList y MyAnimeList ya están leídos, y lo que leés ahí actualiza tu entrada y los dos trackers.
-- La actualización de la biblioteca avisa los capítulos nuevos de las páginas vinculadas, y "seguir leyendo" abre la más adelantada.
+- La actualización de la biblioteca trae los capítulos de las páginas vinculadas, la ficha de tu obra dice cuántos de más tiene cada una, y "seguir leyendo" abre la más adelantada.
 - Dos entradas de la misma obra se unen en una, con las categorías y notas de las dos y cada descarga en su página.
 - Los vínculos sobreviven a crear y restaurar una copia de seguridad, y la base de Mihon no suma migraciones (INV-2).
 
@@ -86,7 +93,6 @@ Cuando la página donde leés se atrasa, el dueño sigue la misma obra en otra p
 
 - Decision: 2026-12-18 — la épica se detalla historia por historia; las líneas de las historias 2 a 5 se suman al llegar a cada una, porque sus preguntas abiertas siguen sin cerrar.
 - Decision: 2026-12-18 — el dueño confirmó los supuestos de la historia 1 (E02-REQ-06, 08, 13, 14 y 16), y sumó E02-REQ-17 a 19 tras la revisión; ver su Notes.
-- Open question: pedidos al actualizar la biblioteca con páginas vinculadas, y si conviene limitarlos, por ejemplo solo cuando la principal no trae capítulos nuevos. Bloquea la historia 3.
 - Decision: 2026-12-20 — en la historia 2, el progreso es el mayor entre AniList, MyAnimeList y tu entrada; se marca cada vez que abrís la página vinculada; leer ahí también marca tu entrada; y si la página llega a un capítulo menor que tu progreso, no se marca nada y se avisa (elecciones del dueño). En incógnito no se guarda nada, con la actualización automática apagada no se escribe en los trackers, y si tu entrada va más adelante los trackers suben hasta ella (respuestas del dueño del mismo día).
-- Open question: cómo elegir la página más adelantada cuando las páginas numeran distinto. Bloquea la historia 3.
+- Decision: 2026-12-20 — en la historia 3, la actualización revisa siempre las páginas vinculadas con los filtros de Mihon; el aviso de capítulos de más va solo en la ficha; la más adelantada es la de capítulo más alto, sin las que no llegan a tu progreso y con tu página en un empate; la eligen los botones de seguir leyendo de la biblioteca, la ficha y el historial (elecciones del dueño).
 - Open question: copia de seguridad con vínculos que siga abriéndose en Mihon, y una de Mihon en Minfus. Bloquea la historia 5.
