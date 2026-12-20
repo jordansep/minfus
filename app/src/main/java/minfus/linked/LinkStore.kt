@@ -84,6 +84,12 @@ class LinkStore(
         }
     }
 
+    /** The links, reading the file first when nothing has yet, such as in a worker started before the app's UI. */
+    suspend fun awaitLinks(): WorkLinks {
+        links.value?.let { return it }
+        return withContext(Dispatchers.IO) { fileMutex.withLock { loadedLinks() } }
+    }
+
     fun link(page: PageRef, title: String, work: PageRef) = change { it.link(page, title, work) }
 
     fun unlink(page: PageRef, work: PageRef) = change { it.unlink(page, work) }

@@ -58,6 +58,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.WhileSubscribed
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
@@ -83,6 +84,7 @@ import mihon.core.metro.AppCoroutineScope
 import mihon.domain.chapter.interactor.FilterChaptersForDownload
 import mihon.domain.source.interactor.UpdateMangaFromRemote
 import minfus.linked.LinkStore
+import minfus.linked.LinkedChapters
 import minfus.linked.LinkedReading
 import minfus.linked.OpeningOutcome
 import minfus.linked.toPageRef
@@ -154,6 +156,7 @@ class MangaViewModel(
     private val coverCache: CoverCache,
     private val linkStore: LinkStore,
     private val linkedReading: LinkedReading,
+    linkedChapters: LinkedChapters,
 ) : ViewModel() {
 
     private val subscriberGate = SubscriberGate()
@@ -217,6 +220,10 @@ class MangaViewModel(
     private val hideMissingChapters = libraryPreferences.hideMissingChapters.get()
 
     private var hasPromptedToAddBefore = false
+
+    /** For a library work, the chapter on a linked page that continue reading opens instead of one of yours. */
+    val chapterAhead: StateFlow<Chapter?> = linkedChapters.chapterAhead(mangaId)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5.seconds), null)
 
     private val defaultChapterFlagsJob = viewModelScope.launch {
         val manga = getMangaAndChapters.awaitManga(mangaId)
@@ -699,9 +706,10 @@ class MangaViewModel(
     }
 
     /**
-     * Returns the next unread chapter or null if everything is read.
+     * Returns the chapter ahead on a linked page, else the next unread chapter, or null if everything is read.
      */
     fun getNextUnreadChapter(): Chapter? {
+        chapterAhead.value?.let { return it }
         val successState = successState ?: return null
         return successState.chapters.getNextUnread(successState.manga, successState.downloadedOnly)
     }

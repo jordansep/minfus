@@ -47,6 +47,7 @@ import mihon.app.di.appGraph
 import mihon.core.metro.metroGraph
 import mihon.domain.chapter.interactor.FilterChaptersForDownload
 import mihon.domain.source.interactor.UpdateMangaFromRemote
+import minfus.linked.LinkedChapters
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.core.common.preference.getAndSet
 import tachiyomi.core.common.util.system.logcat
@@ -103,6 +104,8 @@ class LibraryUpdateWorker(private val context: Context, workerParams: WorkerPara
     @Inject private lateinit var updateMangaFromRemote: UpdateMangaFromRemote
 
     @Inject private lateinit var notifier: LibraryUpdateNotifier
+
+    @Inject private lateinit var linkedChapters: LinkedChapters
 
     private var mangaToUpdate: List<LibraryManga> = mutableListOf()
 
@@ -335,6 +338,52 @@ class LibraryUpdateWorker(private val context: Context, workerParams: WorkerPara
                 failedUpdates.size,
                 errorFile.getUriCompat(context),
             )
+        }
+
+        updateLinkedPages(semaphore, fetchWindow)
+    }
+
+    /**
+     * Fetches the chapters of the pages linked to the works just updated. They stay out of the notification, Updates,
+     * the new updates count, downloads and the error file, which are about your library alone.
+     */
+    private suspend fun updateLinkedPages(semaphore: Semaphore, fetchWindow: ClosedRange<Instant>) {
+        val linkedPages = mangaToUpdate
+            .flatMap { libraryManga -> linkedPagesOf(libraryManga.manga) }
+            .distinctBy { it.id }
+
+        coroutineScope {
+            linkedPages.groupBy { it.source }.values
+                .map { pagesInSource ->
+                    async {
+                        semaphore.withPermit {
+                            pagesInSource.forEach { page ->
+                                ensureActive()
+                                val update = updateMangaFromRemote(
+                                    source = sourceManager.getOrStub(page.source),
+                                    manga = page,
+                                    updateDetails = false,
+                                    updateChapters = true,
+                                    fetchWindow = fetchWindow,
+                                )
+                                update.exceptionOrNull()?.let { e ->
+                                    logcat(LogPriority.WARN, e) { "Couldn't update the linked page ${page.title}" }
+                                }
+                            }
+                        }
+                    }
+                }
+                .awaitAll()
+        }
+    }
+
+    private suspend fun linkedPagesOf(work: Manga): List<Manga> {
+        return try {
+            linkedChapters.linkedPagesToUpdate(work)
+        } catch (e: Exception) {
+            if (e is CancellationException) throw e
+            logcat(LogPriority.WARN, e) { "Couldn't find the linked pages of ${work.title}" }
+            emptyList()
         }
     }
 

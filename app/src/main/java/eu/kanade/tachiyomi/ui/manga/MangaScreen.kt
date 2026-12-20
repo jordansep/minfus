@@ -112,6 +112,7 @@ fun MangaScreen(
         }
     }
 
+    val chapterAhead by viewModel.chapterAhead.collectAsStateWithLifecycle()
     val linkState = rememberPageLinkState(successState.manga)
     val page = successState.manga.toPageRef()
 
@@ -140,6 +141,7 @@ fun MangaScreen(
             LinkedWorkSection(
                 state = linkState,
                 page = page,
+                mangaId = successState.manga.id,
                 onOpenManga = { navigator.push(MangaRoute(it)) },
             )
         },
@@ -174,6 +176,7 @@ fun MangaScreen(
         onFilterButtonClicked = viewModel::showSettingsDialog,
         onRefresh = viewModel::fetchAllFromSource,
         onContinueReading = { continueReading(context, viewModel.getNextUnreadChapter()) },
+        hasLinkedChapterAhead = chapterAhead != null,
         onSearch = { query, global -> performSearch(navigator, resultEventBus, query, global) },
         onCoverClicked = viewModel::showCoverDialog,
         onShareClicked = { shareManga(context, viewModel.manga, viewModel.source) }.takeIf { isHttpSource },

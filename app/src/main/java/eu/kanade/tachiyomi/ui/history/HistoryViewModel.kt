@@ -34,6 +34,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.plus
 import logcat.LogPriority
 import mihon.core.metro.AppCoroutineScope
+import minfus.linked.LinkStore
+import minfus.linked.LinkedChapters
 import tachiyomi.core.common.preference.CheckboxState
 import tachiyomi.core.common.preference.mapAsCheckboxState
 import tachiyomi.core.common.util.lang.SubscriberGate
@@ -70,6 +72,8 @@ class HistoryViewModel(
     private val setMangaCategories: SetMangaCategories,
     private val updateManga: UpdateManga,
     private val sourceManager: SourceManager,
+    private val linkStore: LinkStore,
+    private val linkedChapters: LinkedChapters,
 ) : ViewModel() {
 
     private val subscriberGate = SubscriberGate()
@@ -119,13 +123,35 @@ class HistoryViewModel(
     }
 
     suspend fun getNextChapter(): Chapter? {
+        val lastHistory = getHistory.awaitLast()
+        lastHistory?.let { linkedChapterAhead(it.mangaId) }?.let { return it }
         return getNextChapters.await(onlyUnread = false).firstOrNull()
     }
 
     fun getNextChapterForManga(mangaId: Long, chapterId: Long) {
         viewModelScope.launch {
+            val chapterAhead = linkedChapterAhead(mangaId)
+            if (chapterAhead != null) {
+                _events.send(Event.OpenChapter(chapterAhead))
+                return@launch
+            }
             sendNextChapterEvent(getNextChapters.await(mangaId, chapterId, onlyUnread = false))
         }
+    }
+
+    /**
+     * The chapter on a linked page that continue reading opens for the library work [mangaId] is, or is linked to.
+     * Reading on a linked page puts its row on top, so that row leads back to the work too.
+     */
+    private suspend fun linkedChapterAhead(mangaId: Long): Chapter? {
+        val manga = getManga.await(mangaId) ?: return null
+        val work = if (manga.favorite) {
+            manga
+        } else {
+            val linkedWork = linkStore.linkedWork(manga) ?: return null
+            getManga.await(linkedWork.mangaId) ?: return null
+        }
+        return linkedChapters.chapterAhead(work)
     }
 
     private suspend fun sendNextChapterEvent(chapters: List<Chapter>) {

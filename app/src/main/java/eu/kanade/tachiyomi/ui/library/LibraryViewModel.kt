@@ -39,6 +39,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -48,6 +49,7 @@ import mihon.core.common.utils.mutate
 import mihon.core.metro.AppCoroutineScope
 import mihon.domain.library.model.search.QueryNode
 import mihon.feature.library.matches
+import minfus.linked.LinkedChapters
 import tachiyomi.core.common.preference.CheckboxState
 import tachiyomi.core.common.preference.TriState
 import tachiyomi.core.common.util.lang.SubscriberGate
@@ -99,6 +101,7 @@ class LibraryViewModel(
     private val downloadManager: DownloadManager,
     private val downloadCache: DownloadCache,
     private val trackerManager: TrackerManager,
+    private val linkedChapters: LinkedChapters,
 ) : ViewModel() {
 
     private val subscriberGate = SubscriberGate()
@@ -420,7 +423,12 @@ class LibraryViewModel(
             getLibraryManga.subscribe(),
             getLibraryItemPreferencesFlow(),
             downloadCache.changes.pausedWhileUnsubscribed(),
-        ) { libraryManga, preferences, _ ->
+            linkedChapters.chaptersAhead()
+                .map { it.keys }
+                // So the library doesn't wait for the links file and the linked pages' chapters
+                .onStart { emit(emptySet()) }
+                .distinctUntilChanged(),
+        ) { libraryManga, preferences, _, worksWithLinkedChapterAhead ->
             val sources = libraryManga
                 .mapTo(mutableSetOf()) { it.manga.source }
                 .associateWith { sourceManager.getOrStub(it) }
@@ -457,6 +465,7 @@ class LibraryViewModel(
                             ""
                         },
                     ),
+                    hasLinkedChapterAhead = manga.id in worksWithLinkedChapterAhead,
                 )
             }
         }
@@ -490,6 +499,7 @@ class LibraryViewModel(
     }
 
     suspend fun getNextUnreadChapter(manga: Manga): Chapter? {
+        linkedChapters.chapterAhead(manga)?.let { return it }
         val chapters = getChaptersByMangaId.await(manga.id, applyScanlatorFilter = true)
         return withContext(Dispatchers.Default) {
             chapters.getNextUnread(manga, preferences.downloadedOnly.get(), downloadManager)
