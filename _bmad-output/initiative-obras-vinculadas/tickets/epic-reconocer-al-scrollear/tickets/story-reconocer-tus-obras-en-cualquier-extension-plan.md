@@ -3,7 +3,7 @@ title: 'Recognise library works in any extension, with icon badges'
 type: feature
 ticket: '1'
 created: '2026-12-18'
-status: built
+status: done
 baseline_revision: '07047e268dc0dcf8e295ce186f840ba1ff8fab9b'
 route: oneshot
 route_source: auto

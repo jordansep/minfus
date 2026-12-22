@@ -3,7 +3,7 @@ title: 'New chapters and continue reading across linked pages'
 type: feature
 ticket: '3'
 created: '2026-12-20'
-status: built
+status: done
 baseline_revision: '6ffd14fee8c523d8b10390116d44d0c2b093bd66'
 route: full
 route_source: auto
