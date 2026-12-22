@@ -78,6 +78,13 @@ Cuando la página donde leés se atrasa, el dueño sigue la misma obra en otra p
 - **E02-REQ-45 — Principal que no llega:** SI el capítulo más alto de la principal es menor que tu progreso, ENTONCES Minfus no deberá marcar sus capítulos y la confirmación deberá decir hasta qué capítulo llega y por cuál vas.
 - **E02-REQ-46 — Señaladores:** CUANDO confirmás, Minfus deberá copiar a la principal los señaladores de los capítulos del mismo número, y conservarlos también en su página.
 - **E02-REQ-47 — Unión incompleta:** SI la unión no se completa, ENTONCES ninguna entrada deberá salir de la biblioteca sin quedar vinculada, y Minfus deberá avisar.
+- **E02-REQ-48 — Guardar los vínculos:** CUANDO se crea una copia de seguridad que incluye la biblioteca, manual o automática, Minfus deberá guardar en ella las páginas vinculadas y las rechazadas.
+- **E02-REQ-49 — Restaurar los vínculos:** CUANDO restaurás la biblioteca de una copia con vínculos, Minfus deberá dejar tus obras con sus páginas vinculadas y rechazadas, aunque la extensión de una página no esté instalada.
+- **E02-REQ-50 — Sumar a los que hay:** CUANDO restaurás una copia en un celular que ya tiene vínculos, Minfus deberá agregar los de la copia sin borrar ninguno de los que hay.
+- **E02-REQ-51 — Choque:** SI la copia y el celular dicen algo distinto de una misma página, ENTONCES Minfus deberá dejar lo que dice el celular.
+- **E02-REQ-52 — Copia de Minfus en Mihon:** Minfus deberá crear copias que Mihon abra y restaure completas, salvo los vínculos.
+- **E02-REQ-53 — Copia sin vínculos:** CUANDO restaurás una copia sin vínculos, de Mihon o de una versión anterior de Minfus, Minfus deberá restaurarla como hasta ahora y dejar los vínculos del celular como están.
+- **E02-REQ-54 — Vínculos que no se guardan:** SI los vínculos de la copia no se pueden guardar en el celular, ENTONCES Minfus deberá restaurar el resto e informarlo entre los errores de la restauración.
 
 ## Story Coverage Matrix
 
@@ -87,7 +94,7 @@ Cuando la página donde leés se atrasa, el dueño sigue la misma obra en otra p
 | **S2** | Abrir una página vinculada con tu progreso marcado y que lo que leés ahí suba tu entrada y los trackers | E02-REQ-20 a E02-REQ-24 | INV-2, INV-3 | — |
 | **S3** | La actualización trae los capítulos de las páginas vinculadas, la ficha dice cuántos de más tiene cada una y seguir leyendo abre la más adelantada | E02-REQ-25 a E02-REQ-30 | INV-2, INV-3 | — |
 | **S4** | El aviso de la biblioteca lista las obras repetidas y cada una se une en una sola entrada vinculada, con deshacer | E02-REQ-31 a E02-REQ-47 | INV-2, INV-3 | — |
-| **S5** | Se detalla al llegar a la historia | — | INV-2, INV-3 | — |
+| **S5** | La copia de seguridad lleva los vínculos y al restaurarla se suman a los del celular, y sigue abriéndose en Mihon | E02-REQ-48 a E02-REQ-54 | INV-2, INV-3 | — |
 
 ## Done when
 
@@ -115,4 +122,5 @@ Cuando la página donde leés se atrasa, el dueño sigue la misma obra en otra p
 - Decision: 2026-12-20 — en la historia 3, la actualización revisa siempre las páginas vinculadas con los filtros de Mihon; el aviso de capítulos de más va solo en la ficha; la más adelantada es la de capítulo más alto, sin las que no llegan a tu progreso y con tu página en un empate; la eligen los botones de seguir leyendo de la biblioteca, la ficha y el historial (elecciones del dueño).
 - Decision: 2026-12-22 — en la historia 4, los duplicados se ofrecen en un aviso de la biblioteca que abre la lista; solo los seguros, por ID de tracker o título igual; la principal viene elegida y se puede cambiar; se confirma antes de unir y se puede deshacer desde el aviso (elecciones del dueño).
 - Decision: 2026-12-22 — tras el control de la historia 4: en un grupo de tres o más se puede dejar una entrada afuera; una principal que no llega a tu progreso no se marca y la confirmación avisa; los señaladores se copian a la principal (elecciones del dueño). E02-REQ-44 a 47 y las precisiones de 32, 33, 38, 40, 42 y 43 salen de ese control.
-- Open question: copia de seguridad con vínculos que siga abriéndose en Mihon, y una de Mihon en Minfus. Bloquea la historia 5.
+- Decision: 2026-12-22 — en la historia 5, la copia lleva las páginas vinculadas y las rechazadas, junto con la biblioteca y sin una casilla aparte; al restaurar se suman a las del celular y, si chocan, vale lo del celular (elecciones del dueño).
+- Decision: 2026-12-22 — los vínculos viajan dentro del mismo archivo de copia: el lector de copias de Mihon saltea los datos que no conoce, y una copia de Mihon no trae vínculos. Leído en el código; falta probarlo con la app de Mihon, en la historia 5.
