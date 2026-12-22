@@ -41,6 +41,7 @@ fun nextChapterAfter(progress: Double?, chapters: List<Chapter>): Chapter? {
         .minByOrNull { it.chapterNumber }
 }
 
-private fun highestChapter(chapters: List<Chapter>): Double? {
+/** The highest recognised chapter number, or null when no chapter has one. */
+fun highestChapter(chapters: List<Chapter>): Double? {
     return chapters.filter { it.isRecognizedNumber }.maxOfOrNull { it.chapterNumber }
 }

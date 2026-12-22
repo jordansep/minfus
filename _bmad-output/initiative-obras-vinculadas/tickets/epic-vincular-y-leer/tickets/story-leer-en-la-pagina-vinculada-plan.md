@@ -3,7 +3,7 @@ title: 'Read on a linked page with your progress'
 type: feature
 ticket: '2'
 created: '2026-12-20'
-status: built
+status: done
 baseline_revision: 'bb6d2072f402f6b7440e3d5cb56755e79610cf8a'
 route: full
 route_source: auto

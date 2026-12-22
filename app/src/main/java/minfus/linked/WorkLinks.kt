@@ -53,6 +53,58 @@ data class WorkLinks(
 
     fun refuse(page: PageRef, work: PageRef): WorkLinks = copy(refused = refused + RefusedPage(page, work))
 
+    /**
+     * Records that no two of these library works are the same, and removes any link between them: a linked page saved
+     * in the library is a work too, and its link would count again once it left.
+     */
+    fun refuseEachOther(works: List<PageRef>): WorkLinks {
+        val refusedPairs = works.flatMapIndexed { index, work ->
+            works.drop(index + 1).map { otherWork -> RefusedPage(page = otherWork, work = work) }
+        }
+        val (linksBetweenThem, otherLinks) = linked.partition { it.page in works && it.work in works }
+        return copy(
+            linked = otherLinks,
+            refused = refused + refusedPairs,
+            failing = failing - linksBetweenThem.map { it.page }.toSet(),
+        )
+    }
+
+    /**
+     * Makes [mergedPages], library works until now, linked pages of [kept], which inherits their linked pages and what
+     * was refused for them.
+     */
+    fun merge(kept: PageRef, mergedPages: List<LinkedPage>): WorkLinks {
+        val mergedWorks = mergedPages.map { it.page }.toSet()
+        val (mergedLinks, otherLinks) = linked.partition { it.page in mergedWorks || it.work in mergedWorks }
+        val inheritedLinks = mergedLinks
+            .filter { it.page != kept && it.page !in mergedWorks }
+            .map { it.copy(work = kept) }
+        val linkedAfterMerge = otherLinks + mergedPages + inheritedLinks
+
+        val pagesOfKept = linkedAfterMerge.filter { it.work == kept }.map { it.page }.toSet()
+        val inheritedRefusals = refused.map { (page, work) ->
+            RefusedPage(
+                page = if (page in mergedWorks) kept else page,
+                work = if (work in mergedWorks) kept else work,
+            )
+        }
+        val refusedAfterMerge = (refused + inheritedRefusals)
+            .filterNot { it.page == it.work || (it.work == kept && it.page in pagesOfKept) }
+            .toSet()
+        return copy(linked = linkedAfterMerge, refused = refusedAfterMerge)
+    }
+
+    /** Puts back the links and refusals [works] had in [before], leaving those of any other work as they are now. */
+    fun restore(before: WorkLinks, works: Set<PageRef>): WorkLinks {
+        val restoredLinks = before.linked.filter { it.page in works || it.work in works }
+        val restoredPages = restoredLinks.map { it.page }.toSet()
+        val otherLinks = linked.filterNot { it.page in works || it.work in works || it.page in restoredPages }
+
+        val restoredRefusals = before.refused.filter { it.page in works || it.work in works }
+        val otherRefusals = refused.filterNot { it.page in works || it.work in works }
+        return copy(linked = otherLinks + restoredLinks, refused = (otherRefusals + restoredRefusals).toSet())
+    }
+
     companion object {
         val EMPTY = WorkLinks()
     }

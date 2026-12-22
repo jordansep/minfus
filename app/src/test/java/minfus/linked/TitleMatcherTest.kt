@@ -4,6 +4,7 @@ import eu.kanade.presentation.util.formatChapterNumber
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
+import tachiyomi.domain.manga.model.Manga
 
 class TitleMatcherTest {
 
@@ -15,6 +16,8 @@ class TitleMatcherTest {
         title = titles.first(),
         titles = titles,
         chapter = chapter,
+        remoteIds = emptyMap(),
+        savedAt = Manga.UNKNOWN_FAVORITE_AT,
     )
 
     @Test

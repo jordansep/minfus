@@ -118,6 +118,8 @@ class TitleIndex(
                 title = work.manga.title,
                 titles = (listOf(work.manga.title) + work.manga.altTitles + trackTitles).toSet(),
                 chapter = furthestChapter(work.tracks.map { it.lastChapterRead }),
+                remoteIds = work.tracks.associate { it.trackerId to it.remoteId },
+                savedAt = work.manga.favoriteAt ?: Manga.UNKNOWN_FAVORITE_AT,
             )
         }
     }

@@ -47,6 +47,7 @@ import mihon.feature.migration.config.MigrationConfigScreen
 import mihon.feature.migration.list.MigrationListScreen
 import mihon.feature.support.SupportUsScreen
 import mihon.feature.upcoming.UpcomingScreen
+import minfus.linked.DuplicateWorksScreen
 
 fun EntryProviderScope<NavKey>.appEntries() {
     entry<HomeRoute> {
@@ -86,6 +87,9 @@ fun EntryProviderScope<NavKey>.appEntries() {
 
     entry<UpcomingRoute> {
         UpcomingScreen()
+    }
+    entry<DuplicateWorksRoute> {
+        DuplicateWorksScreen()
     }
 
     entry<BrowseSourceRoute> { route ->
