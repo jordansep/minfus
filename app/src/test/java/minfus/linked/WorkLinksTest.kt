@@ -4,6 +4,7 @@ import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
 import kotlinx.serialization.json.Json
 import org.junit.jupiter.api.Test
+import tachiyomi.domain.manga.model.Manga
 
 class WorkLinksTest {
 
@@ -14,6 +15,8 @@ class WorkLinksTest {
         title = "Solo Leveling",
         titles = listOf("Solo Leveling", "Na Honjaman Level Up"),
         chapter = 57.0,
+        remoteIds = emptyMap(),
+        savedAt = Manga.UNKNOWN_FAVORITE_AT,
     )
     private val matcher = TitleMatcher(listOf(work))
 
@@ -99,7 +102,7 @@ class WorkLinksTest {
     @Test
     fun `a linked page saved in the library counts as a work of its own`() {
         val savedPage = PageRef(sourceId = 2, url = "/kakalot/saved")
-        val savedWork = TitleEntry(11, savedPage, "Solo Leveling", listOf("Solo Leveling"), chapter = null)
+        val savedWork = work.copy(mangaId = 11, page = savedPage)
         val matcherWithSavedPage = TitleMatcher(listOf(work, savedWork))
         val links = WorkLinks.EMPTY
             .link(otherPage, "Solo Leveling", workPage)
@@ -196,5 +199,75 @@ class WorkLinksTest {
         val oldFile = """{"linked":[],"refused":[]}"""
 
         Json.decodeFromString<WorkLinks>(oldFile) shouldBe WorkLinks.EMPTY
+    }
+
+    private val extraPage = PageRef(sourceId = 3, url = "/extra")
+
+    private fun merge(links: WorkLinks) = links.merge(workPage, listOf(LinkedPage(otherPage, "Other", workPage)))
+
+    @Test
+    fun `merging links the other entry and the pages linked to it`() {
+        val links = merge(WorkLinks.EMPTY.link(extraPage, "Extra", otherPage))
+
+        links.linked shouldBe
+            listOf(LinkedPage(otherPage, "Other", workPage), LinkedPage(extraPage, "Extra", workPage))
+    }
+
+    @Test
+    fun `merging never links the kept entry to itself`() {
+        merge(WorkLinks.EMPTY.link(workPage, "Solo Leveling", otherPage)).linked shouldBe
+            listOf(LinkedPage(otherPage, "Other", workPage))
+    }
+
+    @Test
+    fun `a page refused for the entry that leaves isn't marked or linked to the kept one`() {
+        val links = merge(WorkLinks.EMPTY.refuse(extraPage, otherPage))
+
+        stateOf(links, "Solo Leveling", page = extraPage) shouldBe PageLinkState.None
+        recognize(matcher, links, extraPage, "Solo Leveling").shouldBeNull()
+    }
+
+    @Test
+    fun `an entry that wasn't the same as the one that leaves isn't the same as the kept one`() {
+        merge(WorkLinks.EMPTY.refuse(otherPage, extraPage)).isRefused(workPage, extraPage) shouldBe true
+    }
+
+    @Test
+    fun `a page linked to the kept entry isn't refused for it after merging`() {
+        val linkedToOther = WorkLinks.EMPTY.link(extraPage, "Extra", otherPage).refuse(extraPage, workPage)
+        val linkedToKept = WorkLinks.EMPTY.link(extraPage, "Extra", workPage).refuse(extraPage, otherPage)
+
+        for (links in listOf(linkedToOther, linkedToKept)) {
+            val mergedLinks = merge(links)
+            mergedLinks.workOf(extraPage) shouldBe workPage
+            mergedLinks.isRefused(extraPage, workPage) shouldBe false
+        }
+    }
+
+    @Test
+    fun `works that aren't the same don't stay linked to each other`() {
+        val links = WorkLinks.EMPTY
+            .link(otherPage, "Other", workPage)
+            .link(extraPage, "Extra", workPage)
+            .refuseEachOther(listOf(workPage, otherPage))
+
+        links.linked shouldBe listOf(LinkedPage(extraPage, "Extra", workPage))
+        links.isRefused(otherPage, workPage) shouldBe true
+    }
+
+    @Test
+    fun `restoring undoes the merge and leaves later changes to other works`() {
+        val unrelatedPage = PageRef(sourceId = 4, url = "/unrelated")
+        val unrelatedWork = PageRef(sourceId = 5, url = "/work")
+        val before = WorkLinks.EMPTY.link(extraPage, "Extra", otherPage).refuse(unrelatedPage, otherPage)
+        val changedLater = merge(before).link(unrelatedPage, "Unrelated", unrelatedWork)
+
+        changedLater.restore(before, works = setOf(workPage, otherPage)) shouldBe WorkLinks(
+            linked = listOf(
+                LinkedPage(unrelatedPage, "Unrelated", unrelatedWork),
+                LinkedPage(extraPage, "Extra", otherPage),
+            ),
+            refused = setOf(RefusedPage(unrelatedPage, otherPage)),
+        )
     }
 }

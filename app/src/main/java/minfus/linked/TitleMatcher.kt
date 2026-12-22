@@ -2,6 +2,7 @@ package minfus.linked
 
 import java.text.Normalizer
 import java.util.Locale
+import kotlin.time.Instant
 
 // Only the accents Latin scripts use: stripping every mark would merge kana with and without their voicing marks
 private val COMBINING_DIACRITICS = Regex("[\\u0300-\\u036F]+")
@@ -28,13 +29,18 @@ fun furthestChapter(chaptersRead: Collection<Double>): Double? {
     return chaptersRead.maxOrNull()?.takeIf { it > 0.0 }
 }
 
-/** A library work: the page it was saved from, every title it's known by, and the chapter its trackers say was read. */
+/**
+ * A library work: the page it was saved from, every title it's known by, the chapter its trackers say was read, its
+ * AniList and MyAnimeList ids by tracker, and when it was saved.
+ */
 data class TitleEntry(
     val mangaId: Long,
     val page: PageRef,
     val title: String,
     val titles: Collection<String>,
     val chapter: Double?,
+    val remoteIds: Map<Long, Long>,
+    val savedAt: Instant,
 )
 
 sealed interface TitleMatch {
@@ -48,9 +54,10 @@ sealed interface TitleMatch {
 }
 
 /** Matches a title seen in any extension against the titles of the library works, without any I/O. */
-class TitleMatcher(entries: List<TitleEntry>) {
+class TitleMatcher(val entries: List<TitleEntry>) {
 
-    private val mangaIdsByKey: Map<String, Set<Long>> = entries
+    /** The works known by each normalized title. */
+    val mangaIdsByKey: Map<String, Set<Long>> = entries
         .flatMap { entry -> entry.titles.map { title -> normalizeTitle(title) to entry.mangaId } }
         .filter { (key, _) -> key.isNotEmpty() }
         .groupBy(keySelector = { it.first }, valueTransform = { it.second })

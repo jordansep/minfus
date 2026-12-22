@@ -43,6 +43,7 @@ import mihon.core.metro.IsDebugBuild
 import mihon.data.cache.ChapterCache
 import mihon.domain.extension.interactor.GetExtensionStoreCountAsFlow
 import mihon.domain.extension.repository.ExtensionStoreRepository
+import minfus.linked.DuplicateWorks
 import minfus.linked.LinkStore
 import minfus.linked.LinkedChapters
 import minfus.linked.TitleIndex
@@ -127,6 +128,7 @@ interface AppGraph : ViewModelGraph {
     val titleIndex: TitleIndex
     val linkStore: LinkStore
     val linkedChapters: LinkedChapters
+    val duplicateWorks: DuplicateWorks
 
     @DependencyGraph.Factory
     fun interface Factory {
