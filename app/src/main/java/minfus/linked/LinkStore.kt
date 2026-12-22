@@ -96,6 +96,8 @@ class LinkStore(
 
     fun refuse(page: PageRef, work: PageRef) = change { it.refuse(page, work) }
 
+    fun refuseEachOther(works: List<PageRef>) = change { it.refuseEachOther(works) }
+
     fun recordUpdate(page: PageRef, succeeded: Boolean) = change { it.recordUpdate(page, succeeded) }
 
     /** The library work [manga] is linked to, if any. */
@@ -126,6 +128,16 @@ class LinkStore(
         return sourceManager.getOrStub(sourceId).getNameForMangaInfo(sourcePreferences)
     }
 
+    /** Changes the links only if they reach the file, and returns whether they did. */
+    suspend fun changeOnceWritten(transform: (WorkLinks) -> WorkLinks): Boolean = withContext(Dispatchers.IO) {
+        fileMutex.withLock {
+            val changedLinks = transform(loadedLinks())
+            val isWritten = write(changedLinks)
+            if (isWritten) links.value = changedLinks
+            isWritten
+        }
+    }
+
     private fun change(transform: (WorkLinks) -> WorkLinks) {
         scope.launch(Dispatchers.IO) {
             fileMutex.withLock {
@@ -134,7 +146,7 @@ class LinkStore(
                 // Every update of a linked page records its result, which rarely changes anything
                 if (changedLinks == currentLinks) return@withLock
                 links.value = changedLinks
-                write(changedLinks)
+                val _ = write(changedLinks)
             }
         }
     }
@@ -154,12 +166,14 @@ class LinkStore(
         }
     }
 
-    private fun write(workLinks: WorkLinks) {
-        try {
+    private fun write(workLinks: WorkLinks): Boolean {
+        return try {
             file.baseFile.parentFile?.mkdirs()
             file.writeText(json.encodeToString(workLinks))
+            true
         } catch (e: IOException) {
             logcat(LogPriority.WARN, e) { "Couldn't write the work links" }
+            false
         }
     }
 }

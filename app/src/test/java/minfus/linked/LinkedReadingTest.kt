@@ -41,6 +41,8 @@ class LinkedReadingTest {
         title = "Work",
         titles = listOf("Work"),
         chapter = null,
+        remoteIds = emptyMap(),
+        savedAt = Manga.UNKNOWN_FAVORITE_AT,
     )
 
     /** What each tracker's site holds, by tracker id; concurrent, since trackers are refreshed and raised in parallel. */
