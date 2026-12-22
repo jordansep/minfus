@@ -62,18 +62,22 @@ Cuando la página donde leés se atrasa, el dueño sigue la misma obra en otra p
 - **E02-REQ-29 — Empate:** SI tu página llega al mismo capítulo que la más adelantada de las vinculadas, ENTONCES Minfus deberá abrir tu página.
 - **E02-REQ-30 — Botón por una vinculada:** CUANDO solo una página vinculada tiene capítulos sin leer después de tu progreso, la biblioteca deberá mostrar el botón de seguir leyendo de tu obra.
 - **E02-REQ-31 — Aviso de duplicados:** MIENTRAS tu biblioteca tenga una obra guardada más de una vez, la biblioteca deberá mostrar un aviso con cuántas obras están repetidas.
-- **E02-REQ-32 — Qué es un duplicado:** Minfus deberá tratar como la misma obra las entradas que comparten el ID de AniList o de MyAnimeList, o un título igual entre todos los conocidos de cada una.
-- **E02-REQ-33 — IDs que se contradicen:** SI dos entradas tienen IDs distintos en el mismo tracker, ENTONCES Minfus no deberá ofrecer unirlas.
+- **E02-REQ-32 — Qué es un duplicado:** Minfus deberá tratar como la misma obra las entradas que comparten el ID de AniList o de MyAnimeList, o un título igual entre todos los conocidos de cada una, sin contar mayúsculas, acentos ni signos.
+- **E02-REQ-33 — IDs que se contradicen:** SI dos entradas tienen IDs distintos en el mismo tracker, ENTONCES Minfus no deberá ofrecer unirlas, tampoco a través de una tercera.
 - **E02-REQ-34 — Lista de duplicados:** CUANDO tocás el aviso, Minfus deberá mostrar cada obra repetida con la extensión y el capítulo más alto de cada una de sus entradas.
 - **E02-REQ-35 — Principal propuesta:** Minfus deberá proponer como principal la entrada de capítulo numerado más alto y, si empatan, la que guardaste primero.
 - **E02-REQ-36 — Cambiar la principal:** CUANDO elegís otra entrada antes de unir, Minfus deberá usar esa como principal.
 - **E02-REQ-37 — Confirmar:** CUANDO pedís unir, Minfus deberá pedir confirmación diciendo qué entrada queda y cuáles pasan a páginas vinculadas.
-- **E02-REQ-38 — Una sola entrada:** CUANDO confirmás, Minfus deberá dejar en la biblioteca solo la principal, con las demás entradas y las páginas que ellas tenían vinculadas como páginas vinculadas suyas.
+- **E02-REQ-38 — Una sola entrada:** CUANDO confirmás, Minfus deberá dejar en la biblioteca solo la principal, con las demás entradas y las páginas que ellas tenían vinculadas como páginas vinculadas suyas; las páginas rechazadas para ellas siguen rechazadas para la principal.
 - **E02-REQ-39 — Categorías y notas:** CUANDO confirmás, la principal deberá quedar con las categorías de todas las entradas y con sus notas juntas, sin repetir las iguales.
-- **E02-REQ-40 — Progreso y trackers:** CUANDO confirmás, la principal deberá quedar leída hasta el mayor progreso de las entradas y con los trackers que solo tenía otra de ellas.
+- **E02-REQ-40 — Progreso y trackers:** CUANDO confirmás, la principal deberá quedar leída hasta tu progreso, el mayor entre AniList, MyAnimeList y las entradas unidas, y con el AniList y el MyAnimeList que solo tenía otra de ellas; las demás entradas quedan sin trackers propios en Minfus.
 - **E02-REQ-41 — Descargas:** CUANDO confirmás, Minfus deberá conservar las descargas de cada entrada en la página donde se descargaron.
-- **E02-REQ-42 — Deshacer:** CUANDO tocás Deshacer en el aviso que sigue a la unión, Minfus deberá devolver todas las entradas como estaban antes de unir.
-- **E02-REQ-43 — No es la misma:** CUANDO respondés que no son la misma obra, Minfus deberá dejar de ofrecer unir esas entradas.
+- **E02-REQ-42 — Deshacer:** CUANDO tocás Deshacer en el aviso que sigue a la unión, Minfus deberá devolver todas las entradas como estaban antes de unir y volver a ofrecerlas.
+- **E02-REQ-43 — No es la misma:** CUANDO respondés que no son la misma obra, o ya habías rechazado una como página de la otra, Minfus no deberá volver a ofrecer unir esas entradas, tampoco a través de una tercera.
+- **E02-REQ-44 — Dejar una afuera:** CUANDO una obra está guardada tres veces o más y sacás una entrada antes de unir, Minfus deberá unir solo las otras y tratar la que sacaste como respondida que no es la misma.
+- **E02-REQ-45 — Principal que no llega:** SI el capítulo más alto de la principal es menor que tu progreso, ENTONCES Minfus no deberá marcar sus capítulos y la confirmación deberá decir hasta qué capítulo llega y por cuál vas.
+- **E02-REQ-46 — Señaladores:** CUANDO confirmás, Minfus deberá copiar a la principal los señaladores de los capítulos del mismo número, y conservarlos también en su página.
+- **E02-REQ-47 — Unión incompleta:** SI la unión no se completa, ENTONCES ninguna entrada deberá salir de la biblioteca sin quedar vinculada, y Minfus deberá avisar.
 
 ## Story Coverage Matrix
 
@@ -82,7 +86,7 @@ Cuando la página donde leés se atrasa, el dueño sigue la misma obra en otra p
 | **S1** | Vincular una obra reconocida al abrirla, verla y deshacerla desde las dos fichas | E02-REQ-01 a E02-REQ-19 | INV-2, INV-3 | — |
 | **S2** | Abrir una página vinculada con tu progreso marcado y que lo que leés ahí suba tu entrada y los trackers | E02-REQ-20 a E02-REQ-24 | INV-2, INV-3 | — |
 | **S3** | La actualización trae los capítulos de las páginas vinculadas, la ficha dice cuántos de más tiene cada una y seguir leyendo abre la más adelantada | E02-REQ-25 a E02-REQ-30 | INV-2, INV-3 | — |
-| **S4** | El aviso de la biblioteca lista las obras repetidas y cada una se une en una sola entrada vinculada, con deshacer | E02-REQ-31 a E02-REQ-43 | INV-2, INV-3 | — |
+| **S4** | El aviso de la biblioteca lista las obras repetidas y cada una se une en una sola entrada vinculada, con deshacer | E02-REQ-31 a E02-REQ-47 | INV-2, INV-3 | — |
 | **S5** | Se detalla al llegar a la historia | — | INV-2, INV-3 | — |
 
 ## Done when
@@ -110,4 +114,5 @@ Cuando la página donde leés se atrasa, el dueño sigue la misma obra en otra p
 - Decision: 2026-12-20 — en la historia 2, el progreso es el mayor entre AniList, MyAnimeList y tu entrada; se marca cada vez que abrís la página vinculada; leer ahí también marca tu entrada; y si la página llega a un capítulo menor que tu progreso, no se marca nada y se avisa (elecciones del dueño). En incógnito no se guarda nada, con la actualización automática apagada no se escribe en los trackers, y si tu entrada va más adelante los trackers suben hasta ella (respuestas del dueño del mismo día).
 - Decision: 2026-12-20 — en la historia 3, la actualización revisa siempre las páginas vinculadas con los filtros de Mihon; el aviso de capítulos de más va solo en la ficha; la más adelantada es la de capítulo más alto, sin las que no llegan a tu progreso y con tu página en un empate; la eligen los botones de seguir leyendo de la biblioteca, la ficha y el historial (elecciones del dueño).
 - Decision: 2026-12-22 — en la historia 4, los duplicados se ofrecen en un aviso de la biblioteca que abre la lista; solo los seguros, por ID de tracker o título igual; la principal viene elegida y se puede cambiar; se confirma antes de unir y se puede deshacer desde el aviso (elecciones del dueño).
+- Decision: 2026-12-22 — tras el control de la historia 4: en un grupo de tres o más se puede dejar una entrada afuera; una principal que no llega a tu progreso no se marca y la confirmación avisa; los señaladores se copian a la principal (elecciones del dueño). E02-REQ-44 a 47 y las precisiones de 32, 33, 38, 40, 42 y 43 salen de ese control.
 - Open question: copia de seguridad con vínculos que siga abriéndose en Mihon, y una de Mihon en Minfus. Bloquea la historia 5.
