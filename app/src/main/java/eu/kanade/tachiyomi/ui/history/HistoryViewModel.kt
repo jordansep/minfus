@@ -16,6 +16,7 @@ import eu.kanade.presentation.history.HistoryUiModel
 import eu.kanade.tachiyomi.util.lang.toLocalDate
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -34,8 +35,11 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.plus
 import logcat.LogPriority
 import mihon.core.metro.AppCoroutineScope
+import minfus.linked.AddListedWork
 import minfus.linked.LinkStore
 import minfus.linked.LinkedChapters
+import minfus.linked.ListLink
+import minfus.linked.ListedAddition
 import tachiyomi.core.common.preference.CheckboxState
 import tachiyomi.core.common.preference.mapAsCheckboxState
 import tachiyomi.core.common.util.lang.SubscriberGate
@@ -74,6 +78,7 @@ class HistoryViewModel(
     private val sourceManager: SourceManager,
     private val linkStore: LinkStore,
     private val linkedChapters: LinkedChapters,
+    private val addListedWork: AddListedWork,
 ) : ViewModel() {
 
     private val subscriberGate = SubscriberGate()
@@ -207,13 +212,18 @@ class HistoryViewModel(
         }
     }
 
-    fun moveMangaToCategoriesAndAddToLibrary(manga: Manga, categories: List<Long>) {
+    fun moveMangaToCategoriesAndAddToLibrary(manga: Manga, categories: List<Long>, listLink: ListLink?) {
         moveMangaToCategory(manga.id, categories)
         if (manga.favorite) return
 
         viewModelScope.launch {
-            updateManga.awaitUpdateFavorite(manga.id, true)
+            val result = updateManga.awaitUpdateFavorite(manga.id, true)
+            if (result) linkToLists(manga, listLink)
         }
+    }
+
+    private fun linkToLists(manga: Manga, listLink: ListLink?) {
+        if (listLink != null) appScope.launch { addListedWork.link(manga, listLink) }
     }
 
     private suspend fun getMangaCategoryIds(manga: Manga): List<Long> {
@@ -221,21 +231,51 @@ class HistoryViewModel(
             .map { it.id }
     }
 
-    fun addFavorite(mangaId: Long) {
-        viewModelScope.launch {
-            val manga = getManga.await(mangaId) ?: return@launch
+    private var listedAdditionJob: Job? = null
 
-            val duplicates = getDuplicateLibraryManga(manga)
-            if (duplicates.isNotEmpty()) {
-                dialog.update { Dialog.DuplicateManga(manga, duplicates) }
+    /**
+     * Adds the manga after checking for duplicates. One marked as a work of your lists is first compared with it,
+     * which takes fetching its page.
+     */
+    fun addFavorite(mangaId: Long) {
+        listedAdditionJob = viewModelScope.launch {
+            val manga = getManga.await(mangaId) ?: return@launch
+            val match = addListedWork.match(manga)
+            if (match == null) {
+                addUnlessDuplicate(manga, listLink = null)
                 return@launch
             }
 
-            addFavorite(manga)
+            setDialog(Dialog.FetchingPage)
+            val addition = addListedWork.prepare(manga, match, addListedWork.fetchPage(manga))
+            if (addition.needsConfirmation) {
+                setDialog(Dialog.ConfirmListedWork(addition))
+            } else {
+                setDialog(null)
+                addUnlessDuplicate(addition.page, addition.link)
+            }
         }
     }
 
-    fun addFavorite(manga: Manga) {
+    fun cancelAdding() {
+        listedAdditionJob?.cancel()
+        setDialog(null)
+    }
+
+    fun answerListedWork(addition: ListedAddition, listLink: ListLink?) {
+        viewModelScope.launch { addUnlessDuplicate(addition.page, listLink) }
+    }
+
+    private suspend fun addUnlessDuplicate(manga: Manga, listLink: ListLink?) {
+        val duplicates = getDuplicateLibraryManga(manga)
+        if (duplicates.isNotEmpty()) {
+            setDialog(Dialog.DuplicateManga(manga, duplicates, listLink))
+        } else {
+            addFavorite(manga, listLink)
+        }
+    }
+
+    fun addFavorite(manga: Manga, listLink: ListLink?) {
         viewModelScope.launch {
             // Move to default category if applicable
             val categories = getCategories()
@@ -248,6 +288,7 @@ class HistoryViewModel(
                     val result = updateManga.awaitUpdateFavorite(manga.id, true)
                     if (!result) return@launch
                     moveMangaToCategory(manga.id, defaultCategory)
+                    linkToLists(manga, listLink)
                 }
 
                 // Automatic 'Default' or no categories
@@ -255,10 +296,11 @@ class HistoryViewModel(
                     val result = updateManga.awaitUpdateFavorite(manga.id, true)
                     if (!result) return@launch
                     moveMangaToCategory(manga.id, null)
+                    linkToLists(manga, listLink)
                 }
 
                 // Choose a category
-                else -> showChangeCategoryDialog(manga)
+                else -> showChangeCategoryDialog(manga, listLink)
             }
 
             // Sync with tracking services if applicable
@@ -270,7 +312,7 @@ class HistoryViewModel(
         dialog.update { Dialog.Migrate(target = target, current = current) }
     }
 
-    fun showChangeCategoryDialog(manga: Manga) {
+    private fun showChangeCategoryDialog(manga: Manga, listLink: ListLink?) {
         viewModelScope.launch {
             val categories = getCategories()
             val selection = getMangaCategoryIds(manga)
@@ -278,6 +320,7 @@ class HistoryViewModel(
                 Dialog.ChangeCategory(
                     manga = manga,
                     initialSelection = categories.mapAsCheckboxState { it.id in selection },
+                    listLink = listLink,
                 )
             }
         }
@@ -293,10 +336,17 @@ class HistoryViewModel(
     sealed interface Dialog {
         data object DeleteAll : Dialog
         data class Delete(val history: HistoryWithRelations) : Dialog
-        data class DuplicateManga(val manga: Manga, val duplicates: List<MangaWithChapterCount>) : Dialog
+        data object FetchingPage : Dialog
+        data class ConfirmListedWork(val addition: ListedAddition) : Dialog
+        data class DuplicateManga(
+            val manga: Manga,
+            val duplicates: List<MangaWithChapterCount>,
+            val listLink: ListLink?,
+        ) : Dialog
         data class ChangeCategory(
             val manga: Manga,
             val initialSelection: List<CheckboxState<Category>>,
+            val listLink: ListLink?,
         ) : Dialog
         data class Migrate(val target: Manga, val current: Manga) : Dialog
     }

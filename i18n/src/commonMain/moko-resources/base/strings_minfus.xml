@@ -13,6 +13,11 @@
     <string name="link_remove_consequence">It won’t be marked or linked to this work again.</string>
     <string name="linked_page_behind">This page goes up to chapter %1$s and you’re on chapter %2$s</string>
     <string name="linked_page_extra_chapters">%1$s +%2$d</string>
+    <string name="on_tracker_list">On your %1$s list</string>
+    <string name="on_both_tracker_lists">On your AniList and MyAnimeList lists</string>
+    <string name="listed_work_question">Is it “%1$s”?</string>
+    <string name="listed_work_fetching">Checking the page…</string>
+    <string name="added_page_behind">“%1$s” goes up to chapter %2$s on this page and you’re on chapter %3$s, so none of its chapters were marked as read</string>
     <string name="duplicate_works">Duplicate works</string>
     <string name="duplicate_works_notice">Works saved more than once: %1$d</string>
     <string name="duplicate_works_hint">Choose the entry of each work that stays in your library.</string>

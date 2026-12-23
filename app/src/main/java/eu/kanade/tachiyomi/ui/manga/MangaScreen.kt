@@ -66,8 +66,10 @@ import mihon.core.navigation.WebViewRoute
 import mihon.feature.migration.dialog.MigrateMangaDialog
 import mihon.presentation.core.util.isTabletUi
 import minfus.challenge.openChallenge
+import minfus.linked.FetchingPageDialog
 import minfus.linked.LinkPrompts
 import minfus.linked.LinkedWorkSection
+import minfus.linked.ListedWorkQuestion
 import minfus.linked.PageLinkState
 import minfus.linked.rememberPageLinkState
 import minfus.linked.toPageRef
@@ -192,7 +194,7 @@ fun MangaScreen(
         onCoverClicked = viewModel::showCoverDialog,
         onShareClicked = { shareManga(context, viewModel.manga, viewModel.source) }.takeIf { isHttpSource },
         onDownloadActionClicked = viewModel::runDownloadAction.takeIf { !successState.source.isLocalOrStub() },
-        onEditCategoryClicked = viewModel::showChangeCategoryDialog.takeIf { successState.manga.favorite },
+        onEditCategoryClicked = { viewModel.showChangeCategoryDialog() }.takeIf { successState.manga.favorite },
         onEditFetchIntervalClicked = viewModel::showSetFetchIntervalDialog.takeIf {
             successState.manga.favorite
         },
@@ -237,7 +239,7 @@ fun MangaScreen(
                 onDismissRequest = onDismissRequest,
                 onEditCategories = { navigator.push(CategoryRoute) },
                 onConfirm = { include, _ ->
-                    viewModel.moveMangaToCategoriesAndAddToLibrary(dialog.manga, include)
+                    viewModel.moveMangaToCategoriesAndAddToLibrary(dialog.manga, include, dialog.listLink)
                 },
             )
         }
@@ -251,11 +253,23 @@ fun MangaScreen(
             )
         }
 
+        MangaViewModel.Dialog.FetchingPage -> {
+            FetchingPageDialog(onCancel = viewModel::cancelAdding)
+        }
+
+        is MangaViewModel.Dialog.ConfirmListedWork -> {
+            ListedWorkQuestion(
+                addition = dialog.addition,
+                onAnswer = { viewModel.answerListedWork(dialog.addition, it) },
+                onDismissRequest = onDismissRequest,
+            )
+        }
+
         is MangaViewModel.Dialog.DuplicateManga -> {
             DuplicateMangaDialog(
                 duplicates = dialog.duplicates,
                 onDismissRequest = onDismissRequest,
-                onConfirm = { viewModel.toggleFavorite(onRemoved = {}, checkDuplicate = false) },
+                onConfirm = { viewModel.addToLibrary(successState.manga, dialog.listLink) },
                 onOpenManga = { navigator.push(MangaRoute(it.id)) },
                 onMigrate = { viewModel.showMigrateDialog(it) },
             )

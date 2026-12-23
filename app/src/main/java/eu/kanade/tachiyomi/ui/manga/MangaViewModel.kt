@@ -56,6 +56,7 @@ import eu.kanade.tachiyomi.util.system.toast
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -82,14 +83,20 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.plus
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import logcat.LogPriority
 import mihon.core.metro.AppCoroutineScope
 import mihon.domain.chapter.interactor.FilterChaptersForDownload
 import mihon.domain.source.interactor.UpdateMangaFromRemote
+import minfus.linked.AddListedWork
+import minfus.linked.FetchedPage
 import minfus.linked.LinkStore
 import minfus.linked.LinkedChapters
 import minfus.linked.LinkedReading
+import minfus.linked.ListLink
+import minfus.linked.ListedAddition
 import minfus.linked.OpeningOutcome
+import minfus.linked.PAGE_TIMEOUT
 import minfus.linked.toPageRef
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.core.common.preference.CheckboxState
@@ -159,6 +166,7 @@ class MangaViewModel(
     private val coverCache: CoverCache,
     private val linkStore: LinkStore,
     private val linkedReading: LinkedReading,
+    private val addListedWork: AddListedWork,
     linkedChapters: LinkedChapters,
 ) : ViewModel() {
 
@@ -427,6 +435,8 @@ class MangaViewModel(
             )
                 .getOrThrow()
 
+            if (updateChapters) hasFetchedChapters = true
+
             // A linked page that answers again can be chosen to continue reading again
             if (updateChapters && !manga.favorite) linkStore.recordUpdate(manga.toPageRef(), succeeded = true)
 
@@ -479,15 +489,17 @@ class MangaViewModel(
         )
     }
 
+    private var listedAdditionJob: Job? = null
+
+    /** Whether the page gave its chapters during this visit; stored ones may be behind it. */
+    private var hasFetchedChapters = false
+
     /**
      * Update favorite status of manga, (removes / adds) manga (to / from) library.
      */
-    fun toggleFavorite(
-        onRemoved: () -> Unit,
-        checkDuplicate: Boolean = true,
-    ) {
+    private fun toggleFavorite(onRemoved: () -> Unit) {
         val state = successState ?: return
-        viewModelScope.launch(Dispatchers.IO) {
+        listedAdditionJob = viewModelScope.launch(Dispatchers.IO) {
             val manga = state.manga
 
             if (isFavorited) {
@@ -496,52 +508,93 @@ class MangaViewModel(
                     manga.removeCovers(coverCache)
                     onRemoved()
                 }
+                return@launch
+            }
+
+            // A page marked as a work of your lists is first compared with it
+            val match = addListedWork.match(manga)
+            if (match == null) {
+                addUnlessDuplicate(manga, listLink = null)
+                return@launch
+            }
+
+            if (isRefreshingData.value || !hasFetchedChapters) dialog.value = Dialog.FetchingPage
+            val addition = addListedWork.prepare(manga, match, awaitFetchedPage(manga))
+            if (addition.needsConfirmation) {
+                dialog.value = Dialog.ConfirmListedWork(addition)
             } else {
-                // Add to library
-                // First, check if duplicate exists if callback is provided
-                if (checkDuplicate) {
-                    val duplicates = getDuplicateLibraryManga(manga)
-
-                    if (duplicates.isNotEmpty()) {
-                        dialog.value = Dialog.DuplicateManga(manga, duplicates)
-                        return@launch
-                    }
-                }
-
-                // Now check if user previously set categories, when available
-                val categories = getCategories()
-                val defaultCategoryId = libraryPreferences.defaultCategory.get().toLong()
-                val defaultCategory = categories.find { it.id == defaultCategoryId }
-                when {
-                    // Default category set
-                    defaultCategory != null -> {
-                        val result = updateManga.awaitUpdateFavorite(manga.id, true)
-                        if (!result) return@launch
-                        moveMangaToCategory(defaultCategory)
-                    }
-
-                    // Automatic 'Default' or no categories
-                    defaultCategoryId == 0L || categories.isEmpty() -> {
-                        val result = updateManga.awaitUpdateFavorite(manga.id, true)
-                        if (!result) return@launch
-                        moveMangaToCategory(null)
-                    }
-
-                    // Choose a category
-                    else -> showChangeCategoryDialog()
-                }
-
-                // Finally match with enhanced tracking when available
-                appScope.launch { addTracks.bindEnhancedTrackers(manga, state.source) }
+                dialog.value = null
+                addUnlessDuplicate(addition.page, addition.link)
             }
         }
+    }
+
+    /** The page as fetched during this visit, fetching it if it wasn't, or null when it doesn't answer. */
+    private suspend fun awaitFetchedPage(manga: Manga): FetchedPage? {
+        val _ = withTimeoutOrNull(PAGE_TIMEOUT) { isRefreshingData.first { !it } } ?: return null
+        if (!hasFetchedChapters) return addListedWork.fetchPage(manga)
+        return FetchedPage(getMangaAndChapters.awaitManga(mangaId), hasChapters = true)
+    }
+
+    fun cancelAdding() {
+        listedAdditionJob?.cancel()
+        dismissDialog()
+    }
+
+    fun answerListedWork(addition: ListedAddition, listLink: ListLink?) {
+        viewModelScope.launch(Dispatchers.IO) { addUnlessDuplicate(addition.page, listLink) }
+    }
+
+    private suspend fun addUnlessDuplicate(manga: Manga, listLink: ListLink?) {
+        val duplicates = getDuplicateLibraryManga(manga)
+        if (duplicates.isNotEmpty()) {
+            dialog.value = Dialog.DuplicateManga(manga, duplicates, listLink)
+        } else {
+            addToLibrary(manga, listLink)
+        }
+    }
+
+    fun addToLibrary(manga: Manga, listLink: ListLink?) {
+        viewModelScope.launch(Dispatchers.IO) {
+            // Check if user previously set categories, when available
+            val categories = getCategories()
+            val defaultCategoryId = libraryPreferences.defaultCategory.get().toLong()
+            val defaultCategory = categories.find { it.id == defaultCategoryId }
+            when {
+                // Default category set
+                defaultCategory != null -> {
+                    val result = updateManga.awaitUpdateFavorite(manga.id, true)
+                    if (!result) return@launch
+                    moveMangaToCategory(defaultCategory)
+                    linkToLists(manga, listLink)
+                }
+
+                // Automatic 'Default' or no categories
+                defaultCategoryId == 0L || categories.isEmpty() -> {
+                    val result = updateManga.awaitUpdateFavorite(manga.id, true)
+                    if (!result) return@launch
+                    moveMangaToCategory(null)
+                    linkToLists(manga, listLink)
+                }
+
+                // Choose a category
+                else -> showChangeCategoryDialog(listLink)
+            }
+
+            // Finally match with enhanced tracking when available
+            appScope.launch { addTracks.bindEnhancedTrackers(manga, sourceManager.getOrStub(manga.source)) }
+        }
+    }
+
+    private fun linkToLists(manga: Manga, listLink: ListLink?) {
+        if (listLink != null) appScope.launch { addListedWork.link(manga, listLink) }
     }
 
     fun showRemoveFromLibraryDialog() {
         if (successState?.manga?.favorite == true) dialog.value = Dialog.RemoveFromLibrary
     }
 
-    fun showChangeCategoryDialog() {
+    fun showChangeCategoryDialog(listLink: ListLink? = null) {
         val manga = successState?.manga ?: return
         viewModelScope.launch {
             val categories = getCategories()
@@ -549,6 +602,7 @@ class MangaViewModel(
             dialog.value = Dialog.ChangeCategory(
                 manga = manga,
                 initialSelection = categories.mapAsCheckboxState { it.id in selection },
+                listLink = listLink,
             )
         }
     }
@@ -603,12 +657,13 @@ class MangaViewModel(
             .map { it.id }
     }
 
-    fun moveMangaToCategoriesAndAddToLibrary(manga: Manga, categories: List<Long>) {
+    fun moveMangaToCategoriesAndAddToLibrary(manga: Manga, categories: List<Long>, listLink: ListLink?) {
         moveMangaToCategory(categories)
         if (manga.favorite) return
 
         viewModelScope.launch {
-            updateManga.awaitUpdateFavorite(manga.id, true)
+            val result = updateManga.awaitUpdateFavorite(manga.id, true)
+            if (result) linkToLists(manga, listLink)
         }
     }
 
@@ -1141,9 +1196,16 @@ class MangaViewModel(
         data class ChangeCategory(
             val manga: Manga,
             val initialSelection: List<CheckboxState<Category>>,
+            val listLink: ListLink?,
         ) : Dialog
         data class DeleteChapters(val chapters: List<Chapter>) : Dialog
-        data class DuplicateManga(val manga: Manga, val duplicates: List<MangaWithChapterCount>) : Dialog
+        data object FetchingPage : Dialog
+        data class ConfirmListedWork(val addition: ListedAddition) : Dialog
+        data class DuplicateManga(
+            val manga: Manga,
+            val duplicates: List<MangaWithChapterCount>,
+            val listLink: ListLink?,
+        ) : Dialog
         data class Migrate(val target: Manga, val current: Manga) : Dialog
         data class SetFetchInterval(val manga: Manga) : Dialog
         data object RemoveFromLibrary : Dialog
