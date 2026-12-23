@@ -3,7 +3,7 @@ title: 'Work links in backups'
 type: feature
 ticket: '5'
 created: '2026-12-22'
-status: built
+status: done
 baseline_revision: 'fccc8634cf1325fe354bf5ee6dc5a403f09a7aa0'
 route: full
 route_source: auto

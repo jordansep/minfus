@@ -3,7 +3,7 @@ title: 'Merge works saved more than once'
 type: feature
 ticket: '4'
 created: '2026-12-22'
-status: built
+status: done
 baseline_revision: '56e8edac6f936816d401ef424d81affc3e8b7ad8'
 route: full
 route_source: auto
