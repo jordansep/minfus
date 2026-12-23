@@ -14,6 +14,7 @@ import eu.kanade.tachiyomi.data.backup.create.creators.ExtensionStoresBackupCrea
 import eu.kanade.tachiyomi.data.backup.create.creators.MangaBackupCreator
 import eu.kanade.tachiyomi.data.backup.create.creators.PreferenceBackupCreator
 import eu.kanade.tachiyomi.data.backup.create.creators.SourcesBackupCreator
+import eu.kanade.tachiyomi.data.backup.create.creators.WorkLinksBackupCreator
 import eu.kanade.tachiyomi.data.backup.models.Backup
 import eu.kanade.tachiyomi.data.backup.models.BackupCategory
 import eu.kanade.tachiyomi.data.backup.models.BackupExtensionStore
@@ -21,6 +22,7 @@ import eu.kanade.tachiyomi.data.backup.models.BackupManga
 import eu.kanade.tachiyomi.data.backup.models.BackupPreference
 import eu.kanade.tachiyomi.data.backup.models.BackupSource
 import eu.kanade.tachiyomi.data.backup.models.BackupSourcePreferences
+import eu.kanade.tachiyomi.data.backup.models.BackupWorkLinks
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.serialization.protobuf.ProtoBuf
@@ -54,6 +56,7 @@ class BackupCreator(
     private val preferenceBackupCreator: PreferenceBackupCreator,
     private val extensionStoresBackupCreator: ExtensionStoresBackupCreator,
     private val sourcesBackupCreator: SourcesBackupCreator,
+    private val workLinksBackupCreator: WorkLinksBackupCreator,
     private val backupFileValidator: BackupFileValidator,
 ) {
     @AssistedFactory
@@ -100,6 +103,9 @@ class BackupCreator(
                         writer.writeEntry(manga)
                         sourceIds += manga.source
                     }
+                    val backupWorkLinks = backupWorkLinks(options)
+                    // Restoring needs the names of extensions that aren't installed, linked pages' included
+                    backupWorkLinks?.linked?.mapTo(sourceIds) { it.page.sourceId }
                     writer.writeMetadata(
                         Backup(
                             backupManga = emptyList(),
@@ -108,6 +114,7 @@ class BackupCreator(
                             backupPreferences = backupAppPreferences(options),
                             backupExtensionStores = backupExtensionStores(options),
                             backupSourcePreferences = backupSourcePreferences(options),
+                            backupWorkLinks = backupWorkLinks,
                         ),
                     )
                     if (writer.isEmpty) {
@@ -145,6 +152,12 @@ class BackupCreator(
 
     private suspend fun backupSources(sourceIds: Set<Long>): List<BackupSource> {
         return sourcesBackupCreator(sourceIds)
+    }
+
+    private suspend fun backupWorkLinks(options: BackupOptions): BackupWorkLinks? {
+        if (!options.libraryEntries) return null
+
+        return workLinksBackupCreator()
     }
 
     private fun backupAppPreferences(options: BackupOptions): List<BackupPreference> {

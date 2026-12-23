@@ -32,5 +32,6 @@
     <string name="duplicate_works_not_the_same">Not the same</string>
     <string name="duplicate_works_not_the_same_question">Are they different works?</string>
     <string name="duplicate_works_not_the_same_consequence">They won’t be offered together again.</string>
+    <string name="links_restore_failed">Couldn’t save the linked pages from the backup. The ones already on this phone haven’t changed</string>
     <string name="pref_include_prerelease_updates">Include prereleases</string>
 </resources>

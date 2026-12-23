@@ -12,4 +12,6 @@ data class Backup(
     @ProtoNumber(104) var backupPreferences: List<BackupPreference> = emptyList(),
     @ProtoNumber(105) var backupSourcePreferences: List<BackupSourcePreferences> = emptyList(),
     @ProtoNumber(106) var backupExtensionStores: List<BackupExtensionStore> = emptyList(),
+    // Minfus's own field, numbered far from Mihon's so a field Mihon adds later never takes the same number
+    @ProtoNumber(26000) var backupWorkLinks: BackupWorkLinks? = null,
 )
