@@ -14,6 +14,8 @@ data class WebViewRoute(
     val url: String,
     val initialTitle: String? = null,
     val sourceId: Long? = null,
+    /** Closes on its own once the user completes the Cloudflare challenge at [url]. */
+    val isCloudflareChallenge: Boolean = false,
 ) : NavKey
 
 @Serializable
@@ -43,6 +45,10 @@ data object UpcomingRoute : NavKey
 
 @Serializable
 data object DuplicateWorksRoute : NavKey
+
+/** [openedAt] tells apart two openings, so each shows what's pending then. */
+@Serializable
+data class ChallengesRoute(val openedAt: Long) : NavKey
 
 @Serializable
 data class BrowseSourceRoute(

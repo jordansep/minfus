@@ -29,6 +29,13 @@ class AndroidCookieJar : CookieJar {
         }
     }
 
+    /**
+     * Returns the cookie a site hands out once its Cloudflare challenge is completed.
+     */
+    fun getCloudflareClearance(url: HttpUrl): String? {
+        return get(url).firstOrNull { it.name == CLOUDFLARE_CLEARANCE }?.value
+    }
+
     @IgnorableReturnValue
     fun remove(url: HttpUrl, cookieNames: List<String>? = null, maxAge: Int = -1): Int {
         val urlString = url.toString()
@@ -51,5 +58,9 @@ class AndroidCookieJar : CookieJar {
 
     fun removeAll() {
         manager.removeAllCookies {}
+    }
+
+    companion object {
+        const val CLOUDFLARE_CLEARANCE = "cf_clearance"
     }
 }

@@ -30,6 +30,7 @@ import eu.kanade.tachiyomi.util.system.cancelNotification
 import eu.kanade.tachiyomi.util.system.getBitmapOrNull
 import eu.kanade.tachiyomi.util.system.notificationBuilder
 import eu.kanade.tachiyomi.util.system.notify
+import minfus.challenge.PendingChallenge
 import tachiyomi.core.common.Constants
 import tachiyomi.core.common.i18n.pluralStringResource
 import tachiyomi.core.common.i18n.stringResource
@@ -176,6 +177,38 @@ class LibraryUpdateNotifier(
     }
 
     /**
+     * Shows the sources that left works out of the update until the user completes their challenge, or takes the
+     * notification away once none does.
+     */
+    suspend fun showChallengesNotification(pending: List<PendingChallenge>) {
+        if (pending.isEmpty()) {
+            context.cancelNotification(Notifications.ID_LIBRARY_CHALLENGES)
+            return
+        }
+
+        val sourceNames = pending.map { sourceManager.getOrStub(it.sourceId).name }.distinct().sorted()
+        context.notify(
+            Notifications.ID_LIBRARY_CHALLENGES,
+            Notifications.CHANNEL_LIBRARY_ERROR,
+        ) {
+            setContentTitle(context.stringResource(MR.strings.challenges_notification_title))
+            if (securityPreferences.hideNotificationContent.get()) {
+                setContentText(context.stringResource(MR.strings.challenges_notification_text))
+            } else {
+                setContentText(sourceNames.joinToString())
+                setStyle(
+                    NotificationCompat.BigTextStyle().bigText(
+                        sourceNames.joinToString() + "\n" +
+                            context.stringResource(MR.strings.challenges_notification_text),
+                    ),
+                )
+            }
+            setSmallIcon(R.drawable.ic_mihon)
+            setContentIntent(getMainActivityIntent(Constants.SHORTCUT_CHALLENGES))
+        }
+    }
+
+    /**
      * Shows the notification containing the result of the update done by the service.
      *
      * @param updates a list of manga with new updates.
@@ -217,7 +250,7 @@ class LibraryUpdateNotifier(
             setGroupSummary(true)
             priority = NotificationCompat.PRIORITY_HIGH
 
-            setContentIntent(getNotificationIntent())
+            setContentIntent(getMainActivityIntent(Constants.SHORTCUT_UPDATES))
             setAutoCancel(true)
         }
 
@@ -377,10 +410,10 @@ class LibraryUpdateNotifier(
     /**
      * Returns an intent to open the main activity.
      */
-    private fun getNotificationIntent(): PendingIntent {
+    private fun getMainActivityIntent(shortcut: String): PendingIntent {
         val intent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
-            action = Constants.SHORTCUT_UPDATES
+            action = shortcut
         }
         return PendingIntent.getActivity(
             context,

@@ -39,4 +39,14 @@
     <string name="duplicate_works_not_the_same_consequence">No se van a volver a ofrecer juntas.</string>
     <string name="links_restore_failed">No se pudieron guardar las páginas vinculadas de la copia. Las que ya había en este celular no cambiaron</string>
     <string name="pref_include_prerelease_updates">Incluir versiones de prueba</string>
+    <string name="cloudflare_needs_user">La fuente te pide confirmar que sos una persona</string>
+    <string name="cloudflare_verify">Verificar</string>
+    <string name="challenges">Fuentes para verificar</string>
+    <string name="challenges_hint">Estas fuentes te piden confirmar que sos una persona antes de actualizar tu biblioteca. Cuando lo hagas, las obras que quedaron afuera se actualizan solas.</string>
+    <string name="challenges_none">No hay fuentes para verificar</string>
+    <string name="challenges_cleared">Verificada</string>
+    <string name="challenges_notification_title">Hay fuentes que te piden verificar</string>
+    <string name="challenges_notification_text">Tocá para verificarlas y terminar de actualizar tu biblioteca</string>
+    <string name="chapter_error">No se pudo abrir el capítulo</string>
+    <string name="chapter_error_read_elsewhere">Leer en %1$s</string>
 </resources>

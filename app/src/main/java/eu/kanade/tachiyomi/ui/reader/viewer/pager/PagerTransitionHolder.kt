@@ -42,6 +42,7 @@ class PagerTransitionHolder(
                 viewer.activity.viewModel.manga,
                 viewer.activity.viewModel.source,
             ),
+            sourceId = viewer.activity.viewModel.manga?.source,
             onRetry = viewer.activity::requestPreloadChapter,
             onButtonPressChange = { pressed -> viewer.pager.setGestureDetectorEnabled(!pressed) },
         )

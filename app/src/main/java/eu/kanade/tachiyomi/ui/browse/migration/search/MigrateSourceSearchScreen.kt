@@ -31,6 +31,7 @@ import mihon.feature.migration.list.MatchOverrideEvent
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.FilterList
 import mihon.presentation.core.util.collectAsLazyPagingItems
+import minfus.challenge.browseChallengeOpener
 import tachiyomi.core.common.Constants
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.i18n.MR
@@ -61,6 +62,8 @@ fun MigrateSourceSearchScreen(
     }
 
     val snackbarHostState = remember { SnackbarHostState() }
+    val mangaList = viewModel.mangaPagerFlowFlow.collectAsLazyPagingItems()
+    val openChallenge = browseChallengeOpener(viewModel, source, mangaList)
 
     Scaffold(
         topBar = { scrollBehavior ->
@@ -101,7 +104,7 @@ fun MigrateSourceSearchScreen(
         }
         BrowseSourceContent(
             source = source,
-            mangaList = viewModel.mangaPagerFlowFlow.collectAsLazyPagingItems(),
+            mangaList = mangaList,
             columns = viewModel.getColumnsPreference(LocalConfiguration.current.orientation),
             displayMode = viewModel.displayMode,
             snackbarHostState = snackbarHostState,
@@ -116,6 +119,7 @@ fun MigrateSourceSearchScreen(
                     ),
                 )
             },
+            onChallengeClick = openChallenge,
             onHelpClick = { uriHandler.openUri(Constants.URL_HELP) },
             onLocalSourceHelpClick = { uriHandler.openUri(LocalSource.HELP_URL) },
             onMangaClick = openMigrateDialog,

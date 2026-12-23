@@ -17,12 +17,15 @@ import eu.kanade.presentation.browse.components.BrowseSourceCompactGrid
 import eu.kanade.presentation.browse.components.BrowseSourceList
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.util.formattedMessage
+import eu.kanade.tachiyomi.network.CloudflareChallengeException
+import eu.kanade.tachiyomi.network.cloudflareChallenge
 import eu.kanade.tachiyomi.source.Source
 import kotlinx.coroutines.flow.StateFlow
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.automirroredrounded.Help
 import mihon.icons.materialsymbols.rounded.Public
 import mihon.icons.materialsymbols.rounded.Refresh
+import mihon.icons.materialsymbols.rounded.Verified
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.domain.library.model.LibraryDisplayMode
 import tachiyomi.domain.manga.model.Manga
@@ -44,6 +47,7 @@ fun BrowseSourceContent(
     snackbarHostState: SnackbarHostState,
     contentPadding: PaddingValues,
     onWebViewClick: () -> Unit,
+    onChallengeClick: (CloudflareChallengeException) -> Unit,
     onHelpClick: () -> Unit,
     onLocalSourceHelpClick: () -> Unit,
     onMangaClick: (Manga) -> Unit,
@@ -54,6 +58,8 @@ fun BrowseSourceContent(
     val errorState = mangaList.loadState.refresh.takeIf { it is LoadState.Error }
         ?: mangaList.loadState.append.takeIf { it is LoadState.Error }
 
+    val challenge = (errorState as? LoadState.Error)?.error?.cloudflareChallenge
+
     val getErrorMessage: (LoadState.Error) -> String = { state ->
         with(context) { state.error.formattedMessage }
     }
@@ -62,12 +68,16 @@ fun BrowseSourceContent(
         if (mangaList.itemCount > 0 && errorState != null && errorState is LoadState.Error) {
             val result = snackbarHostState.showSnackbar(
                 message = getErrorMessage(errorState),
-                actionLabel = context.stringResource(MR.strings.action_retry),
+                actionLabel = context.stringResource(
+                    if (challenge != null) MR.strings.cloudflare_verify else MR.strings.action_retry,
+                ),
                 duration = SnackbarDuration.Indefinite,
             )
             when (result) {
                 SnackbarResult.Dismissed -> snackbarHostState.currentSnackbarData?.dismiss()
-                SnackbarResult.ActionPerformed -> mangaList.retry()
+                SnackbarResult.ActionPerformed -> {
+                    if (challenge != null) onChallengeClick(challenge) else mangaList.retry()
+                }
             }
         }
     }
@@ -99,11 +109,19 @@ fun BrowseSourceContent(
                         icon = MaterialSymbols.Rounded.Refresh,
                         onClick = mangaList::refresh,
                     ),
-                    EmptyScreenAction(
-                        stringRes = MR.strings.action_open_in_web_view,
-                        icon = MaterialSymbols.Rounded.Public,
-                        onClick = onWebViewClick,
-                    ),
+                    if (challenge != null) {
+                        EmptyScreenAction(
+                            stringRes = MR.strings.cloudflare_verify,
+                            icon = MaterialSymbols.Rounded.Verified,
+                            onClick = { onChallengeClick(challenge) },
+                        )
+                    } else {
+                        EmptyScreenAction(
+                            stringRes = MR.strings.action_open_in_web_view,
+                            icon = MaterialSymbols.Rounded.Public,
+                            onClick = onWebViewClick,
+                        )
+                    },
                     EmptyScreenAction(
                         stringRes = MR.strings.label_help,
                         icon = MaterialSymbols.AutoMirroredRounded.Help,

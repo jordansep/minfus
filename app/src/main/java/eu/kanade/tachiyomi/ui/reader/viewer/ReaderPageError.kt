@@ -13,6 +13,8 @@ import eu.kanade.presentation.reader.ReaderError
 import eu.kanade.presentation.util.formattedMessage
 import eu.kanade.tachiyomi.ui.reader.model.ReaderPage
 import eu.kanade.tachiyomi.ui.webview.WebViewActivity
+import minfus.challenge.readerChallengeOpener
+import minfus.linked.ReadElsewhereButton
 
 /**
  * [ReaderError] for a [page] that failed with [error]: Retry asks its loader again, and an image from the web can
@@ -28,14 +30,17 @@ fun ReaderPageError(
 ) {
     val context = LocalContext.current
     val imageUrl = page.imageUrl?.takeIf { it.startsWith("http", ignoreCase = true) }
+    val retry = { page.chapter.pageLoader?.retryPage(page) ?: Unit }
     ReaderError(
         message = with(context) { error?.formattedMessage },
-        onRetry = { page.chapter.pageLoader?.retryPage(page) },
+        onRetry = retry,
         onOpenInWebView = imageUrl?.let {
             { context.startActivity(WebViewActivity.newIntent(context, it, sourceId)) }
         },
         modifier = modifier,
+        onVerify = readerChallengeOpener(error, sourceId, onCleared = retry),
         onButtonPressChange = onButtonPressChange,
+        moreButtons = { ReadElsewhereButton(page.chapter.chapter.id, it) },
     )
 }
 

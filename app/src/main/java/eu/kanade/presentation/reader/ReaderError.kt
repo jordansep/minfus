@@ -20,7 +20,8 @@ import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
- * A page that failed to load or decode: the message, Retry, and Open in WebView when [onOpenInWebView] is given.
+ * A page that failed to load or decode: the message, Retry, and Open in WebView when [onOpenInWebView] is given, or
+ * Verify instead when [onVerify] is, and then [moreButtons].
  *
  * [onButtonPressChange] tells a viewer that reads every touch for its own taps when a button is held.
  */
@@ -30,7 +31,9 @@ fun ReaderError(
     onRetry: () -> Unit,
     onOpenInWebView: (() -> Unit)?,
     modifier: Modifier = Modifier,
+    onVerify: (() -> Unit)? = null,
     onButtonPressChange: ((pressed: Boolean) -> Unit)? = null,
+    moreButtons: @Composable (Modifier) -> Unit = {},
 ) {
     val buttonModifier = if (onButtonPressChange != null) Modifier.reportPress(onButtonPressChange) else Modifier
     Column(
@@ -47,11 +50,16 @@ fun ReaderError(
         Button(onClick = onRetry, modifier = buttonModifier) {
             Text(stringResource(MR.strings.action_retry))
         }
-        if (onOpenInWebView != null) {
+        if (onVerify != null) {
+            Button(onClick = onVerify, modifier = buttonModifier) {
+                Text(stringResource(MR.strings.cloudflare_verify))
+            }
+        } else if (onOpenInWebView != null) {
             Button(onClick = onOpenInWebView, modifier = buttonModifier) {
                 Text(stringResource(MR.strings.action_open_in_web_view))
             }
         }
+        moreButtons(buttonModifier)
     }
 }
 
