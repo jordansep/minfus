@@ -44,26 +44,34 @@ data class TitleEntry(
 )
 
 sealed interface TitleMatch {
-    val mangaId: Long
+
+    /** A match with a library work. */
+    sealed interface InLibrary : TitleMatch {
+        val mangaId: Long
+    }
 
     /** The title belongs to this work alone and is long enough to trust. */
-    data class Exact(override val mangaId: Long, val chapter: Double?) : TitleMatch
+    data class Exact(override val mangaId: Long, val chapter: Double?) : InLibrary
 
     /** The title is shared, short or only similar, so the work has to be opened to confirm it. */
-    data class Possible(override val mangaId: Long) : TitleMatch
+    data class Possible(override val mangaId: Long) : InLibrary
+
+    /** A work of your lists that isn't in the library; [isFirm] tells what [Exact] and [Possible] do. */
+    data class Followed(val work: FollowedWork, val isFirm: Boolean) : TitleMatch
 }
 
-/** Matches a title seen in any extension against the titles of the library works, without any I/O. */
-class TitleMatcher(val entries: List<TitleEntry>) {
+/**
+ * Matches a title seen in any extension against the titles of the library works and of the [followedWorks] outside the
+ * library, without any I/O.
+ */
+class TitleMatcher(val entries: List<TitleEntry>, val followedWorks: List<FollowedWork> = emptyList()) {
+
+    private val libraryTitles = TitleLookup(entries.map { it.mangaId to it.titles })
+
+    private val followedTitles = TitleLookup(followedWorks.map { it to it.titles })
 
     /** The works known by each normalized title. */
-    val mangaIdsByKey: Map<String, Set<Long>> = entries
-        .flatMap { entry -> entry.titles.map { title -> normalizeTitle(title) to entry.mangaId } }
-        .filter { (key, _) -> key.isNotEmpty() }
-        .groupBy(keySelector = { it.first }, valueTransform = { it.second })
-        .mapValues { (_, mangaIds) -> mangaIds.toSet() }
-
-    private val wordsByKey: Map<String, Set<String>> = mangaIdsByKey.keys.associateWith { it.split(' ').toSet() }
+    val mangaIdsByKey: Map<String, Set<Long>> get() = libraryTitles.worksByKey
 
     private val entriesByMangaId: Map<Long, TitleEntry> = entries.associateBy { it.mangaId }
 
@@ -73,29 +81,62 @@ class TitleMatcher(val entries: List<TitleEntry>) {
     fun entry(page: PageRef): TitleEntry? = entriesByPage[page]
 
     /** The library work [match] points to, which this matcher always knows since it made the match. */
-    fun workOf(match: TitleMatch): TitleEntry = entriesByMangaId.getValue(match.mangaId)
+    fun workOf(match: TitleMatch.InLibrary): TitleEntry = entriesByMangaId.getValue(match.mangaId)
 
-    fun match(title: String): TitleMatch? {
+    fun match(title: String): TitleMatch.InLibrary? {
+        val (mangaId, isFirm) = libraryTitles.find(title) ?: return null
+        return if (isFirm) {
+            TitleMatch.Exact(mangaId, entriesByMangaId.getValue(mangaId).chapter)
+        } else {
+            TitleMatch.Possible(mangaId)
+        }
+    }
+
+    fun matchFollowed(title: String): TitleMatch.Followed? {
+        val (work, isFirm) = followedTitles.find(title) ?: return null
+        return TitleMatch.Followed(work, isFirm)
+    }
+
+    companion object {
+        val EMPTY = TitleMatcher(emptyList())
+    }
+}
+
+/** Finds works by any of their titles, despite small differences. */
+private class TitleLookup<W : Any>(titlesByWork: List<Pair<W, Collection<String>>>) {
+
+    /** The works known by each normalized title. */
+    val worksByKey: Map<String, Set<W>> = titlesByWork
+        .flatMap { (work, titles) -> titles.map { title -> normalizeTitle(title) to work } }
+        .filter { (key, _) -> key.isNotEmpty() }
+        .groupBy(keySelector = { it.first }, valueTransform = { it.second })
+        .mapValues { (_, works) -> works.toSet() }
+
+    // Similar titles always share a word. Your lists can hold tens of thousands of titles, too many to compare with
+    // each item that scrolls into view
+    private val keysByWord: Map<String, List<TitleKey>> = worksByKey.keys
+        .mapIndexed { position, key -> TitleKey(position, key, words = key.split(' ').toSet()) }
+        .flatMap { titleKey -> titleKey.words.map { word -> word to titleKey } }
+        .groupBy(keySelector = { it.first }, valueTransform = { it.second })
+
+    /** The first work [title] matches, and whether the title belongs to it alone and is long enough to trust. */
+    fun find(title: String): Pair<W, Boolean>? {
         val key = normalizeTitle(title)
         if (key.isEmpty()) return null
 
-        val mangaIds = mangaIdsByKey[key]
-        if (mangaIds != null) {
-            val mangaId = mangaIds.first()
-            val isFirm = mangaIds.size == 1 && key.count { it != ' ' } >= MIN_FIRM_KEY_CHARS
-            return if (isFirm) {
-                TitleMatch.Exact(mangaId, entriesByMangaId.getValue(mangaId).chapter)
-            } else {
-                TitleMatch.Possible(mangaId)
-            }
+        val works = worksByKey[key]
+        if (works != null) {
+            val isFirm = works.size == 1 && key.count { it != ' ' } >= MIN_FIRM_KEY_CHARS
+            return works.first() to isFirm
         }
 
         val words = key.split(' ').toSet()
-        val similarKey = wordsByKey.entries
-            .firstOrNull { (indexedKey, indexedWords) -> isSimilar(key, words, indexedKey, indexedWords) }
-            ?.key
+        val similarKey = words
+            .flatMapTo(mutableSetOf()) { word -> keysByWord[word].orEmpty() }
+            .filter { isSimilar(key, words, it.text, it.words) }
+            .minByOrNull { it.position }
             ?: return null
-        return TitleMatch.Possible(mangaIdsByKey.getValue(similarKey).first())
+        return worksByKey.getValue(similarKey.text).first() to false
     }
 
     private fun isSimilar(key: String, words: Set<String>, indexedKey: String, indexedWords: Set<String>): Boolean {
@@ -121,7 +162,5 @@ class TitleMatcher(val entries: List<TitleEntry>) {
             " $longerKey ".contains(" $shorterKey ")
     }
 
-    companion object {
-        val EMPTY = TitleMatcher(emptyList())
-    }
+    private class TitleKey(val position: Int, val text: String, val words: Set<String>)
 }

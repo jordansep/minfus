@@ -19,11 +19,14 @@ import mihon.graphql.anilist.AniListDeleteMangaMutation
 import mihon.graphql.anilist.AniListGetCurrentUserQuery
 import mihon.graphql.anilist.AniListGetLibMangaQuery
 import mihon.graphql.anilist.AniListGetMangaDetailsQuery
+import mihon.graphql.anilist.AniListGetMangaListQuery
 import mihon.graphql.anilist.AniListSearchMangaQuery
 import mihon.graphql.anilist.AniListUpdateMangaMutation
 import mihon.graphql.anilist.type.FuzzyDateInput
+import minfus.linked.ListedWork
 import okhttp3.OkHttpClient
 import tachiyomi.core.common.util.system.logcat
+import java.io.IOException
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 import tachiyomi.domain.track.model.Track as DomainTrack
@@ -156,6 +159,44 @@ class AnilistApi(
                     ?.firstOrNull()
                     ?.toTrack(trackerId)
             }
+    }
+
+    /** The whole list of the user, private works and custom lists included. Throws unless every part of it arrives. */
+    suspend fun getListedWorks(userId: Int): List<ListedWork> {
+        val entries = mutableListOf<AniListGetMangaListQuery.Entry>()
+        var chunk = 1
+        do {
+            val collection = graphQlClient
+                .query(AniListGetMangaListQuery(user_id = userId, chunk = chunk))
+                .execute()
+                .dataOrElse(
+                    errorLog = "AniList: Failed to get manga list",
+                    default = { null },
+                ) {
+                    it.MediaListCollection
+                }
+            val lists = collection?.lists ?: throw IOException("Failed to get part $chunk of the AniList list")
+            entries += lists.flatMap { it?.entries.orEmpty().filterNotNull() }
+            chunk++
+        } while (collection.hasNextChunk == true)
+
+        // A work in several custom lists comes once for each
+        return entries.distinctBy { it.id }.mapNotNull { it.toListedWork(trackerId) }
+    }
+
+    /** The user's entry of a work, or null when their list doesn't have it. Throws when AniList doesn't tell. */
+    suspend fun findListedTrack(remoteId: Long, userId: Int): Track? {
+        val entries = graphQlClient
+            .query(AniListGetLibMangaQuery(user_id = userId, manga_id = remoteId.toInt()))
+            .execute()
+            .dataOrElse(
+                errorLog = "AniList: Failed to find manga in list",
+                default = { null },
+            ) {
+                it.Page?.mediaList
+            }
+            ?: throw IOException("Failed to find manga in the AniList list")
+        return entries.firstOrNull()?.toTrack(trackerId)
     }
 
     suspend fun getCurrentUser(): ALUser {

@@ -31,6 +31,7 @@ import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.util.removeCovers
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -44,6 +45,9 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import mihon.core.metro.AppCoroutineScope
+import minfus.linked.AddListedWork
+import minfus.linked.ListLink
+import minfus.linked.ListedAddition
 import tachiyomi.core.common.preference.CheckboxState
 import tachiyomi.core.common.preference.mapAsCheckboxState
 import tachiyomi.domain.category.interactor.GetCategories
@@ -79,6 +83,7 @@ class BrowseSourceViewModel(
     private val getManga: GetManga,
     private val updateManga: UpdateManga,
     private val addTracks: AddTracks,
+    private val addListedWork: AddListedWork,
     getIncognitoState: GetIncognitoState,
 ) : ViewModel() {
 
@@ -235,8 +240,9 @@ class BrowseSourceViewModel(
      * Adds or removes a manga from the library.
      *
      * @param manga the manga to update.
+     * @param listLink the work of your lists it's added as, if any.
      */
-    fun changeMangaFavorite(manga: Manga) {
+    fun changeMangaFavorite(manga: Manga, listLink: ListLink? = null) {
         appScope.launch {
             val update = if (manga.favorite) {
                 manga.removeCovers(coverCache)
@@ -247,11 +253,55 @@ class BrowseSourceViewModel(
                 MangaUpdate(manga.id) { favoriteAt = Clock.System.now() }
             }
 
-            updateManga.await(update)
+            val isUpdated = updateManga.await(update)
+            if (isUpdated && listLink != null) addListedWork.link(manga, listLink)
         }
     }
 
-    fun addFavorite(manga: Manga) {
+    private var listedAdditionJob: Job? = null
+
+    /**
+     * Adds [manga] after checking for duplicates. One marked as a work of your lists is first compared with it, which
+     * takes fetching its page.
+     */
+    fun startAdding(manga: Manga) {
+        listedAdditionJob = viewModelScope.launch {
+            val match = addListedWork.match(manga)
+            if (match == null) {
+                addUnlessDuplicate(manga, listLink = null)
+                return@launch
+            }
+
+            setDialog(Dialog.FetchingPage)
+            val addition = addListedWork.prepare(manga, match, addListedWork.fetchPage(manga))
+            if (addition.needsConfirmation) {
+                setDialog(Dialog.ConfirmListedWork(addition))
+            } else {
+                setDialog(null)
+                addUnlessDuplicate(addition.page, addition.link)
+            }
+        }
+    }
+
+    fun cancelAdding() {
+        listedAdditionJob?.cancel()
+        setDialog(null)
+    }
+
+    fun answerListedWork(addition: ListedAddition, listLink: ListLink?) {
+        viewModelScope.launch { addUnlessDuplicate(addition.page, listLink) }
+    }
+
+    private suspend fun addUnlessDuplicate(manga: Manga, listLink: ListLink?) {
+        val duplicates = getDuplicateLibraryManga(manga)
+        if (duplicates.isNotEmpty()) {
+            setDialog(Dialog.AddDuplicateManga(manga, duplicates, listLink))
+        } else {
+            addFavorite(manga, listLink)
+        }
+    }
+
+    fun addFavorite(manga: Manga, listLink: ListLink?) {
         viewModelScope.launch {
             val categories = getCategories()
             val defaultCategoryId = libraryPreferences.defaultCategory.get()
@@ -262,14 +312,14 @@ class BrowseSourceViewModel(
                 defaultCategory != null -> {
                     moveMangaToCategories(manga, defaultCategory)
 
-                    changeMangaFavorite(manga)
+                    changeMangaFavorite(manga, listLink)
                 }
 
                 // Automatic 'Default' or no categories
                 defaultCategoryId == 0 || categories.isEmpty() -> {
                     moveMangaToCategories(manga)
 
-                    changeMangaFavorite(manga)
+                    changeMangaFavorite(manga, listLink)
                 }
 
                 // Choose a category
@@ -279,6 +329,7 @@ class BrowseSourceViewModel(
                         Dialog.ChangeMangaCategory(
                             manga,
                             categories.mapAsCheckboxState { it.id in preselectedIds },
+                            listLink,
                         ),
                     )
                 }
@@ -298,7 +349,7 @@ class BrowseSourceViewModel(
             .orEmpty()
     }
 
-    suspend fun getDuplicateLibraryManga(manga: Manga): List<MangaWithChapterCount> {
+    private suspend fun getDuplicateLibraryManga(manga: Manga): List<MangaWithChapterCount> {
         return getDuplicateLibraryManga.invoke(manga)
     }
 
@@ -356,10 +407,17 @@ class BrowseSourceViewModel(
     sealed interface Dialog {
         data object Filter : Dialog
         data class RemoveManga(val manga: Manga) : Dialog
-        data class AddDuplicateManga(val manga: Manga, val duplicates: List<MangaWithChapterCount>) : Dialog
+        data object FetchingPage : Dialog
+        data class ConfirmListedWork(val addition: ListedAddition) : Dialog
+        data class AddDuplicateManga(
+            val manga: Manga,
+            val duplicates: List<MangaWithChapterCount>,
+            val listLink: ListLink?,
+        ) : Dialog
         data class ChangeMangaCategory(
             val manga: Manga,
             val initialSelection: List<CheckboxState.State<Category>>,
+            val listLink: ListLink?,
         ) : Dialog
         data class Migrate(val target: Manga, val current: Manga) : Dialog
     }

@@ -23,6 +23,8 @@ import mihon.core.navigation.CategoryRoute
 import mihon.core.navigation.LocalNavigator
 import mihon.core.navigation.MangaRoute
 import mihon.feature.migration.dialog.MigrateMangaDialog
+import minfus.linked.FetchingPageDialog
+import minfus.linked.ListedWorkQuestion
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.domain.chapter.model.Chapter
 import tachiyomi.i18n.MR
@@ -66,11 +68,21 @@ fun HistoryTab() {
                 onDelete = viewModel::removeAllHistory,
             )
         }
+        is HistoryViewModel.Dialog.FetchingPage -> {
+            FetchingPageDialog(onCancel = viewModel::cancelAdding)
+        }
+        is HistoryViewModel.Dialog.ConfirmListedWork -> {
+            ListedWorkQuestion(
+                addition = dialog.addition,
+                onAnswer = { viewModel.answerListedWork(dialog.addition, it) },
+                onDismissRequest = onDismissRequest,
+            )
+        }
         is HistoryViewModel.Dialog.DuplicateManga -> {
             DuplicateMangaDialog(
                 duplicates = dialog.duplicates,
                 onDismissRequest = onDismissRequest,
-                onConfirm = { viewModel.addFavorite(dialog.manga) },
+                onConfirm = { viewModel.addFavorite(dialog.manga, dialog.listLink) },
                 onOpenManga = { navigator.push(MangaRoute(it.id)) },
                 onMigrate = { viewModel.showMigrateDialog(dialog.manga, it) },
             )
@@ -81,7 +93,7 @@ fun HistoryTab() {
                 onDismissRequest = onDismissRequest,
                 onEditCategories = { navigator.push(CategoryRoute) },
                 onConfirm = { include, _ ->
-                    viewModel.moveMangaToCategoriesAndAddToLibrary(dialog.manga, include)
+                    viewModel.moveMangaToCategoriesAndAddToLibrary(dialog.manga, include, dialog.listLink)
                 },
             )
         }

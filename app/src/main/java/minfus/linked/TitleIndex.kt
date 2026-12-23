@@ -5,6 +5,8 @@ import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import eu.kanade.tachiyomi.data.track.TrackerManager
+import eu.kanade.tachiyomi.data.track.myanimelist.dto.MALTitledManga
+import eu.kanade.tachiyomi.data.track.myanimelist.dto.allWith
 import eu.kanade.tachiyomi.network.GET
 import eu.kanade.tachiyomi.network.NetworkHelper
 import eu.kanade.tachiyomi.network.POST
@@ -47,8 +49,8 @@ import java.nio.file.StandardCopyOption
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
- * Keeps every title the library works are known by, so browse lists of any extension can be checked against them
- * while scrolling without touching the database or the network.
+ * Keeps every title the library works and those of your lists are known by, so browse lists of any extension can be
+ * checked against them while scrolling without touching the database or the network.
  */
 @Inject
 @SingleIn(AppScope::class)
@@ -58,6 +60,7 @@ class TitleIndex(
     private val getLibraryManga: GetLibraryManga,
     private val getTracksPerManga: GetTracksPerManga,
     private val trackerManager: TrackerManager,
+    private val trackerListStore: TrackerListStore,
     // Lazy, as in App: the HTTP client is only built once a fetch actually runs
     private val networkHelper: Lazy<NetworkHelper>,
     private val json: Json,
@@ -94,7 +97,8 @@ class TitleIndex(
                 .onEach { works -> scope.launch { fetchMissingTitles(works) } }
                 .combine(trackerTitles, ::toEntries)
                 .distinctUntilChanged()
-                .collect { entries -> matcher.value = TitleMatcher(entries) }
+                .combine(trackerListStore.followedWorks, ::matcherOf)
+                .collect { matcher.value = it }
         }
     }
 
@@ -196,9 +200,9 @@ class TitleIndex(
                 val manga = with(json) {
                     networkHelper.value.client.newCall(request)
                         .awaitSuccess()
-                        .parseAs<MyAnimeListManga>()
+                        .parseAs<MALTitledManga>()
                 }
-                saveFetchedTitles(mapOf(key to manga.titles()))
+                saveFetchedTitles(mapOf(key to manga.alternativeTitles.allWith(manga.title)))
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
                 logcat(LogPriority.WARN, e) { "Couldn't fetch MyAnimeList titles of $remoteId" }
@@ -278,23 +282,4 @@ private class AniListTitle(
     val english: String?,
     val native: String?,
     val userPreferred: String?,
-)
-
-@Serializable
-private class MyAnimeListManga(
-    val title: String,
-    @SerialName("alternative_titles")
-    val alternativeTitles: MyAnimeListAlternativeTitles?,
-) {
-    fun titles(): List<String> {
-        val mainTitles = listOfNotNull(title, alternativeTitles?.en, alternativeTitles?.ja)
-        return (mainTitles + alternativeTitles?.synonyms.orEmpty()).distinct()
-    }
-}
-
-@Serializable
-private class MyAnimeListAlternativeTitles(
-    val synonyms: List<String>?,
-    val en: String?,
-    val ja: String?,
 )

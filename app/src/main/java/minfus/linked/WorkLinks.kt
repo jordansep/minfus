@@ -145,12 +145,19 @@ sealed interface PageLinkState {
     data class Possible(val work: TitleEntry) : PageLinkState
 }
 
-/** How a page seen while browsing relates to the library, once its links and refusals are taken into account. */
+/**
+ * How a page seen while browsing relates to the library and to your lists, once its links and refusals are taken into
+ * account. The library goes first, except when only your lists have a firm match.
+ */
 fun recognize(matcher: TitleMatcher, links: WorkLinks, page: PageRef, title: String): TitleMatch? {
     val linkedWork = linkedWorkOf(matcher, links, page)
     if (linkedWork != null) return TitleMatch.Exact(linkedWork.mangaId, linkedWork.chapter)
 
-    return unrefusedMatch(matcher, links, page, title)
+    val libraryMatch = unrefusedMatch(matcher, links, page, title)
+    if (libraryMatch is TitleMatch.Exact) return libraryMatch
+
+    val followedMatch = matcher.matchFollowed(title)
+    return if (libraryMatch == null || followedMatch?.isFirm == true) followedMatch else libraryMatch
 }
 
 fun pageLinkState(
@@ -165,11 +172,10 @@ fun pageLinkState(
     val linkedWork = linkedWorkOf(matcher, links, page)
     if (linkedWork != null) return PageLinkState.Linked(linkedWork)
 
-    val match = unrefusedMatch(matcher, links, page, title) ?: return PageLinkState.None
-    val matchedWork = matcher.workOf(match)
-    return when (match) {
-        is TitleMatch.Exact -> PageLinkState.Firm(matchedWork)
-        is TitleMatch.Possible -> PageLinkState.Possible(matchedWork)
+    return when (val match = recognize(matcher, links, page, title)) {
+        is TitleMatch.Exact -> PageLinkState.Firm(matcher.workOf(match))
+        is TitleMatch.Possible -> PageLinkState.Possible(matcher.workOf(match))
+        is TitleMatch.Followed, null -> PageLinkState.None
     }
 }
 
@@ -192,7 +198,12 @@ fun linkedWorkOf(matcher: TitleMatcher, links: WorkLinks, page: PageRef): TitleE
     return matcher.entry(work)
 }
 
-private fun unrefusedMatch(matcher: TitleMatcher, links: WorkLinks, page: PageRef, title: String): TitleMatch? {
+private fun unrefusedMatch(
+    matcher: TitleMatcher,
+    links: WorkLinks,
+    page: PageRef,
+    title: String,
+): TitleMatch.InLibrary? {
     val match = matcher.match(title) ?: return null
     val matchedWork = matcher.workOf(match)
     // A page that just left the library matches itself until the index is rebuilt

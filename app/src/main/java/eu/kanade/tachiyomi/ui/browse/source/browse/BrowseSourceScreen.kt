@@ -55,6 +55,8 @@ import mihon.icons.materialsymbols.rounded.FilterList
 import mihon.icons.materialsymbols.rounded.Verified
 import mihon.icons.materialsymbols.roundedfilled.Favorite
 import mihon.presentation.core.util.collectAsLazyPagingItems
+import minfus.linked.FetchingPageDialog
+import minfus.linked.ListedWorkQuestion
 import tachiyomi.core.common.Constants
 import tachiyomi.domain.source.model.StubSource
 import tachiyomi.i18n.MR
@@ -223,17 +225,13 @@ fun BrowseSourceScreen(
             onMangaLongClick = { manga ->
                 scope.launch(Dispatchers.IO) {
                     val linkedWork = linkStore.linkedWork(manga)
-                    val duplicates = viewModel.getDuplicateLibraryManga(manga)
                     when {
                         manga.favorite -> viewModel.setDialog(BrowseSourceViewModel.Dialog.RemoveManga(manga))
                         // Opens your work instead, so a linked page never becomes a second library entry
                         linkedWork != null -> withContext(Dispatchers.Main) {
                             navigator.push(MangaRoute(linkedWork.mangaId))
                         }
-                        duplicates.isNotEmpty() -> viewModel.setDialog(
-                            BrowseSourceViewModel.Dialog.AddDuplicateManga(manga, duplicates),
-                        )
-                        else -> viewModel.addFavorite(manga)
+                        else -> viewModel.startAdding(manga)
                     }
                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                 }
@@ -252,11 +250,21 @@ fun BrowseSourceScreen(
                 onUpdate = viewModel::setFilters,
             )
         }
+        is BrowseSourceViewModel.Dialog.FetchingPage -> {
+            FetchingPageDialog(onCancel = viewModel::cancelAdding)
+        }
+        is BrowseSourceViewModel.Dialog.ConfirmListedWork -> {
+            ListedWorkQuestion(
+                addition = dialog.addition,
+                onAnswer = { viewModel.answerListedWork(dialog.addition, it) },
+                onDismissRequest = onDismissRequest,
+            )
+        }
         is BrowseSourceViewModel.Dialog.AddDuplicateManga -> {
             DuplicateMangaDialog(
                 duplicates = dialog.duplicates,
                 onDismissRequest = onDismissRequest,
-                onConfirm = { viewModel.addFavorite(dialog.manga) },
+                onConfirm = { viewModel.addFavorite(dialog.manga, dialog.listLink) },
                 onOpenManga = { navigator.push(MangaRoute(it.id)) },
                 onMigrate = { viewModel.setDialog(BrowseSourceViewModel.Dialog.Migrate(dialog.manga, it)) },
             )
@@ -286,7 +294,7 @@ fun BrowseSourceScreen(
                 onDismissRequest = onDismissRequest,
                 onEditCategories = { navigator.push(CategoryRoute) },
                 onConfirm = { include, _ ->
-                    viewModel.changeMangaFavorite(dialog.manga)
+                    viewModel.changeMangaFavorite(dialog.manga, dialog.listLink)
                     viewModel.moveMangaToCategories(dialog.manga, include)
                 },
             )

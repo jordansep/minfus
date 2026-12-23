@@ -47,6 +47,7 @@ import minfus.linked.DuplicateWorks
 import minfus.linked.LinkStore
 import minfus.linked.LinkedChapters
 import minfus.linked.TitleIndex
+import minfus.linked.TrackerListStore
 import nl.adaptivity.xmlutil.serialization.XML
 import tachiyomi.domain.backup.service.BackupPreferences
 import tachiyomi.domain.category.interactor.GetCategories
@@ -125,6 +126,7 @@ interface AppGraph : ViewModelGraph {
 
     val getExtensionStoreCountAsFlow: GetExtensionStoreCountAsFlow
 
+    val trackerListStore: TrackerListStore
     val titleIndex: TitleIndex
     val linkStore: LinkStore
     val linkedChapters: LinkedChapters

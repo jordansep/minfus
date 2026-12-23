@@ -16,6 +16,7 @@ import kotlinx.coroutines.withContext
 import logcat.LogPriority
 import mihon.domain.manga.model.toDomain
 import mihon.domain.source.models.RemoteMangaUpdate
+import minfus.linked.PendingPages
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.chapter.model.Chapter
 import tachiyomi.domain.chapter.repository.ChapterRepository
@@ -38,6 +39,7 @@ class UpdateMangaFromRemote(
     private val coverCache: CoverCache,
     private val libraryPreferences: LibraryPreferences,
     private val downloadManager: DownloadManager,
+    private val pendingPages: PendingPages,
 ) {
     suspend operator fun invoke(
         manga: Manga,
@@ -93,8 +95,11 @@ class UpdateMangaFromRemote(
                 )
             }
             val updatedManga = mangaRepository.getMangaById(manga.id)
+            val markedChapterIds = if (updateChapters) pendingPages.onChaptersReceived(updatedManga) else emptySet()
+            // Those already read are neither announced nor downloaded
+            val newUnreadChapters = newChapters.filterNot { it.id in markedChapterIds }
 
-            Result.success(RemoteMangaUpdate(manga = updatedManga, newChapters = newChapters))
+            Result.success(RemoteMangaUpdate(manga = updatedManga, newChapters = newUnreadChapters))
         } catch (e: Exception) {
             logcat(LogPriority.ERROR, e)
             Result.failure(e)

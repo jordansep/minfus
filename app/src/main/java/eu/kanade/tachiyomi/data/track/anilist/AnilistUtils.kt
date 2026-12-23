@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.data.track.anilist
 
+import eu.kanade.domain.track.model.toDomainTrack
 import eu.kanade.domain.track.service.TrackPreferences
 import eu.kanade.tachiyomi.data.database.models.Track
 import eu.kanade.tachiyomi.data.track.anilist.dto.ALUser
@@ -11,10 +12,14 @@ import kotlinx.datetime.atStartOfDayIn
 import mihon.graphql.anilist.AniListGetCurrentUserQuery
 import mihon.graphql.anilist.AniListGetLibMangaQuery
 import mihon.graphql.anilist.AniListGetMangaDetailsQuery
+import mihon.graphql.anilist.AniListGetMangaListQuery
 import mihon.graphql.anilist.AniListSearchMangaQuery
 import mihon.graphql.anilist.fragment.MangaFragment
+import mihon.graphql.anilist.type.MediaFormat
 import mihon.graphql.anilist.type.MediaListStatus
 import mihon.graphql.anilist.type.ScoreFormat
+import minfus.linked.ListedWork
+import minfus.linked.WorkFormat
 import tachiyomi.domain.track.model.Track as DomainTrack
 
 internal fun AniListGetCurrentUserQuery.Viewer.toALUser(): ALUser {
@@ -33,40 +38,76 @@ internal fun AniListGetLibMangaQuery.MediaList.toTrack(trackId: Long): Track {
         .toTrackSearch(trackId)
         .apply {
             library_id = mediaList.id.toLong()
-            status = when (mediaList.status) {
-                MediaListStatus.CURRENT -> Anilist.READING
-                MediaListStatus.COMPLETED -> Anilist.COMPLETED
-                MediaListStatus.PAUSED -> Anilist.ON_HOLD
-                MediaListStatus.DROPPED -> Anilist.DROPPED
-                MediaListStatus.PLANNING -> Anilist.PLAN_TO_READ
-                MediaListStatus.REPEATING -> Anilist.REREADING
-                else -> throw NotImplementedError("Unknown status: ${mediaList.status?.rawValue}")
-            }
+            status = mediaList.status.toTrackStatus()
+                ?: throw NotImplementedError("Unknown status: ${mediaList.status?.rawValue}")
             score = mediaList.scoreRaw ?: 0.0
             last_chapter_read = mediaList.progress?.toDouble() ?: 0.0
 
-            started_reading_date = mediaList.startedAt.let {
-                if (it == null || it.year == null || it.month == null || it.day == null) {
-                    0
-                } else {
-                    LocalDate(it.year, it.month, it.day)
-                        .atStartOfDayIn(TimeZone.currentSystemDefault())
-                        .toEpochMilliseconds()
-                }
-            }
-
-            finished_reading_date = mediaList.completedAt.let {
-                if (it == null || it.year == null || it.month == null || it.day == null) {
-                    0
-                } else {
-                    LocalDate(it.year, it.month, it.day)
-                        .atStartOfDayIn(TimeZone.currentSystemDefault())
-                        .toEpochMilliseconds()
-                }
-            }
+            started_reading_date = mediaList.startedAt.let { toEpochMillis(it?.year, it?.month, it?.day) }
+            finished_reading_date = mediaList.completedAt.let { toEpochMillis(it?.year, it?.month, it?.day) }
 
             private = mediaList.private ?: false
         }
+}
+
+private fun MediaListStatus?.toTrackStatus(): Long? = when (this) {
+    MediaListStatus.CURRENT -> Anilist.READING
+    MediaListStatus.COMPLETED -> Anilist.COMPLETED
+    MediaListStatus.PAUSED -> Anilist.ON_HOLD
+    MediaListStatus.DROPPED -> Anilist.DROPPED
+    MediaListStatus.PLANNING -> Anilist.PLAN_TO_READ
+    MediaListStatus.REPEATING -> Anilist.REREADING
+    else -> null
+}
+
+private fun toEpochMillis(year: Int?, month: Int?, day: Int?): Long {
+    if (year == null || month == null || day == null) return 0
+    return LocalDate(year, month, day)
+        .atStartOfDayIn(TimeZone.currentSystemDefault())
+        .toEpochMilliseconds()
+}
+
+/** Null for an entry whose work AniList no longer has or whose status is unknown. */
+internal fun AniListGetMangaListQuery.Entry.toListedWork(trackId: Long): ListedWork? {
+    val media = media ?: return null
+    val mainTitles = media.title?.let { listOf(it.userPreferred, it.romaji, it.english, it.native) }.orEmpty()
+    val titles = (mainTitles + media.synonyms.orEmpty()).filterNotNull().distinct()
+    val track = Track.create(trackId).also {
+        it.remote_id = media.id.toLong()
+        it.library_id = id.toLong()
+        it.title = titles.firstOrNull() ?: return null
+        it.last_chapter_read = progress?.toDouble() ?: 0.0
+        it.total_chapters = media.chapters?.toLong() ?: 0
+        it.status = status.toTrackStatus() ?: return null
+        it.score = scoreRaw ?: 0.0
+        it.tracking_url = "https://anilist.co/manga/${media.id}"
+        it.started_reading_date = toEpochMillis(startedAt?.year, startedAt?.month, startedAt?.day)
+        it.finished_reading_date = toEpochMillis(completedAt?.year, completedAt?.month, completedAt?.day)
+        it.private = private ?: false
+    }
+    return ListedWork(
+        track = track.toDomainTrack(idRequired = false)!!,
+        reportedMyAnimeListId = media.idMal?.toLong(),
+        titles = titles,
+        originalTitle = media.title?.native,
+        authors = media.staff?.edges.orEmpty()
+            .filter { isAuthorRole(it?.role.orEmpty()) }
+            .mapNotNull { it?.node?.name }
+            .flatMap { listOf(it.userPreferred, it.full, it.native) + it.alternative.orEmpty() }
+            .filterNotNull()
+            .distinct(),
+        startYear = media.startDate?.year,
+        format = when (media.format) {
+            MediaFormat.NOVEL -> WorkFormat.Novel
+            MediaFormat.ONE_SHOT -> WorkFormat.OneShot
+            else -> WorkFormat.Series
+        },
+    )
+}
+
+// "Art" only at the start: "Touch-up Art & Lettering" is part of a translation
+private fun isAuthorRole(role: String): Boolean {
+    return role.startsWith("Art") || "Story" in role || "Script" in role || "Original Creator" in role
 }
 
 internal fun AniListSearchMangaQuery.Medium.toTrackSearch(trackId: Long): TrackSearch {

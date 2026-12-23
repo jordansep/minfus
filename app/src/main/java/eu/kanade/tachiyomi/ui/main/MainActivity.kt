@@ -189,6 +189,7 @@ class MainActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         graph.inject(this)
+        graph.trackerListStore.start()
         graph.titleIndex.start()
         graph.linkStore.start()
         val isLaunch = savedInstanceState == null
