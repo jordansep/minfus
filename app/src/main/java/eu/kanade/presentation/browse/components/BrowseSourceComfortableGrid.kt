@@ -15,6 +15,7 @@ import eu.kanade.presentation.library.components.CommonMangaItemDefaults
 import eu.kanade.presentation.library.components.MangaComfortableGridItem
 import kotlinx.coroutines.flow.StateFlow
 import minfus.linked.RecognizedWorkBadge
+import minfus.linked.browseCoverAlpha
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.manga.model.MangaCover
 import tachiyomi.presentation.core.util.plus
@@ -71,7 +72,7 @@ private fun BrowseSourceComfortableGridItem(
             url = manga.thumbnailUrl,
             lastModified = manga.coverLastModified,
         ),
-        coverAlpha = if (manga.favorite) CommonMangaItemDefaults.BrowseFavoriteCoverAlpha else 1f,
+        coverAlpha = browseCoverAlpha(manga),
         coverBadgeStart = {
             InLibraryBadge(enabled = manga.favorite)
             RecognizedWorkBadge(manga = manga)

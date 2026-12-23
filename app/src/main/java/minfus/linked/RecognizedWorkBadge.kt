@@ -9,6 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import eu.kanade.presentation.library.components.CommonMangaItemDefaults
 import eu.kanade.presentation.util.formatChapterNumber
 import mihon.app.di.appGraph
 import mihon.icons.materialsymbols.MaterialSymbols
@@ -40,6 +41,16 @@ fun RecognizedWorkBadge(manga: Manga) {
         is TitleMatch.Exact -> FirmMatchBadges(chapter = match.chapter)
         is TitleMatch.Possible -> PossibleMatchBadge()
     }
+}
+
+/** Dims the cover of a browse item saved in the library or linked to a work that is. */
+@Composable
+fun browseCoverAlpha(manga: Manga): Float {
+    val context = LocalContext.current
+    val linkStore = remember { context.appGraph.linkStore }
+    val linkedMangaIds by linkStore.linkedMangaIds.collectAsState()
+    val isInLibrary = manga.favorite || manga.id in linkedMangaIds
+    return if (isInLibrary) CommonMangaItemDefaults.BrowseFavoriteCoverAlpha else 1f
 }
 
 /** The in-library icon, coloured apart from the one for works saved from this same extension, then the chapter. */

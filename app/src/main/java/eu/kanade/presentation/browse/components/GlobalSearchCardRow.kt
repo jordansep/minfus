@@ -14,9 +14,9 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import eu.kanade.presentation.library.components.CommonMangaItemDefaults
 import eu.kanade.presentation.library.components.MangaComfortableGridItem
 import minfus.linked.RecognizedWorkBadge
+import minfus.linked.browseCoverAlpha
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.manga.model.asMangaCover
 import tachiyomi.i18n.MR
@@ -65,7 +65,7 @@ private fun MangaItem(
                 InLibraryBadge(enabled = manga.favorite)
                 RecognizedWorkBadge(manga = manga)
             },
-            coverAlpha = if (manga.favorite) CommonMangaItemDefaults.BrowseFavoriteCoverAlpha else 1f,
+            coverAlpha = browseCoverAlpha(manga),
             onClick = onClick,
             onLongClick = onLongClick,
         )
