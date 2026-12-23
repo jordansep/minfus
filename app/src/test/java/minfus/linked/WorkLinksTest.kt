@@ -270,4 +270,106 @@ class WorkLinksTest {
             refused = setOf(RefusedPage(unrelatedPage, otherPage)),
         )
     }
+
+    private val library = setOf(workPage)
+    private val secondWork = PageRef(sourceId = 5, url = "/second/work")
+
+    @Test
+    fun `a phone without links takes all of a backup's, even of works outside the library`() {
+        val backup = WorkLinks.EMPTY
+            .link(otherPage, "Other", workPage)
+            .link(extraPage, "Extra", secondWork)
+            .refuse(extraPage, workPage)
+
+        WorkLinks.EMPTY.addBackup(backup, library) shouldBe backup
+    }
+
+    @Test
+    fun `a restored link whose work isn't in the library works once the work is saved`() {
+        val backup = WorkLinks.EMPTY.link(otherPage, "Some Other Title", workPage)
+        val links = WorkLinks.EMPTY.addBackup(backup, libraryWorks = emptySet())
+
+        linkedWorkOf(TitleMatcher(emptyList()), links, otherPage).shouldBeNull()
+        linkedWorkOf(matcher, links, otherPage) shouldBe work
+    }
+
+    @Test
+    fun `a backup's links join the phone's, once however often it's restored`() {
+        val phone = WorkLinks.EMPTY.link(otherPage, "Other", workPage).recordUpdate(otherPage, succeeded = false)
+        val backup = WorkLinks.EMPTY.link(extraPage, "Extra", workPage).refuse(secondWork, workPage)
+
+        val links = phone.addBackup(backup, library)
+
+        links shouldBe WorkLinks(
+            linked = listOf(LinkedPage(otherPage, "Other", workPage), LinkedPage(extraPage, "Extra", workPage)),
+            refused = setOf(RefusedPage(secondWork, workPage)),
+            failing = setOf(otherPage),
+        )
+        links.addBackup(backup, library) shouldBe links
+    }
+
+    @Test
+    fun `a page linked to two works stays with the phone's unless only the backup's is in the library`() {
+        val phone = WorkLinks.EMPTY.link(otherPage, "Other", workPage)
+        val backup = WorkLinks.EMPTY.link(otherPage, "Other", secondWork)
+
+        phone.addBackup(backup, setOf(workPage, secondWork)).workOf(otherPage) shouldBe workPage
+        phone.addBackup(backup, setOf(workPage)).workOf(otherPage) shouldBe workPage
+        phone.addBackup(backup, emptySet()).workOf(otherPage) shouldBe workPage
+        phone.addBackup(backup, setOf(secondWork)) shouldBe backup
+    }
+
+    @Test
+    fun `a page refused on the phone isn't linked by a backup, whichever of the two was refused`() {
+        val backups = listOf(
+            WorkLinks.EMPTY.link(otherPage, "Other", workPage),
+            WorkLinks.EMPTY.link(workPage, "Solo Leveling", otherPage),
+        )
+        val phone = WorkLinks.EMPTY.refuse(otherPage, workPage)
+
+        for (backup in backups) {
+            phone.addBackup(backup, setOf(workPage, otherPage)) shouldBe phone
+        }
+    }
+
+    @Test
+    fun `a page refused on the phone keeps its link to a work outside the library`() {
+        val phone = WorkLinks.EMPTY.link(otherPage, "Other", secondWork).refuse(otherPage, workPage)
+        val backup = WorkLinks.EMPTY.link(otherPage, "Other", workPage)
+
+        phone.addBackup(backup, library) shouldBe phone
+    }
+
+    @Test
+    fun `a page linked on the phone isn't refused by a backup, whichever of the two was refused`() {
+        val phone = WorkLinks.EMPTY.link(otherPage, "Other", workPage)
+
+        phone.addBackup(WorkLinks.EMPTY.refuse(otherPage, workPage), library) shouldBe phone
+        phone.addBackup(WorkLinks.EMPTY.refuse(workPage, otherPage), library) shouldBe phone
+    }
+
+    @Test
+    fun `a page refused for one work is still linked to another by a backup`() {
+        val phone = WorkLinks.EMPTY.refuse(otherPage, workPage)
+        val backup = WorkLinks.EMPTY.link(otherPage, "Other", secondWork)
+
+        val links = phone.addBackup(backup, library)
+
+        links.workOf(otherPage) shouldBe secondWork
+        links.isRefused(otherPage, workPage) shouldBe true
+    }
+
+    @Test
+    fun `chained and crossed links show every library work and lead only to works in the library`() {
+        val phone = WorkLinks.EMPTY.link(otherPage, "Other", workPage)
+        val chain = phone.addBackup(WorkLinks.EMPTY.link(workPage, "Solo Leveling", secondWork), library)
+        val cross = phone.addBackup(WorkLinks.EMPTY.link(workPage, "Solo Leveling", otherPage), library)
+
+        for (links in listOf(chain, cross)) {
+            stateOf(links, "Solo Leveling", page = workPage, isFavorite = true) shouldBe
+                PageLinkState.Work(listOf(LinkedPage(otherPage, "Other", workPage)))
+            linkedWorkOf(matcher, links, otherPage) shouldBe work
+            linkedWorkOf(matcher, links, workPage).shouldBeNull()
+        }
+    }
 }

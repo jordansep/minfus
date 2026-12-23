@@ -1,5 +1,6 @@
 package minfus.linked
 
+import eu.kanade.tachiyomi.data.backup.models.toBackupWorkLinks
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe
 import io.mockk.every
@@ -108,6 +109,19 @@ class DuplicateWorksTest {
         val links = WorkLinks.EMPTY.refuseEachOther(entries.map { it.page })
 
         groupIds(*entries, links = links).shouldBeEmpty()
+    }
+
+    @Test
+    fun `works answered as not the same aren't offered after restoring a backup on a new phone`() {
+        val first = entry(1, "Solo")
+        val second = entry(2, "Solo")
+        val works = listOf(first.page, second.page)
+        val backup = WorkLinks.EMPTY.refuseEachOther(works).toBackupWorkLinks()
+
+        val restoredLinks = WorkLinks.EMPTY.addBackup(backup.toWorkLinks(), libraryWorks = works.toSet())
+
+        groupIds(first, second) shouldBe listOf(listOf(1L, 2L))
+        groupIds(first, second, links = restoredLinks).shouldBeEmpty()
     }
 
     @Test

@@ -32,5 +32,6 @@
     <string name="duplicate_works_not_the_same">No es la misma</string>
     <string name="duplicate_works_not_the_same_question">¿Son obras distintas?</string>
     <string name="duplicate_works_not_the_same_consequence">No se van a volver a ofrecer juntas.</string>
+    <string name="links_restore_failed">No se pudieron guardar las páginas vinculadas de la copia. Las que ya había en este celular no cambiaron</string>
     <string name="pref_include_prerelease_updates">Incluir versiones de prueba</string>
 </resources>

@@ -50,6 +50,7 @@ refine = true
 id = 5
 type = "story"
 title = "Vínculos en la copia de seguridad"
+covers = ["E02-REQ-48", "E02-REQ-49", "E02-REQ-50", "E02-REQ-51", "E02-REQ-52", "E02-REQ-53", "E02-REQ-54"]
 description = "La copia de seguridad incluye los vínculos, así que sobreviven a un cambio de celular o a una reinstalación."
 verify = "Crear una copia con obras vinculadas, reinstalar Minfus y restaurarla deja las mismas obras vinculadas a las mismas páginas."
 after = [1]

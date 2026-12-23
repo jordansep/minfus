@@ -105,6 +105,24 @@ data class WorkLinks(
         return copy(linked = otherLinks + restoredLinks, refused = (otherRefusals + restoredRefusals).toSet())
     }
 
+    /**
+     * Adds the links and refusals of a backup. Where they disagree these win, except a link to a work outside
+     * [libraryWorks] when the backup links the page to one in it.
+     */
+    fun addBackup(backup: WorkLinks, libraryWorks: Set<PageRef>): WorkLinks {
+        val addedLinks = backup.linked.distinctBy { it.page }.filter { (page, _, work) ->
+            val currentWork = workOf(page)
+            val isFreeToLink = currentWork == null || (currentWork !in libraryWorks && work in libraryWorks)
+            isFreeToLink && !isRefused(page, work) && !isRefused(work, page)
+        }
+        val addedPages = addedLinks.map { it.page }.toSet()
+        val keptLinks = linked.filterNot { it.page in addedPages }
+
+        val keptPairs = keptLinks.map { setOf(it.page, it.work) }.toSet()
+        val addedRefusals = backup.refused.filterNot { setOf(it.page, it.work) in keptPairs }
+        return copy(linked = keptLinks + addedLinks, refused = refused + addedRefusals)
+    }
+
     companion object {
         val EMPTY = WorkLinks()
     }

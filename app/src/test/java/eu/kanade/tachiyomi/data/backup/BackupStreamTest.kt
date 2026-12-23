@@ -10,13 +10,17 @@ import eu.kanade.tachiyomi.data.backup.models.BackupPreference
 import eu.kanade.tachiyomi.data.backup.models.BackupSource
 import eu.kanade.tachiyomi.data.backup.models.BackupSourcePreferences
 import eu.kanade.tachiyomi.data.backup.models.BackupTracking
+import eu.kanade.tachiyomi.data.backup.models.BackupWorkLinks
 import eu.kanade.tachiyomi.data.backup.models.BooleanPreferenceValue
 import eu.kanade.tachiyomi.data.backup.models.StringPreferenceValue
 import eu.kanade.tachiyomi.data.backup.models.StringSetPreferenceValue
+import eu.kanade.tachiyomi.data.backup.models.toBackupWorkLinks
 import io.kotest.matchers.shouldBe
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.protobuf.ProtoBuf
 import kotlinx.serialization.protobuf.ProtoNumber
+import minfus.linked.PageRef
+import minfus.linked.WorkLinks
 import okio.Buffer
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
@@ -145,6 +149,31 @@ class BackupStreamTest {
         }
     }
 
+    @Test
+    fun `links survive being written and read`() {
+        val (_, metadata) = read(write(backup().copy(backupWorkLinks = workLinks())))
+
+        metadata.backupWorkLinks shouldBe workLinks()
+    }
+
+    @Test
+    fun `Mihon reads a backup with links as if it had none`() {
+        val backup = backup()
+
+        val bytes = write(backup.copy(backupWorkLinks = workLinks()))
+
+        val readByMihon = parser.decodeFromByteArray(MihonBackup.serializer(), bytes)
+        parser.encodeToByteArray(MihonBackup.serializer(), readByMihon) shouldBe encode(backup)
+    }
+
+    private fun workLinks(): BackupWorkLinks {
+        val work = PageRef(sourceId = 1, url = "/manga/1")
+        return WorkLinks.EMPTY
+            .link(PageRef(sourceId = 3, url = "/linked"), "Linked", work)
+            .refuse(PageRef(sourceId = 4, url = "/refused"), work)
+            .toBackupWorkLinks()
+    }
+
     private fun write(backup: Backup): ByteArray {
         val sink = Buffer()
         val writer = BackupWriter(sink, parser)
@@ -173,6 +202,17 @@ class BackupStreamTest {
         @ProtoNumber(1) val source: Long,
         @ProtoNumber(2) val url: String,
         @ProtoNumber(18) val tracking: List<BackupTracking> = emptyList(),
+    )
+
+    /** [Backup] as Mihon has it, without the links. */
+    @Serializable
+    private class MihonBackup(
+        @ProtoNumber(1) val backupManga: List<BackupManga>,
+        @ProtoNumber(2) val backupCategories: List<BackupCategory> = emptyList(),
+        @ProtoNumber(101) val backupSources: List<BackupSource> = emptyList(),
+        @ProtoNumber(104) val backupPreferences: List<BackupPreference> = emptyList(),
+        @ProtoNumber(105) val backupSourcePreferences: List<BackupSourcePreferences> = emptyList(),
+        @ProtoNumber(106) val backupExtensionStores: List<BackupExtensionStore> = emptyList(),
     )
 
     private fun backup() = Backup(

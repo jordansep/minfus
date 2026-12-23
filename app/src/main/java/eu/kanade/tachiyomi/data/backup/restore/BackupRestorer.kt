@@ -12,10 +12,12 @@ import eu.kanade.tachiyomi.data.backup.models.BackupExtensionStore
 import eu.kanade.tachiyomi.data.backup.models.BackupPreference
 import eu.kanade.tachiyomi.data.backup.models.BackupSource
 import eu.kanade.tachiyomi.data.backup.models.BackupSourcePreferences
+import eu.kanade.tachiyomi.data.backup.models.BackupWorkLinks
 import eu.kanade.tachiyomi.data.backup.restore.restorers.CategoriesRestorer
 import eu.kanade.tachiyomi.data.backup.restore.restorers.ExtensionStoreRestorer
 import eu.kanade.tachiyomi.data.backup.restore.restorers.MangaRestorer
 import eu.kanade.tachiyomi.data.backup.restore.restorers.PreferenceRestorer
+import eu.kanade.tachiyomi.data.backup.restore.restorers.WorkLinksRestorer
 import eu.kanade.tachiyomi.data.download.DownloadCache
 import eu.kanade.tachiyomi.util.system.createFileInCacheDir
 import kotlinx.coroutines.CoroutineScope
@@ -51,6 +53,7 @@ class BackupRestorer(
     private val preferenceRestorer: PreferenceRestorer,
     private val extensionStoreRestorer: ExtensionStoreRestorer,
     private val mangaRestorer: MangaRestorer,
+    private val workLinksRestorer: WorkLinksRestorer,
     private val backupDecoder: BackupDecoder,
     private val sourceManager: SourceManager,
     private val stubSourceRepository: StubSourceRepository,
@@ -138,11 +141,12 @@ class BackupRestorer(
                 restoreSourcePreferences(backup.backupSourcePreferences)
             }
             if (options.libraryEntries) {
-                restoreManga(
+                val restoreMangaJob = restoreManga(
                     uri,
                     if (options.categories) backup.backupCategories else emptyList(),
                     restoreCategoriesJob,
                 )
+                backup.backupWorkLinks?.let { restoreWorkLinks(it, restoreMangaJob) }
             }
             if (options.extensionStores) {
                 restoreExtensionStores(backup.backupExtensionStores)
@@ -175,7 +179,6 @@ class BackupRestorer(
         )
     }
 
-    @IgnorableReturnValue
     private fun CoroutineScope.restoreManga(
         uri: Uri,
         backupCategories: List<BackupCategory>,
@@ -216,6 +219,24 @@ class BackupRestorer(
 
                 notifier.showRestoreProgress(chunk.last().title, restoreProgress.load(), restoreAmount, isSync)
             }
+    }
+
+    @IgnorableReturnValue
+    private fun CoroutineScope.restoreWorkLinks(
+        backupWorkLinks: BackupWorkLinks,
+        mangaRestoreJob: Job,
+    ) = launch {
+        // Which links win depends on the works in the library once the entries are restored
+        mangaRestoreJob.join()
+
+        val isSaved = try {
+            workLinksRestorer(backupWorkLinks)
+        } catch (e: Exception) {
+            ensureActive()
+            logcat(LogPriority.WARN, e) { "Couldn't restore the work links" }
+            false
+        }
+        if (!isSaved) errors.add(Date() to context.stringResource(MR.strings.links_restore_failed))
     }
 
     @IgnorableReturnValue
