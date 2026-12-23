@@ -2,6 +2,7 @@ package mihon.core.navigation
 
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
+import androidx.navigation3.runtime.result.LocalResultEventBus
 import eu.kanade.presentation.more.settings.screen.SettingsAdvancedScreen
 import eu.kanade.presentation.more.settings.screen.SettingsAppearanceScreen
 import eu.kanade.presentation.more.settings.screen.SettingsBrowseScreen
@@ -42,11 +43,13 @@ import eu.kanade.tachiyomi.ui.manga.track.TrackInfoDialog
 import eu.kanade.tachiyomi.ui.more.NewUpdateScreen
 import eu.kanade.tachiyomi.ui.more.OnboardingScreen
 import eu.kanade.tachiyomi.ui.stats.StatsScreen
+import eu.kanade.tachiyomi.ui.webview.CloudflareClearedEvent
 import eu.kanade.tachiyomi.ui.webview.WebViewScreen
 import mihon.feature.migration.config.MigrationConfigScreen
 import mihon.feature.migration.list.MigrationListScreen
 import mihon.feature.support.SupportUsScreen
 import mihon.feature.upcoming.UpcomingScreen
+import minfus.challenge.ChallengesScreen
 import minfus.linked.DuplicateWorksScreen
 
 fun EntryProviderScope<NavKey>.appEntries() {
@@ -58,8 +61,16 @@ fun EntryProviderScope<NavKey>.appEntries() {
     }
     entry<WebViewRoute> { route ->
         val navigator = LocalNavigator.current
+        val resultEventBus = LocalResultEventBus.current
         LocalAssistContentManager.current.Provide(route) {
-            WebViewScreen(route, onNavigateUp = navigator::pop)
+            WebViewScreen(
+                route = route,
+                onNavigateUp = navigator::pop,
+                onCloudflareCleared = {
+                    resultEventBus.sendResult(CloudflareClearedEvent(route.sourceId))
+                    navigator.pop()
+                },
+            )
         }
     }
 
@@ -87,6 +98,9 @@ fun EntryProviderScope<NavKey>.appEntries() {
 
     entry<UpcomingRoute> {
         UpcomingScreen()
+    }
+    entry<ChallengesRoute> {
+        ChallengesScreen()
     }
     entry<DuplicateWorksRoute> {
         DuplicateWorksScreen()

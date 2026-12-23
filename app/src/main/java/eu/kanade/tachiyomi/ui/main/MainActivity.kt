@@ -111,6 +111,7 @@ import mihon.core.metro.metroGraph
 import mihon.core.migration.Migrator
 import mihon.core.navigation.AssistContentManager
 import mihon.core.navigation.BrowseSourceRoute
+import mihon.core.navigation.ChallengesRoute
 import mihon.core.navigation.DeepLinkRoute
 import mihon.core.navigation.ExtensionStoresRoute
 import mihon.core.navigation.GlobalSearchRoute
@@ -670,6 +671,11 @@ class MainActivity : BaseActivity() {
             Constants.SHORTCUT_DOWNLOADS -> {
                 navigator.popToRoot()
                 TabEvent.More(toDownloads = true)
+            }
+            Constants.SHORTCUT_CHALLENGES -> {
+                navigator.popToRoot()
+                navigator.push(ChallengesRoute(openedAt = SystemClock.elapsedRealtime()))
+                null
             }
             Intent.ACTION_APPLICATION_PREFERENCES -> {
                 navigator.popToRoot()

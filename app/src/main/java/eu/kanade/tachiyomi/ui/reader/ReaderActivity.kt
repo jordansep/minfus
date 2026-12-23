@@ -87,6 +87,7 @@ import eu.kanade.presentation.util.hasLegacyStoragePermission
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.notification.NotificationReceiver
 import eu.kanade.tachiyomi.data.notification.Notifications
+import eu.kanade.tachiyomi.network.cloudflareChallenge
 import eu.kanade.tachiyomi.source.online.HttpSource
 import eu.kanade.tachiyomi.ui.base.activity.BaseActivity
 import eu.kanade.tachiyomi.ui.main.MainActivity
@@ -126,6 +127,8 @@ import kotlinx.coroutines.launch
 import logcat.LogPriority
 import mihon.app.di.AppGraph
 import mihon.core.metro.metroGraph
+import minfus.challenge.ChapterErrorDialog
+import minfus.linked.ChapterElsewhere
 import tachiyomi.core.common.Constants
 import tachiyomi.core.common.i18n.pluralStringResource
 import tachiyomi.core.common.i18n.stringResource
@@ -324,6 +327,18 @@ class ReaderActivity : BaseActivity() {
                             Text(stringResource(MR.strings.loading))
                         }
                     },
+                )
+            }
+
+            state.initError?.takeIf(::canRecoverFrom)?.let { error ->
+                ChapterErrorDialog(
+                    error = error,
+                    elsewhere = state.chapterElsewhere,
+                    sourceId = state.manga?.source,
+                    shouldOpenChallenge = viewModel::shouldOpenChallenge,
+                    onRetry = viewModel::retryInit,
+                    onReadElsewhere = ::readElsewhere,
+                    onDismissRequest = ::finish,
                 )
             }
 
@@ -858,12 +873,23 @@ class ReaderActivity : BaseActivity() {
 
     /**
      * Called from the presenter if the initial load couldn't load the pages of the chapter. In
-     * this case the activity is closed and a toast is shown to the user.
+     * this case the activity is closed and a toast is shown to the user, unless [ChapterErrorDialog] has a way on.
      */
     private fun setInitialChapterError(error: Throwable) {
         logcat(LogPriority.ERROR, error)
+        if (canRecoverFrom(error)) return
         finish()
         toast(error.message)
+    }
+
+    fun readElsewhere(elsewhere: ChapterElsewhere) {
+        // First, as only one reader can be open: the chapter would be handed to this one, which then closes
+        finish()
+        startActivity(newIntent(this, elsewhere.chapter.mangaId, elsewhere.chapter.id))
+    }
+
+    private fun canRecoverFrom(error: Throwable): Boolean {
+        return error.cloudflareChallenge != null || viewModel.state.value.chapterElsewhere != null
     }
 
     /**

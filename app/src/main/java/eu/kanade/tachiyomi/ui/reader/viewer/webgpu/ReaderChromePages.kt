@@ -33,6 +33,8 @@ import eu.kanade.tachiyomi.ui.reader.viewer.ReaderThemedContent
 import eu.kanade.tachiyomi.ui.webview.WebViewActivity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import minfus.challenge.readerChallengeOpener
+import minfus.linked.ReadElsewhereButton
 import tachiyomi.presentation.core.components.CombinedCircularProgressIndicator
 import tachiyomi.source.local.isLocal
 
@@ -97,15 +99,18 @@ class ErrorPage internal constructor(
             Modifier
         }
 
+        val sourceId = viewer.activity.viewModel.manga?.source
+        val retry = { viewerPage?.let { viewer.retryLoad(it) } ?: Unit }
         ReaderError(
             modifier = strip,
             message = with(context) { error?.formattedMessage },
-            onRetry = { viewerPage?.let { viewer.retryLoad(it) } },
+            onRetry = retry,
             onOpenInWebView = imageUrl?.let {
-                {
-                    val sourceId = viewer.activity.viewModel.manga?.source
-                    context.startActivity(WebViewActivity.newIntent(context, it, sourceId))
-                }
+                { context.startActivity(WebViewActivity.newIntent(context, it, sourceId)) }
+            },
+            onVerify = readerChallengeOpener(error, sourceId, onCleared = retry),
+            moreButtons = { buttonModifier ->
+                viewerPage?.let { ReadElsewhereButton(it.page.chapter.chapter.id, buttonModifier) }
             },
         )
     }

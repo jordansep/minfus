@@ -17,6 +17,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.result.LocalResultEventBus
+import androidx.navigation3.runtime.result.ResultEffect
 import androidx.navigation3.runtime.result.ResultEventBus
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import eu.kanade.domain.manga.model.toSManga
@@ -40,6 +41,7 @@ import eu.kanade.tachiyomi.source.online.HttpSource
 import eu.kanade.tachiyomi.ui.browse.source.browse.BrowseSearchEvent
 import eu.kanade.tachiyomi.ui.home.TabEvent
 import eu.kanade.tachiyomi.ui.reader.ReaderActivity
+import eu.kanade.tachiyomi.ui.webview.CloudflareClearedEvent
 import eu.kanade.tachiyomi.util.system.copyToClipboard
 import eu.kanade.tachiyomi.util.system.launchOrToast
 import eu.kanade.tachiyomi.util.system.startActivityOrToast
@@ -63,6 +65,7 @@ import mihon.core.navigation.TrackInfoDialogRoute
 import mihon.core.navigation.WebViewRoute
 import mihon.feature.migration.dialog.MigrateMangaDialog
 import mihon.presentation.core.util.isTabletUi
+import minfus.challenge.openChallenge
 import minfus.linked.LinkPrompts
 import minfus.linked.LinkedWorkSection
 import minfus.linked.PageLinkState
@@ -111,6 +114,14 @@ fun MangaScreen(
             }
         }
     }
+
+    LaunchedEffect(Unit) {
+        viewModel.challengesToOpen.collect { url ->
+            navigator.openChallenge(url, viewModel.manga?.title, viewModel.source?.id)
+        }
+    }
+
+    ResultEffect<CloudflareClearedEvent> { viewModel.fetchAllFromSource() }
 
     val chapterAhead by viewModel.chapterAhead.collectAsStateWithLifecycle()
     val linkState = rememberPageLinkState(successState.manga)

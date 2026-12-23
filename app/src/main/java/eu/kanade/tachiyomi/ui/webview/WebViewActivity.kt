@@ -39,7 +39,7 @@ class WebViewActivity : BaseActivity() {
 
         setComposeContent {
             CompositionLocalProvider(LocalAssistUrl provides { assistUrl = it }) {
-                WebViewScreen(route, onNavigateUp = ::finish)
+                WebViewScreen(route, onNavigateUp = ::finish, onCloudflareCleared = ::finish)
             }
         }
     }
@@ -66,10 +66,16 @@ class WebViewActivity : BaseActivity() {
     companion object {
         private const val ROUTE_KEY = "route_key"
 
-        fun newIntent(context: Context, url: String, sourceId: Long? = null, title: String? = null): Intent {
+        fun newIntent(
+            context: Context,
+            url: String,
+            sourceId: Long? = null,
+            title: String? = null,
+            isCloudflareChallenge: Boolean = false,
+        ): Intent {
             return Intent(context, WebViewActivity::class.java).apply {
                 addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
-                putExtra(ROUTE_KEY, Json.encodeToString(WebViewRoute(url, title, sourceId)))
+                putExtra(ROUTE_KEY, Json.encodeToString(WebViewRoute(url, title, sourceId, isCloudflareChallenge)))
             }
         }
     }

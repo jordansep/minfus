@@ -52,6 +52,7 @@ import eu.kanade.tachiyomi.util.lang.byteSize
 import eu.kanade.tachiyomi.util.storage.DiskUtil
 import eu.kanade.tachiyomi.util.storage.cacheImageDir
 import eu.kanade.tachiyomi.util.system.activeNetworkState
+import eu.kanade.tachiyomi.util.system.isOnline
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -76,6 +77,8 @@ import kotlinx.coroutines.withContext
 import logcat.LogPriority
 import mihon.core.metro.AppCoroutineScope
 import mihon.data.cache.ChapterCache
+import minfus.linked.ChapterElsewhere
+import minfus.linked.FindChapterElsewhere
 import minfus.linked.LinkedReading
 import tachiyomi.core.common.preference.toggle
 import tachiyomi.core.common.util.system.logcat
@@ -129,6 +132,7 @@ class ReaderViewModel(
     private val chapterCache: ChapterCache,
     private val downloadCache: DownloadCache,
     private val linkedReading: LinkedReading,
+    private val findChapterElsewhere: FindChapterElsewhere,
 ) : ViewModel() {
 
     @AssistedFactory
@@ -375,9 +379,28 @@ class ReaderViewModel(
                 if (e is CancellationException) {
                     throw e
                 }
-                mutableState.update { it.copy(initError = e) }
+                val elsewhere = findChapterElsewhere(chapterId)
+                mutableState.update { it.copy(initError = e, chapterElsewhere = elsewhere) }
             }
         }
+    }
+
+    /** Where else to read the chapter [chapterId] of this manga; nowhere without a connection. */
+    suspend fun findChapterElsewhere(chapterId: Long): ChapterElsewhere? = withContext(Dispatchers.IO) {
+        manga?.takeIf { context.isOnline() }?.let { findChapterElsewhere.await(it, chapterId) }
+    }
+
+    /** Loads the chapter the reader was launched with again after [State.initError]. */
+    fun retryInit() {
+        mutableState.update { it.copy(initError = null, chapterElsewhere = null) }
+        viewModelScope.launch { init() }
+    }
+
+    private var hasOpenedChallenge = false
+
+    /** Returns true only once, so a challenge the user leaves or that keeps failing doesn't open over and over. */
+    fun shouldOpenChallenge(): Boolean {
+        return !hasOpenedChallenge.also { hasOpenedChallenge = true }
     }
 
     /**
@@ -1111,6 +1134,8 @@ class ReaderViewModel(
         val manga: Manga? = null,
         val source: Source? = null,
         val initError: Throwable? = null,
+        /** Where else to read the chapter that failed with [initError], if anywhere. */
+        val chapterElsewhere: ChapterElsewhere? = null,
         val viewerChapters: ViewerChapters? = null,
         val bookmarked: Boolean = false,
         val isLoadingAdjacentChapter: Boolean = false,

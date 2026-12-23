@@ -20,6 +20,7 @@ import tachiyomi.presentation.core.screens.LoadingScreen
 fun WebViewScreen(
     route: WebViewRoute,
     onNavigateUp: () -> Unit,
+    onCloudflareCleared: () -> Unit = {},
 ) {
     val setAssistUrl = LocalAssistUrl.current
     val context = LocalContext.current
@@ -33,7 +34,9 @@ fun WebViewScreen(
     }
 
     val viewModel =
-        assistedMetroViewModel<WebViewViewModel, WebViewViewModel.Factory> { create(sourceId = route.sourceId) }
+        assistedMetroViewModel<WebViewViewModel, WebViewViewModel.Factory> {
+            create(sourceId = route.sourceId, url = route.url)
+        }
 
     val headers by viewModel.headers.collectAsState()
     if (headers == null) {
@@ -51,5 +54,11 @@ fun WebViewScreen(
         onShare = { viewModel.shareWebpage(context, it) },
         onOpenInBrowser = { viewModel.openInBrowser(context, it) },
         onClearCookies = viewModel::clearCookies,
+        onPageFinished = {
+            if (route.isCloudflareChallenge && viewModel.consumeNewClearance()) onCloudflareCleared()
+        },
     )
 }
+
+/** Sent when the user completes the Cloudflare challenge that made the source [sourceId] fail. */
+data class CloudflareClearedEvent(val sourceId: Long?)

@@ -8,6 +8,8 @@ import eu.kanade.tachiyomi.network.interceptor.CloudflareInterceptor
 import eu.kanade.tachiyomi.network.interceptor.UncaughtExceptionInterceptor
 import eu.kanade.tachiyomi.network.interceptor.UserAgentInterceptor
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
 import mihon.core.metro.AppCoroutineScope
 import okhttp3.Cache
 import okhttp3.OkHttpClient
@@ -25,6 +27,13 @@ class NetworkHelper(
 ) {
 
     val cookieJar = AndroidCookieJar()
+
+    /** Hosts whose Cloudflare challenge the user just completed, for whatever it kept from loading to try again. */
+    val clearedHosts: SharedFlow<String>
+        field = MutableSharedFlow<String>(extraBufferCapacity = 8)
+
+    @IgnorableReturnValue
+    fun onCloudflareCleared(host: String): Boolean = clearedHosts.tryEmit(host)
 
     private fun clientBuilder(): OkHttpClient.Builder = run {
         val builder = OkHttpClient.Builder()

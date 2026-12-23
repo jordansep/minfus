@@ -55,6 +55,7 @@ import mihon.icons.materialsymbols.rounded.FilterList
 import mihon.icons.materialsymbols.rounded.Verified
 import mihon.icons.materialsymbols.roundedfilled.Favorite
 import mihon.presentation.core.util.collectAsLazyPagingItems
+import minfus.challenge.browseChallengeOpener
 import tachiyomi.core.common.Constants
 import tachiyomi.domain.source.model.StubSource
 import tachiyomi.i18n.MR
@@ -116,6 +117,9 @@ fun BrowseSourceScreen(
             ),
         )
     }
+
+    val mangaList = viewModel.mangaPagerFlowFlow.collectAsLazyPagingItems()
+    val openChallenge = browseChallengeOpener(viewModel, source, mangaList)
 
     LaunchedEffect(source) {
         setAssistUrl((source as? HttpSource)?.getHomeUrl())
@@ -211,12 +215,13 @@ fun BrowseSourceScreen(
     ) { paddingValues ->
         BrowseSourceContent(
             source = source,
-            mangaList = viewModel.mangaPagerFlowFlow.collectAsLazyPagingItems(),
+            mangaList = mangaList,
             columns = viewModel.getColumnsPreference(LocalConfiguration.current.orientation),
             displayMode = viewModel.displayMode,
             snackbarHostState = snackbarHostState,
             contentPadding = paddingValues,
             onWebViewClick = onWebViewClick,
+            onChallengeClick = openChallenge,
             onHelpClick = { uriHandler.openUri(Constants.URL_HELP) },
             onLocalSourceHelpClick = onHelpClick,
             onMangaClick = { navigator.push(MangaRoute(it.id, true)) },

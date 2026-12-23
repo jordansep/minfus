@@ -34,4 +34,14 @@
     <string name="duplicate_works_not_the_same_consequence">They won’t be offered together again.</string>
     <string name="links_restore_failed">Couldn’t save the linked pages from the backup. The ones already on this phone haven’t changed</string>
     <string name="pref_include_prerelease_updates">Include prereleases</string>
+    <string name="cloudflare_needs_user">This source needs you to confirm you’re human</string>
+    <string name="cloudflare_verify">Verify</string>
+    <string name="challenges">Sources to verify</string>
+    <string name="challenges_hint">These sources need you to confirm you’re human before your library can update from them. Once you do, the works left out update on their own.</string>
+    <string name="challenges_none">No sources to verify</string>
+    <string name="challenges_cleared">Verified</string>
+    <string name="challenges_notification_title">Some sources need you to verify</string>
+    <string name="challenges_notification_text">Tap to verify them and finish updating your library</string>
+    <string name="chapter_error">Couldn’t open the chapter</string>
+    <string name="chapter_error_read_elsewhere">Read on %1$s</string>
 </resources>

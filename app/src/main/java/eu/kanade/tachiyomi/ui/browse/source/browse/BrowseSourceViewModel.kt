@@ -146,6 +146,15 @@ class BrowseSourceViewModel(
         }
         .stateIn(viewModelScope, SharingStarted.Lazily, emptyFlow())
 
+    private var hasOpenedChallenge = false
+
+    /**
+     * Returns true only once, so a challenge the user leaves or that keeps failing doesn't open over and over.
+     */
+    fun shouldOpenChallenge(): Boolean {
+        return !hasOpenedChallenge.also { hasOpenedChallenge = true }
+    }
+
     fun getColumnsPreference(orientation: Int): GridCells {
         val isLandscape = orientation == Configuration.ORIENTATION_LANDSCAPE
         val columns = if (isLandscape) {

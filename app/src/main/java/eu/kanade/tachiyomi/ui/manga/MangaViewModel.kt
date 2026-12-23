@@ -46,6 +46,7 @@ import eu.kanade.tachiyomi.data.download.DownloadManager
 import eu.kanade.tachiyomi.data.download.model.Download
 import eu.kanade.tachiyomi.data.track.EnhancedTracker
 import eu.kanade.tachiyomi.data.track.TrackerManager
+import eu.kanade.tachiyomi.network.cloudflareChallenge
 import eu.kanade.tachiyomi.source.Source
 import eu.kanade.tachiyomi.source.getNameForMangaInfo
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences
@@ -55,6 +56,7 @@ import eu.kanade.tachiyomi.util.system.toast
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -73,6 +75,7 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.runningReduce
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -390,6 +393,11 @@ class MangaViewModel(
         viewModelScope.launch { snackbarHostState.showSnackbar(message = message) }
     }
 
+    private val challengeUrls = Channel<String>(Channel.BUFFERED)
+
+    /** Pages where the user asked to complete the Cloudflare challenge that made a refresh fail. */
+    val challengesToOpen = challengeUrls.receiveAsFlow()
+
     fun fetchAllFromSource(manualFetch: Boolean = true) {
         viewModelScope.launch {
             isRefreshingData.value = true
@@ -436,7 +444,17 @@ class MangaViewModel(
             }
 
             viewModelScope.launch {
-                snackbarHostState.showSnackbar(message = message)
+                val challenge = e.cloudflareChallenge
+                if (challenge != null) {
+                    val result = snackbarHostState.showSnackbar(
+                        message = message,
+                        actionLabel = context.stringResource(MR.strings.cloudflare_verify),
+                        duration = SnackbarDuration.Long,
+                    )
+                    if (result == SnackbarResult.ActionPerformed) challengeUrls.send(challenge.url)
+                } else {
+                    snackbarHostState.showSnackbar(message = message)
+                }
             }
         }
     }

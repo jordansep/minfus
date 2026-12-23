@@ -20,6 +20,8 @@ import eu.kanade.presentation.reader.ChapterTransition
 import eu.kanade.presentation.reader.reportPress
 import eu.kanade.tachiyomi.ui.reader.model.ChapterTransition
 import eu.kanade.tachiyomi.ui.reader.model.ReaderChapter
+import minfus.challenge.readerChallengeOpener
+import minfus.linked.ReadElsewhereButton
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -27,6 +29,7 @@ import tachiyomi.presentation.core.i18n.stringResource
 fun ReaderTransitionPage(
     transition: ChapterTransition,
     downloadState: TransitionDownloadState?,
+    sourceId: Long?,
     onRetry: (ReaderChapter) -> Unit,
     onButtonPressChange: (pressed: Boolean) -> Unit,
     modifier: Modifier = Modifier,
@@ -79,6 +82,15 @@ fun ReaderTransitionPage(
                 ) {
                     Text(stringResource(MR.strings.action_retry))
                 }
+                readerChallengeOpener(state.error, sourceId, onCleared = { onRetry(toChapter) })?.let { onVerify ->
+                    Button(
+                        onClick = onVerify,
+                        modifier = Modifier.reportPress(onButtonPressChange),
+                    ) {
+                        Text(stringResource(MR.strings.cloudflare_verify))
+                    }
+                }
+                ReadElsewhereButton(toChapter.chapter.id, Modifier.reportPress(onButtonPressChange))
             }
             is ReaderChapter.State.Wait, is ReaderChapter.State.Loaded -> {}
         }

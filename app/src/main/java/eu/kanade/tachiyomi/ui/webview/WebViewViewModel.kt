@@ -29,6 +29,7 @@ import tachiyomi.domain.source.service.SourceManager
 @AssistedInject
 class WebViewViewModel(
     @Assisted val sourceId: Long?,
+    @Assisted url: String,
     private val sourceManager: SourceManager,
     private val network: NetworkHelper,
 ) : ViewModel() {
@@ -37,12 +38,17 @@ class WebViewViewModel(
     @ManualViewModelAssistedFactoryKey
     @ContributesIntoMap(AppScope::class)
     interface Factory : ManualViewModelAssistedFactory {
-        fun create(sourceId: Long?): WebViewViewModel
+        fun create(sourceId: Long?, url: String): WebViewViewModel
     }
 
     /** Null until the source it belongs to has been resolved. */
     val headers: StateFlow<Map<String, String>?>
         field = MutableStateFlow<Map<String, String>?>(null)
+
+    private val initialUrl = url.toHttpUrlOrNull()
+
+    // A rejected clearance can still be around, so only a different one counts
+    private var knownClearance = clearance()
 
     init {
         viewModelScope.launch(Dispatchers.IO) {
@@ -70,6 +76,19 @@ class WebViewViewModel(
             logcat { "Cleared $cleared cookies for: $url" }
         }
     }
+
+    /**
+     * Returns whether the site handed out a new Cloudflare clearance since the last call.
+     */
+    fun consumeNewClearance(): Boolean {
+        val clearance = clearance()
+        if (clearance.isNullOrBlank() || clearance == knownClearance) return false
+        knownClearance = clearance
+        initialUrl?.let { network.onCloudflareCleared(it.host) }
+        return true
+    }
+
+    private fun clearance(): String? = initialUrl?.let(network.cookieJar::getCloudflareClearance)
 
     fun defaultUserAgentProvider() = network.defaultUserAgentProvider()
 }

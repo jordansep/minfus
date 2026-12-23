@@ -22,6 +22,8 @@ import androidx.work.workDataOf
 import dev.zacsweers.metro.Inject
 import eu.kanade.tachiyomi.data.download.DownloadManager
 import eu.kanade.tachiyomi.data.notification.Notifications
+import eu.kanade.tachiyomi.network.CloudflareChallengeException
+import eu.kanade.tachiyomi.network.cloudflareChallenge
 import eu.kanade.tachiyomi.source.model.UpdateStrategy
 import eu.kanade.tachiyomi.util.storage.getUriCompat
 import eu.kanade.tachiyomi.util.system.createFileInCacheDir
@@ -47,6 +49,8 @@ import mihon.app.di.appGraph
 import mihon.core.metro.metroGraph
 import mihon.domain.chapter.interactor.FilterChaptersForDownload
 import mihon.domain.source.interactor.UpdateMangaFromRemote
+import minfus.challenge.PendingChallenge
+import minfus.challenge.PendingChallenges
 import minfus.linked.LinkStore
 import minfus.linked.LinkedChapters
 import minfus.linked.toPageRef
@@ -111,6 +115,8 @@ class LibraryUpdateWorker(private val context: Context, workerParams: WorkerPara
 
     @Inject private lateinit var linkStore: LinkStore
 
+    @Inject private lateinit var pendingChallenges: PendingChallenges
+
     private var mangaToUpdate: List<LibraryManga> = mutableListOf()
 
     override suspend fun doWork(): Result {
@@ -134,12 +140,17 @@ class LibraryUpdateWorker(private val context: Context, workerParams: WorkerPara
 
         libraryPreferences.lastUpdatedTimestamp.set(Clock.System.now().toEpochMilliseconds())
 
-        val categoryId = inputData.getLong(KEY_CATEGORY, -1L)
-        addMangaToQueue(categoryId)
+        val retriedSources = inputData.getLongArray(KEY_RETRIED_SOURCES)?.toSet().orEmpty()
+        if (retriedSources.isNotEmpty()) {
+            addLeftOutMangaToQueue(retriedSources)
+        } else {
+            val categoryId = inputData.getLong(KEY_CATEGORY, -1L)
+            addMangaToQueue(categoryId)
+        }
 
         return withContext(Dispatchers.IO) {
             try {
-                updateChapterList()
+                updateChapterList(retriedSources)
                 Result.success()
             } catch (e: Exception) {
                 if (e is CancellationException) {
@@ -165,6 +176,19 @@ class LibraryUpdateWorker(private val context: Context, workerParams: WorkerPara
                 0
             },
         )
+    }
+
+    /**
+     * Adds the manga an update left out because [sources] asked to complete a challenge.
+     */
+    private suspend fun addLeftOutMangaToQueue(sources: Set<Long>) {
+        val leftOutIds = pendingChallenges.get()
+            .filter { it.sourceId in sources }
+            .flatMap { it.mangaIds }
+            .toSet()
+        mangaToUpdate = getLibraryManga.await()
+            .filter { it.manga.id in leftOutIds }
+            .sortedBy { it.manga.title }
     }
 
     /**
@@ -255,12 +279,13 @@ class LibraryUpdateWorker(private val context: Context, workerParams: WorkerPara
      *
      * @return an observable delivering the progress of each update.
      */
-    private suspend fun updateChapterList() {
+    private suspend fun updateChapterList(retriedSources: Set<Long>) {
         val semaphore = Semaphore(5)
         val progressCount = AtomicInt(0)
         val currentlyUpdatingManga = CopyOnWriteArrayList<Manga>()
         val newUpdates = CopyOnWriteArrayList<Pair<Manga, Array<Chapter>>>()
         val failedUpdates = CopyOnWriteArrayList<Pair<Manga, String?>>()
+        val foundChallenges = CopyOnWriteArrayList<PendingChallenge>()
         val hasDownloads = AtomicBoolean(false)
         val timeZone = TimeZone.currentSystemDefault()
         val fetchWindow = fetchInterval.getWindow(Clock.System.now().toLocalDateTime(timeZone).date, timeZone)
@@ -272,6 +297,8 @@ class LibraryUpdateWorker(private val context: Context, workerParams: WorkerPara
                 .map { mangaInSource ->
                     async {
                         semaphore.withPermit {
+                            var challenge: CloudflareChallengeException? = null
+                            val leftOutIds = mutableSetOf<Long>()
                             mangaInSource.forEach { libraryManga ->
                                 val manga = libraryManga.manga
                                 ensureActive()
@@ -287,6 +314,8 @@ class LibraryUpdateWorker(private val context: Context, workerParams: WorkerPara
                                     manga,
                                 ) {
                                     try {
+                                        // The rest of the source would only run into the same challenge
+                                        challenge?.let { throw it }
                                         val newChapters = updateManga(manga, updateDetails, fetchWindow)
                                             .sortedByDescending { it.sourceOrder }
 
@@ -307,6 +336,11 @@ class LibraryUpdateWorker(private val context: Context, workerParams: WorkerPara
                                             newUpdates.add(manga to newChapters.toTypedArray())
                                         }
                                     } catch (e: Throwable) {
+                                        e.cloudflareChallenge?.let {
+                                            challenge = it
+                                            leftOutIds += manga.id
+                                            return@withUpdateNotification
+                                        }
                                         val errorMessage = when (e) {
                                             is NoChaptersException -> context.stringResource(
                                                 MR.strings.no_chapters_error,
@@ -320,6 +354,10 @@ class LibraryUpdateWorker(private val context: Context, workerParams: WorkerPara
                                         failedUpdates.add(manga to errorMessage)
                                     }
                                 }
+                            }
+                            challenge?.let {
+                                val sourceId = mangaInSource.first().manga.source
+                                foundChallenges.add(PendingChallenge(sourceId, it.url, leftOutIds))
                             }
                         }
                     }
@@ -344,6 +382,9 @@ class LibraryUpdateWorker(private val context: Context, workerParams: WorkerPara
             )
         }
 
+        val updatedSources = mangaToUpdate.map { it.manga.source }.toSet() + retriedSources
+        notifier.showChallengesNotification(pendingChallenges.record(updatedSources, foundChallenges))
+
         updateLinkedPages(semaphore, fetchWindow)
     }
 
@@ -361,16 +402,19 @@ class LibraryUpdateWorker(private val context: Context, workerParams: WorkerPara
                 .map { pagesInSource ->
                     async {
                         semaphore.withPermit {
+                            var challenge: CloudflareChallengeException? = null
                             pagesInSource.forEach { page ->
                                 ensureActive()
-                                val update = updateMangaFromRemote(
+                                // The rest of the source would only run into the same challenge
+                                val error = challenge ?: updateMangaFromRemote(
                                     source = sourceManager.getOrStub(page.source),
                                     manga = page,
                                     updateDetails = false,
                                     updateChapters = true,
                                     fetchWindow = fetchWindow,
                                 )
-                                val error = update.exceptionOrNull()
+                                    .exceptionOrNull()
+                                challenge = error?.cloudflareChallenge
                                 // A cancelled update says nothing about the page
                                 if (error is CancellationException) throw error
                                 if (error != null) {
@@ -498,6 +542,11 @@ class LibraryUpdateWorker(private val context: Context, workerParams: WorkerPara
          */
         private const val KEY_CATEGORY = "category"
 
+        /**
+         * Key for the sources whose left out manga to update, instead of the library.
+         */
+        private const val KEY_RETRIED_SOURCES = "retried_sources"
+
         fun setupTask(
             context: Context,
             prefInterval: Int? = null,
@@ -570,6 +619,18 @@ class LibraryUpdateWorker(private val context: Context, workerParams: WorkerPara
             workManager.enqueueUniqueWork(WORK_NAME_MANUAL, ExistingWorkPolicy.KEEP, request)
 
             return true
+        }
+
+        /**
+         * Updates what earlier updates left out of [sourceId], after any update started by hand that's still running.
+         */
+        fun retrySource(workManager: WorkManager, sourceId: Long) {
+            val request = OneTimeWorkRequestBuilder<LibraryUpdateWorker>()
+                .addTag(TAG)
+                .addTag(WORK_NAME_MANUAL)
+                .setInputData(workDataOf(KEY_RETRIED_SOURCES to longArrayOf(sourceId)))
+                .build()
+            workManager.enqueueUniqueWork(WORK_NAME_MANUAL, ExistingWorkPolicy.APPEND_OR_REPLACE, request)
         }
 
         suspend fun stop(context: Context) {

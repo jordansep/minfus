@@ -10,6 +10,8 @@ import eu.kanade.presentation.browse.components.GlobalSearchErrorResultItem
 import eu.kanade.presentation.browse.components.GlobalSearchLoadingResultItem
 import eu.kanade.presentation.browse.components.GlobalSearchResultItem
 import eu.kanade.presentation.browse.components.GlobalSearchToolbar
+import eu.kanade.tachiyomi.network.CloudflareChallengeException
+import eu.kanade.tachiyomi.network.cloudflareChallenge
 import eu.kanade.tachiyomi.source.Source
 import eu.kanade.tachiyomi.ui.browse.source.globalsearch.SearchItemResult
 import eu.kanade.tachiyomi.ui.browse.source.globalsearch.SearchViewModel
@@ -31,6 +33,7 @@ fun GlobalSearchScreen(
     onClickSource: (Source) -> Unit,
     onClickItem: (Manga) -> Unit,
     onLongClickItem: (Manga) -> Unit,
+    onVerifySource: (Source, CloudflareChallengeException) -> Unit,
 ) {
     Scaffold(
         topBar = { scrollBehavior ->
@@ -57,6 +60,7 @@ fun GlobalSearchScreen(
             onClickSource = onClickSource,
             onClickItem = onClickItem,
             onLongClickItem = onLongClickItem,
+            onVerifySource = onVerifySource,
         )
     }
 }
@@ -69,6 +73,7 @@ internal fun GlobalSearchContent(
     onClickSource: (Source) -> Unit,
     onClickItem: (Manga) -> Unit,
     onLongClickItem: (Manga) -> Unit,
+    onVerifySource: (Source, CloudflareChallengeException) -> Unit,
     fromSourceId: Long? = null,
 ) {
     LazyColumn(
@@ -97,7 +102,11 @@ internal fun GlobalSearchContent(
                             )
                         }
                         is SearchItemResult.Error -> {
-                            GlobalSearchErrorResultItem(message = result.throwable.message)
+                            val challenge = result.throwable.cloudflareChallenge
+                            GlobalSearchErrorResultItem(
+                                message = result.throwable.message,
+                                onVerify = challenge?.let { { onVerifySource(source, it) } },
+                            )
                         }
                     }
                 }
