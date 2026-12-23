@@ -58,21 +58,27 @@ El dueño ve sus obras marcadas al cargar la primera pantalla de cualquier exten
 - **E01-REQ-16 — Logo del tracker:** CUANDO el título coincide con una obra que seguís en un solo tracker, Minfus deberá marcarla con el logo de ese tracker y tu capítulo.
 - **E01-REQ-17 — En seguimiento:** CUANDO el título coincide con una obra que seguís en los dos trackers, Minfus deberá marcarla con el ícono de "en seguimiento" y tu capítulo.
 - **E01-REQ-18 — La misma obra en los dos:** Minfus deberá reconocer que una obra de AniList y una de MyAnimeList son la misma por el ID de MyAnimeList que informa AniList.
-- **E01-REQ-19 — Agregar con un toque:** CUANDO tocás esa marca, Minfus deberá agregar la obra a la biblioteca desde esa extensión, vinculada a sus trackers y con tu progreso.
+- **E01-REQ-19 — Agregar la obra:** CUANDO mantenés apretada una obra con esa marca, o tocás el botón de biblioteca de su ficha, Minfus deberá agregarla a la biblioteca desde esa extensión, vinculada a los trackers donde la seguís.
 - **E01-REQ-20 — Listas al abrir:** CUANDO la app arranca, Minfus deberá pedir tus listas a AniList y MyAnimeList y guardarlas en el teléfono.
+- **E01-REQ-21 — Tu biblioteca primero:** SI un título coincide con una obra de tu biblioteca y con una de tus listas, ENTONCES Minfus deberá mostrar la marca de tu biblioteca.
+- **E01-REQ-22 — Dudosa de tus listas:** SI un título solo se parece al de una obra de tus listas, es de más de una o tiene menos de 5 caracteres, ENTONCES Minfus deberá mostrar la incógnita y, al agregarla, preguntar "¿Es «X»?" antes de vincularla a los trackers.
+- **E01-REQ-23 — Tu progreso al agregar:** CUANDO agregás una obra de tus listas, Minfus deberá marcar leídos sus capítulos hasta el mayor entre AniList y MyAnimeList.
+- **E01-REQ-24 — Página que no llega:** SI el capítulo más alto de la página es menor que tu progreso, ENTONCES Minfus no deberá marcar sus capítulos y deberá avisar hasta cuál llega y por cuál vas.
+- **E01-REQ-25 — Tus listas no cambian:** CUANDO agregás una obra de tus listas, Minfus no deberá cambiar su estado, su capítulo ni su nota en AniList ni en MyAnimeList.
+- **E01-REQ-26 — Lista guardada:** SI un tracker no responde o no hay sesión, ENTONCES Minfus deberá usar la última lista guardada de ese tracker.
 
 ## Story Coverage Matrix
 
 | Story | Chunky Vertical Slice | Requirements Covered | Binding Invariants | OKRs Moved |
 | --- | --- | --- | --- | --- |
 | **S1** | Reconocer tus obras de la biblioteca en cualquier extensión, con ícono de biblioteca o de incógnita | E01-REQ-01 a E01-REQ-13 | INV-1, INV-2, INV-4 | OKR-1, OKR-2 |
-| **S2** | Reconocer las obras de tus listas de AniList y MyAnimeList y agregarlas con un toque | E01-REQ-14 a E01-REQ-20 | INV-1, INV-2, INV-4 | — |
+| **S2** | Reconocer las obras de tus listas de AniList y MyAnimeList y agregarlas ya vinculadas a sus trackers | E01-REQ-14 a E01-REQ-26 | INV-1, INV-2, INV-4 | — |
 
 ## Done when
 
 - En AsuraScans, MangaKakalot, MangaDex y RavenScans, las obras de tu biblioteca de la primera pantalla aparecen marcadas al cargar la lista (OKR-1, INV-1).
 - Las marcas firmes aciertan en el 85% o más en esas cuatro extensiones (OKR-2).
-- Una obra de tus listas que no está en la biblioteca aparece con el logo de su tracker o el ícono de "en seguimiento", y un toque la agrega ya vinculada.
+- Una obra de tus listas que no está en la biblioteca aparece con el logo de su tracker o el ícono de "en seguimiento", y se agrega ya vinculada a sus trackers, manteniéndola apretada o desde su ficha.
 - `./gradlew check` pasa y la base de datos de Mihon no suma migraciones (INV-2).
 
 ## Boundaries
@@ -92,3 +98,5 @@ El dueño ve sus obras marcadas al cargar la primera pantalla de cualquier exten
 
 - Assumption: los umbrales de la marca posible (90% de palabras, o contener con tres o más) vienen de un supuesto del prototipo; la prueba de campo puede ajustarlos.
 - Assumption: el cartel de Mihon para las obras guardadas desde esa misma extensión no cambia; los íconos son solo de las marcas de Minfus.
+- Decision: 2026-12-22 — una obra de tus listas se agrega manteniendo apretada la portada o con el botón de biblioteca de su ficha; tocar sigue abriéndola. Reemplaza el toque en el cartel del brief, por ser un ícono muy chico (elección del dueño).
+- Decision: 2026-12-22 — en la historia 2, la marca de tu biblioteca le gana a la de tus listas; una dudosa lleva la incógnita y se pregunta antes de vincularla; al agregar se marca hasta tu progreso, sin cambiar tus listas; sin respuesta o sin sesión vale la última lista guardada (aprobado por el dueño).

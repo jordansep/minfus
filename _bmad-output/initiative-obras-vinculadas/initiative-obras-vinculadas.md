@@ -46,7 +46,7 @@ Al entrar a cualquier extensión, el dueño ve sus obras marcadas en la primera 
 - En el celular del dueño, al entrar a AsuraScans, MangaKakalot, MangaDex y RavenScans, sus obras de la primera pantalla aparecen marcadas al cargar la lista (OKR-1, INV-1).
 - Las marcas firmes aciertan en el 85% o más, sumando esas cuatro extensiones (OKR-2).
 - Una obra reconocida se vincula, se lee desde el capítulo de los trackers, recibe capítulos nuevos de sus páginas vinculadas y sobrevive a restaurar una copia de seguridad, sin una segunda entrada (INV-3).
-- Las obras de las listas de AniList y MyAnimeList que no están en la biblioteca aparecen marcadas y se agregan con un toque.
+- Las obras de las listas de AniList y MyAnimeList que no están en la biblioteca aparecen marcadas y se agregan ya vinculadas a sus trackers.
 - La ficha muestra el estado de publicación de los trackers y la portada lleva el punto de Finalizada, En hiatus o Cancelada.
 - `./gradlew check` pasa y la base de datos de Mihon no suma migraciones (INV-2).
 
