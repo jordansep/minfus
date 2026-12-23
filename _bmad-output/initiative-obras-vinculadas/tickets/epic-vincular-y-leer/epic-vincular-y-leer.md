@@ -44,7 +44,7 @@ Cuando la página donde leés se atrasa, el dueño sigue la misma obra en otra p
 - **E02-REQ-11 — Ya en tu biblioteca:** CUANDO abrís una página vinculada, el botón de biblioteca deberá mostrar que la obra ya está en tu biblioteca.
 - **E02-REQ-12 — Abrir tu obra:** CUANDO tocás el botón de biblioteca de una página vinculada, Minfus deberá abrir tu obra en vez de agregar la página.
 - **E02-REQ-13 — Mantener apretada al explorar:** CUANDO mantenés apretada una página vinculada al explorar, Minfus deberá abrir tu obra en vez de agregarla.
-- **E02-REQ-14 — Marca de la vinculada:** CUANDO una página está vinculada, Minfus deberá marcarla al explorar con el ícono de biblioteca y tu capítulo.
+- **E02-REQ-14 — Marca de la vinculada:** CUANDO una página está vinculada, Minfus deberá marcarla al explorar con el ícono de biblioteca y tu capítulo, y oscurecer su portada como la de una obra guardada.
 - **E02-REQ-15 — Tu propia página:** SI abrís la página guardada en tu biblioteca, ENTONCES Minfus no deberá vincularla ni preguntar.
 - **E02-REQ-16 — Obra fuera de la biblioteca:** SI tu obra ya no está en la biblioteca, ENTONCES Minfus deberá dejar de tratar sus páginas como vinculadas.
 - **E02-REQ-17 — Descargar en la vinculada:** CUANDO descargás un capítulo en una página vinculada, Minfus no deberá ofrecer agregarla a la biblioteca.
@@ -124,4 +124,5 @@ Cuando la página donde leés se atrasa, el dueño sigue la misma obra en otra p
 - Decision: 2026-12-22 — tras el control de la historia 4: en un grupo de tres o más se puede dejar una entrada afuera; una principal que no llega a tu progreso no se marca y la confirmación avisa; los señaladores se copian a la principal (elecciones del dueño). E02-REQ-44 a 47 y las precisiones de 32, 33, 38, 40, 42 y 43 salen de ese control.
 - Decision: 2026-12-22 — en la historia 5, la copia lleva las páginas vinculadas y las rechazadas, junto con la biblioteca y sin una casilla aparte; al restaurar se suman a las del celular y, si chocan, vale lo del celular (elecciones del dueño).
 - Decision: 2026-12-22 — tras el control de la historia 5: si el vínculo del celular es a una obra que ya no está en la biblioteca, vale el de la copia; y una obra que la restauración repite sin título ni tracker en común se acepta, con la mejora del aviso de duplicados anotada en `_bmad-output/deferred-work.md` (elecciones del dueño).
+- Decision: 2026-12-22 — al explorar, la portada de una página vinculada a una obra de tu biblioteca se oscurece como la de una obra guardada; precisa E02-REQ-14 (elección del dueño).
 - Decision: 2026-12-22 — los vínculos viajan dentro del mismo archivo de copia: el lector de copias de Mihon saltea los datos que no conoce, y una copia de Mihon no trae vínculos. Leído en el código; falta probarlo con la app de Mihon, en la historia 5.
