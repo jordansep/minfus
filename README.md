@@ -19,6 +19,10 @@ Lector de manga, webtoons y cómics para Android (8.0 o superior). Es un fork pe
 - Al abrir una obra reconocida, la vincula a la que tenés en la biblioteca, sin guardarla dos veces: si la coincidencia
   es segura se vincula sola y podés deshacerlo, y si es dudosa te pregunta. Las dos fichas muestran el vínculo y
   permiten quitarlo.
+- Reconoce también las obras de tus listas de AniList y MyAnimeList que todavía no guardaste: las marca con el logo de
+  la lista, o con un ícono de "en seguimiento" si están en las dos, y tu capítulo. Al agregarlas quedan vinculadas a
+  esas listas y leídas hasta donde vas, sin cambiar nada en ellas. Si puede ser otra obra, antes te pregunta. Las listas
+  se piden al abrir la app y al iniciar sesión, y se guardan en el teléfono.
 
 ## Compilar
 

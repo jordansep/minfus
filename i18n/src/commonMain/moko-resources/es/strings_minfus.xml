@@ -13,6 +13,11 @@
     <string name="link_remove_consequence">No se va a volver a marcar ni a vincular con esta obra.</string>
     <string name="linked_page_behind">Esta página llega hasta el capítulo %1$s y vas por el %2$s</string>
     <string name="linked_page_extra_chapters">%1$s +%2$d</string>
+    <string name="on_tracker_list">En tu lista de %1$s</string>
+    <string name="on_both_tracker_lists">En seguimiento en AniList y MyAnimeList</string>
+    <string name="listed_work_question">¿Es «%1$s»?</string>
+    <string name="listed_work_fetching">Consultando la página…</string>
+    <string name="added_page_behind">«%1$s» llega hasta el capítulo %2$s en esta página y vas por el %3$s, así que no se marcó ningún capítulo como leído</string>
     <string name="duplicate_works">Obras repetidas</string>
     <string name="duplicate_works_notice">Obras guardadas más de una vez: %1$d</string>
     <string name="duplicate_works_hint">Elegí qué entrada de cada obra queda en tu biblioteca.</string>

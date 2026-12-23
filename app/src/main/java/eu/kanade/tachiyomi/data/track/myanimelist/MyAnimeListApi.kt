@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.data.track.myanimelist
 
 import android.net.Uri
 import androidx.core.net.toUri
+import eu.kanade.domain.track.model.toDomainTrack
 import eu.kanade.tachiyomi.data.database.models.Track
 import eu.kanade.tachiyomi.data.track.model.TrackSearch
 import eu.kanade.tachiyomi.data.track.myanimelist.dto.MALListItem
@@ -10,6 +11,9 @@ import eu.kanade.tachiyomi.data.track.myanimelist.dto.MALManga
 import eu.kanade.tachiyomi.data.track.myanimelist.dto.MALOAuth
 import eu.kanade.tachiyomi.data.track.myanimelist.dto.MALSearchResult
 import eu.kanade.tachiyomi.data.track.myanimelist.dto.MALUser
+import eu.kanade.tachiyomi.data.track.myanimelist.dto.MALUserList
+import eu.kanade.tachiyomi.data.track.myanimelist.dto.MALUserListEntry
+import eu.kanade.tachiyomi.data.track.myanimelist.dto.allWith
 import eu.kanade.tachiyomi.network.DELETE
 import eu.kanade.tachiyomi.network.GET
 import eu.kanade.tachiyomi.network.HttpException
@@ -21,8 +25,12 @@ import eu.kanade.tachiyomi.util.PkceUtil
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
+import minfus.linked.ListedWork
+import minfus.linked.WorkFormat
+import okhttp3.CacheControl
 import okhttp3.FormBody
 import okhttp3.Headers
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody
@@ -161,7 +169,7 @@ class MyAnimeListApi(
                 .appendQueryParameter("fields", "num_chapters,my_list_status{start_date,finish_date}")
                 .build()
             with(json) {
-                authClient.newCall(GET(uri.toString()))
+                authClient.newCall(GET(uri.toString(), cache = CacheControl.FORCE_NETWORK))
                     .awaitSuccess()
                     .parseAs<MALListItem>()
                     .let { item ->
@@ -208,6 +216,52 @@ class MyAnimeListApi(
                     .parseAs()
             }
         }
+    }
+
+    /** Your whole list. Throws unless every page of it arrives. */
+    suspend fun getListedWorks(): List<ListedWork> {
+        return withContext(Dispatchers.IO) {
+            val entries = mutableListOf<MALUserListEntry>()
+            do {
+                val url = "$BASE_API_URL/users/@me/mangalist".toHttpUrl().newBuilder()
+                    // MyAnimeList can leave adult works out without this
+                    .addQueryParameter("nsfw", "true")
+                    .addQueryParameter("fields", USER_LIST_FIELDS)
+                    .addQueryParameter("limit", LIST_PAGINATION_AMOUNT.toString())
+                    .addQueryParameter("offset", entries.size.toString())
+                    .build()
+                val page = with(json) {
+                    authClient.newCall(GET(url, cache = CacheControl.FORCE_NETWORK))
+                        .awaitSuccess()
+                        .parseAs<MALUserList>()
+                }
+                entries += page.data
+            } while (!page.paging.next.isNullOrBlank())
+
+            entries.distinctBy { it.node.id }.map { it.toListedWork() }
+        }
+    }
+
+    private fun MALUserListEntry.toListedWork(): ListedWork {
+        val track = Track.create(trackerId).also {
+            it.remote_id = node.id
+            it.title = node.title
+            it.total_chapters = node.numChapters
+            it.tracking_url = "https://myanimelist.net/manga/${node.id}"
+        }
+        return ListedWork(
+            track = parseMangaItem(listStatus, track).toDomainTrack(idRequired = false)!!,
+            reportedMyAnimeListId = null,
+            titles = node.alternativeTitles.allWith(node.title),
+            originalTitle = node.alternativeTitles?.ja,
+            authors = node.authors.mapNotNull { it.node.getFullName() },
+            startYear = node.startDate?.take(YEAR_DIGITS)?.toIntOrNull(),
+            format = when {
+                "novel" in node.mediaType -> WorkFormat.Novel
+                node.mediaType == "one_shot" -> WorkFormat.OneShot
+                else -> WorkFormat.Series
+            },
+        )
     }
 
     private fun parseMangaItem(listStatus: MALListItemStatus, track: Track): Track {
@@ -273,6 +327,12 @@ class MyAnimeListApi(
 
         private const val SEARCH_FIELDS =
             "id,title,synopsis,num_chapters,mean,main_picture,status,media_type,start_date,authors{first_name,last_name}"
+
+        private const val USER_LIST_FIELDS =
+            "list_status{start_date,finish_date},alternative_titles,num_chapters,media_type,start_date," +
+                "authors{first_name,last_name}"
+
+        private const val YEAR_DIGITS = 4
 
         private const val LIST_PAGINATION_AMOUNT = 250
 

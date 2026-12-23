@@ -5,6 +5,7 @@ import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import eu.kanade.domain.track.model.toDbTrack
+import eu.kanade.domain.track.model.toDomainTrack
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.database.models.Track
 import eu.kanade.tachiyomi.data.track.BaseTracker
@@ -13,6 +14,8 @@ import eu.kanade.tachiyomi.data.track.TrackerDependencies
 import eu.kanade.tachiyomi.data.track.anilist.dto.ALOAuth
 import eu.kanade.tachiyomi.data.track.model.TrackSearch
 import kotlinx.serialization.json.Json
+import minfus.linked.ListTracker
+import minfus.linked.ListedWork
 import tachiyomi.i18n.MR
 import tachiyomi.domain.track.model.Track as DomainTrack
 
@@ -21,10 +24,13 @@ import tachiyomi.domain.track.model.Track as DomainTrack
 class Anilist(
     dependencies: TrackerDependencies,
     private val json: Json,
-) : BaseTracker(2L, "AniList", dependencies),
-    DeletableTracker {
+) : BaseTracker(ID, "AniList", dependencies),
+    DeletableTracker,
+    ListTracker {
 
     companion object {
+        const val ID = 2L
+
         const val READING = 1L
         const val COMPLETED = 2L
         const val ON_HOLD = 3L
@@ -220,6 +226,12 @@ class Anilist(
         track.title = remoteTrack.title
         track.total_chapters = remoteTrack.total_chapters
         return track
+    }
+
+    override suspend fun getListedWorks(): List<ListedWork> = api.getListedWorks(getUsername().toInt())
+
+    override suspend fun findListedTrack(track: DomainTrack): DomainTrack? {
+        return api.findListedTrack(track.remoteId, getUsername().toInt())?.toDomainTrack(idRequired = false)
     }
 
     override suspend fun updateUserConfig() {

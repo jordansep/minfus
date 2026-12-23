@@ -36,6 +36,12 @@ import tachiyomi.domain.track.interactor.UpsertTrack
 import tachiyomi.domain.track.model.Track
 import eu.kanade.tachiyomi.data.database.models.Track as DbTrack
 
+// Not SetReadStatus: it deletes downloads with "remove after marked as read" on, which Mihon's automatic marks skip
+internal suspend fun UpdateChapter.markRead(chapters: List<Chapter>) {
+    if (chapters.isEmpty()) return
+    awaitAll(chapters.map { ChapterUpdate(it.id) { read = true } })
+}
+
 /**
  * Carries your progress between a linked page and your library work: opening the page marks it read up to your
  * progress, and reading on it marks your work. Only AniList and MyAnimeList are read and raised, and only ever raised.
@@ -74,7 +80,7 @@ class LinkedReading(
 
             val progress = yourProgress(trackerChapters, getChaptersByMangaId.await(work.mangaId))
             val outcome = openingOutcome(progress, getChaptersByMangaId.await(page.id))
-            if (outcome is OpeningOutcome.Mark) markRead(outcome.chapters)
+            if (outcome is OpeningOutcome.Mark) updateChapter.markRead(outcome.chapters)
             if (progress != null && refreshedTracks != null) {
                 raise(refreshedTracks, progress)
             }
@@ -90,7 +96,7 @@ class LinkedReading(
 
             val entryChapters = getChaptersByMangaId.await(work.mangaId)
             val chaptersToMark = chaptersReadUpTo(entryChapters, chapter.chapterNumber)
-            markRead(chaptersToMark)
+            updateChapter.markRead(chaptersToMark)
             if (trackPreferences.autoUpdateTrack.get()) {
                 raise(refreshAll(storedTracks(work.mangaId)), chapter.chapterNumber)
             }
@@ -113,14 +119,8 @@ class LinkedReading(
         mutex.withLock {
             if (page.favorite || getIncognitoState.await(page.source)) return@withContext
             val outcome = openingOutcome(progress, getChaptersByMangaId.await(page.id))
-            if (outcome is OpeningOutcome.Mark) markRead(outcome.chapters)
+            if (outcome is OpeningOutcome.Mark) updateChapter.markRead(outcome.chapters)
         }
-    }
-
-    // Not SetReadStatus: it deletes downloads with "remove after marked as read" on, which Mihon's automatic marks skip
-    private suspend fun markRead(chapters: List<Chapter>) {
-        if (chapters.isEmpty()) return
-        updateChapter.awaitAll(chapters.map { ChapterUpdate(it.id) { read = true } })
     }
 
     private suspend fun storedTracks(workId: Long): List<Track> {

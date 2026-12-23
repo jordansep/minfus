@@ -1,0 +1,61 @@
+query AniListGetMangaList(
+  $user_id: Int!,
+  $chunk: Int!,
+) {
+  MediaListCollection(
+    userId: $user_id,
+    type: MANGA,
+    chunk: $chunk,
+    perChunk: 500,
+  ) {
+    hasNextChunk
+    lists {
+      entries {
+        id
+        status
+        scoreRaw: score(format: POINT_100)
+        progress
+        private
+        startedAt {
+          year
+          month
+          day
+        }
+        completedAt {
+          year
+          month
+          day
+        }
+        media {
+          id
+          idMal
+          format
+          chapters
+          synonyms
+          title {
+            romaji
+            english
+            native
+            userPreferred
+          }
+          startDate {
+            year
+          }
+          staff(sort: RELEVANCE, perPage: 10) {
+            edges {
+              role
+              node {
+                name {
+                  full
+                  native
+                  userPreferred
+                  alternative
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

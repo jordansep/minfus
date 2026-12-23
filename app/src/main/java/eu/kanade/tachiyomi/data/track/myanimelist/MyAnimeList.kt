@@ -4,6 +4,8 @@ import dev.icerock.moko.resources.StringResource
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
+import eu.kanade.domain.track.model.toDbTrack
+import eu.kanade.domain.track.model.toDomainTrack
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.database.models.Track
 import eu.kanade.tachiyomi.data.track.BaseTracker
@@ -12,6 +14,8 @@ import eu.kanade.tachiyomi.data.track.TrackerDependencies
 import eu.kanade.tachiyomi.data.track.model.TrackSearch
 import eu.kanade.tachiyomi.data.track.myanimelist.dto.MALOAuth
 import kotlinx.serialization.json.Json
+import minfus.linked.ListTracker
+import minfus.linked.ListedWork
 import tachiyomi.i18n.MR
 import tachiyomi.domain.track.model.Track as DomainTrack
 
@@ -20,10 +24,13 @@ import tachiyomi.domain.track.model.Track as DomainTrack
 class MyAnimeList(
     dependencies: TrackerDependencies,
     private val json: Json,
-) : BaseTracker(1L, "MyAnimeList", dependencies),
-    DeletableTracker {
+) : BaseTracker(ID, "MyAnimeList", dependencies),
+    DeletableTracker,
+    ListTracker {
 
     companion object {
+        const val ID = 1L
+
         const val READING = 1L
         const val COMPLETED = 2L
         const val ON_HOLD = 3L
@@ -135,6 +142,13 @@ class MyAnimeList(
 
     override suspend fun refresh(track: Track): Track {
         return api.findListItem(track) ?: add(track)
+    }
+
+    override suspend fun getListedWorks(): List<ListedWork> = api.getListedWorks()
+
+    // Not refresh(), which adds the work to your list when it's missing there
+    override suspend fun findListedTrack(track: DomainTrack): DomainTrack? {
+        return api.findListItem(track.toDbTrack())?.toDomainTrack(idRequired = false)
     }
 
     override suspend fun login(username: String, password: String) = login(password)
