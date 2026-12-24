@@ -27,17 +27,25 @@ class ListedStatuses(listedWorks: List<ListedWork>) {
     )
 
     private fun statusOn(trackerId: Long, remoteIds: Map<Long, Long>): PublicationStatus? {
-        val trackedId = remoteIds[trackerId]
-        if (trackedId != null) return listedWorksById[trackerId to trackedId]?.publicationStatus
-
         // With several works joined to this one, nothing tells which status is right unless they agree
+        return worksOn(trackerId, remoteIds)
+            .mapNotNull { it.publicationStatus }
+            .distinct()
+            .singleOrNull()
+    }
+
+    /**
+     * What your list on one tracker has for the library work with these [remoteIds]: the work it's tracked as there, or
+     * those joined with it when it isn't tracked there.
+     */
+    fun worksOn(trackerId: Long, remoteIds: Map<Long, Long>): List<ListedWork> {
+        val trackedId = remoteIds[trackerId]
+        if (trackedId != null) return listOfNotNull(listedWorksById[trackerId to trackedId])
+
         return remoteIds
             .flatMap { joinedWorksById[it.toPair()].orEmpty() }
             .flatMap { it.listedWorks }
             .filter { it.track.trackerId == trackerId }
-            .mapNotNull { it.publicationStatus }
-            .distinct()
-            .singleOrNull()
     }
 
     companion object {

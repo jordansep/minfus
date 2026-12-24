@@ -6,6 +6,7 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import eu.kanade.tachiyomi.ui.library.LibraryItem
+import minfus.linked.CoverStatusDot
 import tachiyomi.domain.library.model.LibraryManga
 import tachiyomi.domain.manga.model.MangaCover
 
@@ -54,6 +55,7 @@ internal fun LibraryCompactGrid(
                         sourceLanguage = libraryItem.badges.sourceLanguage,
                     )
                 },
+                coverStatusDot = libraryItem.coverStatus?.let { { CoverStatusDot(it) } },
                 onLongClick = { onLongClick(libraryItem.libraryManga) },
                 onClick = { onClick(libraryItem.libraryManga) },
                 onClickContinueReading = if (onClickContinueReading != null && libraryItem.canContinueReading) {

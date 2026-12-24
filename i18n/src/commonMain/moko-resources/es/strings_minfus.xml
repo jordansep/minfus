@@ -24,6 +24,7 @@
     <string name="publication_status_cancelled">Cancelada</string>
     <string name="publication_status_upcoming">Próximamente</string>
     <string name="publication_status_differing">AniList: %1$s · MyAnimeList: %2$s</string>
+    <string name="cover_status_finished">Finalizada</string>
     <string name="duplicate_works">Obras repetidas</string>
     <string name="duplicate_works_notice">Obras guardadas más de una vez: %1$d</string>
     <string name="duplicate_works_hint">Elegí qué entrada de cada obra queda en tu biblioteca.</string>

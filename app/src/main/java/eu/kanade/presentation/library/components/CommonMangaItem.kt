@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -31,6 +32,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -62,6 +64,15 @@ private val ContinueReadingButtonIconSizeLarge = 20.dp
 private val ContinueReadingButtonGridPadding = 6.dp
 private val ContinueReadingButtonListSpacing = 8.dp
 
+private val CoverStatusDotGridPadding = 6.dp
+private val CoverStatusDotListPadding = 2.dp
+
+/** What the dot and the paddings around it and the title take from the title's width. */
+private val CoverStatusDotTitleSpace = 30.dp
+
+/** Room for about three letters. */
+private val MinTitleWidthBesideDot = 24.sp
+
 private const val GRID_SELECTED_COVER_ALPHA = 0.76f
 
 /**
@@ -79,6 +90,7 @@ fun MangaCompactGridItem(
     coverAlpha: Float = 1f,
     coverBadgeStart: @Composable (RowScope.() -> Unit)? = null,
     coverBadgeEnd: @Composable (RowScope.() -> Unit)? = null,
+    coverStatusDot: (@Composable () -> Unit)? = null,
 ) {
     GridItemSelectable(
         isSelected = isSelected,
@@ -101,16 +113,22 @@ fun MangaCompactGridItem(
                     CoverTextOverlay(
                         title = title,
                         onClickContinueReading = onClickContinueReading,
+                        statusDot = coverStatusDot,
                     )
-                } else if (onClickContinueReading != null) {
-                    ContinueReadingButton(
-                        size = ContinueReadingButtonSizeLarge,
-                        iconSize = ContinueReadingButtonIconSizeLarge,
-                        onClick = onClickContinueReading,
-                        modifier = Modifier
-                            .padding(ContinueReadingButtonGridPadding)
-                            .align(Alignment.BottomEnd),
-                    )
+                } else {
+                    if (onClickContinueReading != null) {
+                        ContinueReadingButton(
+                            size = ContinueReadingButtonSizeLarge,
+                            iconSize = ContinueReadingButtonIconSizeLarge,
+                            onClick = onClickContinueReading,
+                            modifier = Modifier
+                                .padding(ContinueReadingButtonGridPadding)
+                                .align(Alignment.BottomEnd),
+                        )
+                    }
+                    if (coverStatusDot != null) {
+                        CoverCornerDot(padding = CoverStatusDotGridPadding, dot = coverStatusDot)
+                    }
                 }
             },
         )
@@ -124,6 +142,7 @@ fun MangaCompactGridItem(
 private fun BoxScope.CoverTextOverlay(
     title: String,
     onClickContinueReading: (() -> Unit)? = null,
+    statusDot: (@Composable () -> Unit)? = null,
 ) {
     Box(
         modifier = Modifier
@@ -138,14 +157,81 @@ private fun BoxScope.CoverTextOverlay(
             .fillMaxWidth()
             .align(Alignment.BottomCenter),
     )
+    if (statusDot == null) {
+        CoverTitleRow(
+            title = title,
+            onClickContinueReading = onClickContinueReading,
+            modifier = Modifier.align(Alignment.BottomStart),
+        )
+        return
+    }
+    BoxWithConstraints(modifier = Modifier.align(Alignment.BottomStart)) {
+        val buttonWidth = if (onClickContinueReading != null) {
+            ContinueReadingButtonSizeSmall + ContinueReadingButtonGridPadding
+        } else {
+            0.dp
+        }
+        val titleWidthBesideDot = maxWidth - buttonWidth - CoverStatusDotTitleSpace
+        val minTitleWidth = with(LocalDensity.current) { MinTitleWidthBesideDot.toDp() }
+        if (titleWidthBesideDot >= minTitleWidth) {
+            CoverTitleRow(
+                title = title,
+                onClickContinueReading = onClickContinueReading,
+                statusDot = statusDot,
+            )
+        } else {
+            // Above the title and away from the unread badge, or the dot would push the title and the button out
+            Column {
+                Box(
+                    modifier = Modifier
+                        .padding(end = CoverStatusDotGridPadding)
+                        .align(Alignment.End),
+                ) {
+                    statusDot()
+                }
+                // Kept short, so the dot stays below the badges
+                CoverTitleRow(
+                    title = title,
+                    onClickContinueReading = onClickContinueReading,
+                    titleMaxLines = 1,
+                    titleTopPadding = 0.dp,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun CoverTitleRow(
+    title: String,
+    onClickContinueReading: (() -> Unit)?,
+    modifier: Modifier = Modifier,
+    statusDot: (@Composable () -> Unit)? = null,
+    titleMaxLines: Int = 2,
+    titleTopPadding: Dp = 8.dp,
+) {
     Row(
-        modifier = Modifier.align(Alignment.BottomStart),
+        modifier = modifier,
         verticalAlignment = Alignment.Bottom,
     ) {
+        if (statusDot != null) {
+            Box(
+                modifier = Modifier
+                    .padding(start = CoverStatusDotGridPadding)
+                    .align(Alignment.CenterVertically),
+            ) {
+                statusDot()
+            }
+        }
         GridItemTitle(
             modifier = Modifier
                 .weight(1f)
-                .padding(8.dp),
+                .padding(
+                    start = if (statusDot != null) 4.dp else 8.dp,
+                    top = titleTopPadding,
+                    end = 8.dp,
+                    bottom = 8.dp,
+                ),
             title = title,
             style = MaterialTheme.typography.titleSmall.copy(
                 color = Color.White,
@@ -155,6 +241,7 @@ private fun BoxScope.CoverTextOverlay(
                 ),
             ),
             minLines = 1,
+            maxLines = titleMaxLines,
         )
         if (onClickContinueReading != null) {
             ContinueReadingButton(
@@ -167,6 +254,21 @@ private fun BoxScope.CoverTextOverlay(
                 ),
             )
         }
+    }
+}
+
+/** Puts a dot at the bottom left of the cover it's drawn on. */
+@Composable
+private fun BoxScope.CoverCornerDot(
+    padding: Dp,
+    dot: @Composable () -> Unit,
+) {
+    Box(
+        modifier = Modifier
+            .padding(padding)
+            .align(Alignment.BottomStart),
+    ) {
+        dot()
     }
 }
 
@@ -185,6 +287,7 @@ fun MangaComfortableGridItem(
     coverBadgeStart: (@Composable RowScope.() -> Unit)? = null,
     coverBadgeEnd: (@Composable RowScope.() -> Unit)? = null,
     onClickContinueReading: (() -> Unit)? = null,
+    coverStatusDot: (@Composable () -> Unit)? = null,
 ) {
     GridItemSelectable(
         isSelected = isSelected,
@@ -213,6 +316,9 @@ fun MangaComfortableGridItem(
                                 .padding(ContinueReadingButtonGridPadding)
                                 .align(Alignment.BottomEnd),
                         )
+                    }
+                    if (coverStatusDot != null) {
+                        CoverCornerDot(padding = CoverStatusDotGridPadding, dot = coverStatusDot)
                     }
                 },
             )
@@ -338,6 +444,7 @@ fun MangaListItem(
     isSelected: Boolean = false,
     coverAlpha: Float = 1f,
     onClickContinueReading: (() -> Unit)? = null,
+    coverStatusDot: (@Composable () -> Unit)? = null,
 ) {
     Row(
         modifier = Modifier
@@ -350,12 +457,17 @@ fun MangaListItem(
             .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        MangaCover.Square(
-            modifier = Modifier
-                .fillMaxHeight()
-                .alpha(coverAlpha),
-            data = coverData,
-        )
+        Box {
+            MangaCover.Square(
+                modifier = Modifier
+                    .fillMaxHeight()
+                    .alpha(coverAlpha),
+                data = coverData,
+            )
+            if (coverStatusDot != null) {
+                CoverCornerDot(padding = CoverStatusDotListPadding, dot = coverStatusDot)
+            }
+        }
         Text(
             text = title,
             modifier = Modifier

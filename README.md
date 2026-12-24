@@ -25,6 +25,8 @@ Lector de manga, webtoons y cómics para Android (8.0 o superior). Es un fork pe
   se piden al abrir la app, al iniciar sesión y cada vez que se actualiza la biblioteca, y se guardan en el teléfono.
 - Muestra en la ficha de una obra si está en curso, en hiatus, terminada, cancelada o por salir según tus listas de
   AniList y MyAnimeList, en lugar del estado que da la extensión. Si no coinciden, dice qué informa cada una.
+- Marca con un punto las portadas de tu biblioteca, según esas mismas listas: verde si la obra terminó y la leíste toda,
+  ámbar si está en hiatus y rojo si se canceló. Si las listas no coinciden, no hay punto.
 
 ## Compilar
 

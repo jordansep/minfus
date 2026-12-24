@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.ui.library
 
+import minfus.linked.CoverStatus
 import tachiyomi.domain.library.model.LibraryManga
 
 data class LibraryItem(
@@ -12,6 +13,8 @@ data class LibraryItem(
     val badges: Badges,
     /** A linked page goes further than your page and has a chapter after your progress. */
     val hasLinkedChapterAhead: Boolean,
+    /** Null when the cover has no dot. */
+    val coverStatus: CoverStatus?,
 ) {
     val id: Long = libraryManga.id
 
