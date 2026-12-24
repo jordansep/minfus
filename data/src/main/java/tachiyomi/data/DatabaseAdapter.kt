@@ -25,7 +25,7 @@ object InstantColumnAdapter : ColumnAdapter<Instant, Long> {
 }
 
 object StringListColumnAdapter : ColumnAdapter<List<String>, String> {
-    override fun decode(databaseValue: String): List<String> = if (databaseValue.isEmpty()) {
+    override fun decode(databaseValue: String): List<String> = if (databaseValue.isEmpty() || databaseValue == "[]") {
         emptyList()
     } else {
         json.decodeFromString(databaseValue)
@@ -77,7 +77,12 @@ object MangaStatsColumnAdapter : ColumnAdapter<MangaStats, String> {
 }
 
 object ChapterStatsColumnAdapter : ColumnAdapter<ChapterStats, String> {
-    override fun decode(databaseValue: String): ChapterStats = json.decodeFromString(databaseValue)
+    private val empty = ChapterStats()
+
+    // Most sources give no stats, and parsing them for every chapter of a list is slow
+    override fun decode(databaseValue: String): ChapterStats =
+        if (databaseValue == "{}") empty else json.decodeFromString(databaseValue)
+
     override fun encode(value: ChapterStats): String = json.encodeToString(value)
 }
 
