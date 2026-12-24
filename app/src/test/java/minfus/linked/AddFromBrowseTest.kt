@@ -4,6 +4,7 @@ import eu.kanade.domain.manga.interactor.UpdateManga
 import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.tachiyomi.ui.browse.source.browse.BrowseSourceViewModel
 import io.kotest.matchers.shouldBe
+import io.mockk.MockKVerificationScope
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -68,8 +69,14 @@ class AddFromBrowseTest {
         return (dialog as BrowseSourceViewModel.Dialog.ConfirmListedWork).addition
     }
 
-    private fun verifyAdded() = coVerify(timeout = 5_000, exactly = 1) {
+    private fun verifyAdded() = awaitOnce {
         updateManga.await(match { it.id == manga.id && it.favoriteAt != null })
+    }
+
+    // With exactly, MockK waits the whole timeout even once the count is met
+    private fun awaitOnce(call: suspend MockKVerificationScope.() -> Unit) {
+        coVerify(timeout = 5_000, atLeast = 1, verifyBlock = call)
+        coVerify(exactly = 1, verifyBlock = call)
     }
 
     @BeforeEach
@@ -99,7 +106,7 @@ class AddFromBrowseTest {
         viewModel.answerListedWork(viewModel.awaitQuestion(), addition.link)
 
         verifyAdded()
-        coVerify(timeout = 5_000, exactly = 1) { addListedWork.link(manga, addition.link) }
+        awaitOnce { addListedWork.link(manga, addition.link) }
     }
 
     @Test
