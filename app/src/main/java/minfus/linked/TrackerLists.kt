@@ -46,6 +46,12 @@ fun Track.isPaused(): Boolean = when (trackerId) {
     else -> false
 }
 
+fun Track.isRereading(): Boolean = when (trackerId) {
+    Anilist.ID -> status == Anilist.REREADING
+    MyAnimeList.ID -> status == MyAnimeList.REREADING
+    else -> false
+}
+
 /** A work you follow, with its place in each list that has it. */
 data class FollowedWork(val listedWorks: List<ListedWork>) {
 

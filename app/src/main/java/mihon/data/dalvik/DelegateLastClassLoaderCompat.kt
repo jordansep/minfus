@@ -6,6 +6,7 @@ import dalvik.system.PathClassLoader
 import java.net.URL
 import java.util.Collections
 import java.util.Enumeration
+import java.util.concurrent.ConcurrentHashMap
 
 @Suppress("FunctionName")
 fun DelegateLastClassLoaderCompat(
@@ -23,6 +24,12 @@ fun DelegateLastClassLoaderCompat(
 }
 
 /**
+ * Names of the parent's classes that the boot class loader is known not to have. Every extension asks for mostly the
+ * same ones, and each failed lookup costs an exception.
+ */
+private val classesMissingFromBoot: MutableSet<String> = ConcurrentHashMap.newKeySet()
+
+/**
  * A [PathClassLoader] that looks up classes like [DelegateLastClassLoader]: the boot class loader first, then its own
  * dex path, then the parent.
  */
@@ -34,10 +41,10 @@ private class DelegateLastPathClassLoader(
 
     private val bootClassLoader: ClassLoader? = Any::class.java.classLoader
 
-    override fun loadClass(name: String?, resolve: Boolean): Class<*> {
+    override fun loadClass(name: String, resolve: Boolean): Class<*> {
         findLoadedClass(name)?.let { return it }
 
-        if (bootClassLoader != null) {
+        if (bootClassLoader != null && name !in classesMissingFromBoot) {
             try {
                 return bootClassLoader.loadClass(name)
             } catch (_: ClassNotFoundException) {}
@@ -50,7 +57,7 @@ private class DelegateLastPathClassLoader(
         }
 
         return try {
-            parent.loadClass(name)
+            parent.loadClass(name).also { classesMissingFromBoot += name }
         } catch (_: ClassNotFoundException) {
             throw fromSuper
         }

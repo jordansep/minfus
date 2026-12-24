@@ -35,7 +35,6 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import logcat.LogPriority
 import mihon.core.metro.AppCoroutineScope
-import mihon.domain.extension.interactor.UpdateExtensionStores
 import mihon.domain.extension.model.ExtensionStore
 import mihon.domain.extension.repository.ExtensionStoreRepository
 import tachiyomi.core.common.util.system.logcat
@@ -58,7 +57,6 @@ class ExtensionManager(
     private val preferences: SourcePreferences,
     private val trustExtension: TrustExtension,
     private val extensionStoreRepository: ExtensionStoreRepository,
-    private val updateExtensionStores: UpdateExtensionStores,
     private val installer: ExtensionInstaller,
     private val extensionUpdateNotifier: ExtensionUpdateNotifier,
 ) {
@@ -202,8 +200,7 @@ class ExtensionManager(
      */
     suspend fun checkForUpdates() {
         val extensions = try {
-            updateExtensionStores()
-            fetchExtensions()
+            extensionStoreRepository.refreshAllAndFetchExtensions()
         } catch (e: Exception) {
             logcat(LogPriority.ERROR, e)
             return

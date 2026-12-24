@@ -74,4 +74,4 @@ Al entrar a cualquier extensión, el dueño ve sus obras marcadas en la primera 
 - Open question: pedidos al actualizar la biblioteca con páginas vinculadas, y si conviene limitarlos. Lo cierra E02.
 - Open question: numeración de capítulos en páginas que reinician por temporada o numeran distinto, y cómo elegir la más adelantada. Lo cierra E02.
 - Open question: copia de seguridad con vínculos que siga abriéndose en Mihon, y una de Mihon en Minfus. Lo cierra E02.
-- Open question: dónde va el punto de estado en la vista de lista. Lo cierra E03.
+- Decision: 2026-12-23 — en la vista de lista, el punto de estado va sobre la portada, abajo a la izquierda, como en las grillas (aprobado por el dueño).

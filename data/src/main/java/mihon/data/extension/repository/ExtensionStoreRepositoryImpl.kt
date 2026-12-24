@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.supervisorScope
 import logcat.LogPriority
 import mihon.core.metro.AppCoroutineScope
+import mihon.data.extension.model.NetworkExtensionStore
 import mihon.data.extension.service.ExtensionStoreService
 import mihon.domain.extension.model.ExtensionStore
 import mihon.domain.extension.repository.ExtensionStoreRepository
@@ -54,7 +55,7 @@ class ExtensionStoreRepositoryImpl(
         )
 
     override suspend fun insert(indexUrl: String): Result<Unit> {
-        return service.fetch(indexUrl).mapCatching { upsert(it) }
+        return service.fetch(indexUrl).mapCatching { upsert(it.store) }
     }
 
     override suspend fun insertFromPreference(indexUrl: String, name: String) {
@@ -72,7 +73,16 @@ class ExtensionStoreRepositoryImpl(
     }
 
     override suspend fun refreshAll() {
-        try {
+        val _ = refreshStores()
+    }
+
+    override suspend fun refreshAllAndFetchExtensions(): List<Extension.Available> {
+        return fetchExtensions(fetchedLists = refreshStores())
+    }
+
+    /** Refreshes the stores and returns the extension lists that came in their indexes, by index URL. */
+    private suspend fun refreshStores(): Map<String, NetworkExtensionStore.ExtensionList> {
+        return try {
             val refreshed = stores.first().mapNotNull { store ->
                 service.fetch(store.indexUrl)
                     .onFailure {
@@ -84,7 +94,8 @@ class ExtensionStoreRepositoryImpl(
                     ?.let { store.indexUrl to it }
             }
             database.transaction {
-                refreshed.forEach { (indexUrl, store) ->
+                refreshed.forEach { (indexUrl, fetched) ->
+                    val store = fetched.store
                     if (!database.extension_storeQueries.contains(indexUrl).awaitAsOne()) {
                         return@forEach
                     }
@@ -94,8 +105,12 @@ class ExtensionStoreRepositoryImpl(
                     }
                 }
             }
+            refreshed
+                .mapNotNull { (_, fetched) -> fetched.extensionList?.let { fetched.store.indexUrl to it } }
+                .toMap()
         } catch (e: Exception) {
             logcat(LogPriority.ERROR, e)
+            emptyMap()
         }
     }
 
@@ -113,12 +128,16 @@ class ExtensionStoreRepositoryImpl(
         )
     }
 
-    override suspend fun fetchExtensions(): List<Extension.Available> {
+    override suspend fun fetchExtensions(): List<Extension.Available> = fetchExtensions(fetchedLists = emptyMap())
+
+    private suspend fun fetchExtensions(
+        fetchedLists: Map<String, NetworkExtensionStore.ExtensionList>,
+    ): List<Extension.Available> {
         return try {
             supervisorScope {
                 database.extension_storeQueries.getAll(::extensionStoreMapper).awaitAsList().map { store ->
                     async {
-                        service.getExtensions(store).onFailure {
+                        service.getExtensions(store, fetchedLists[store.indexUrl]).onFailure {
                             this@ExtensionStoreRepositoryImpl.logcat(LogPriority.ERROR, it) {
                                 "Failed to fetch extensions for store '${store.name} (${store.indexUrl})'"
                             }

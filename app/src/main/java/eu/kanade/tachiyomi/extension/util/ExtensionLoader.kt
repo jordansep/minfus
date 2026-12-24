@@ -123,16 +123,11 @@ internal object ExtensionLoader {
 
         val pkgManager = context.packageManager
 
-        val installedPkgs = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            pkgManager.getInstalledPackages(PackageManager.PackageInfoFlags.of(PACKAGE_FLAGS.toLong()))
-        } else {
-            pkgManager.getInstalledPackages(PACKAGE_FLAGS)
-        }
-
-        val sharedExtPkgs = installedPkgs
+        // Reading the signatures and metadata of every installed app is slow, so only extensions get theirs read
+        val sharedExtPkgs = pkgManager.getInstalledPackages(PackageManager.GET_CONFIGURATIONS)
             .asSequence()
             .filter { isPackageAnExtension(it) }
-            .map { ExtensionInfo(packageInfo = it, isShared = true) }
+            .mapNotNull { getSharedExtensionInfo(context, it.packageName) }
 
         val privateExtPkgs = getPrivateExtensionDir(context)
             .listFiles()
@@ -228,7 +223,11 @@ internal object ExtensionLoader {
             null
         }
 
-        val sharedPkg = try {
+        return selectExtensionPackage(getSharedExtensionInfo(context, pkgName), privatePkg)
+    }
+
+    private fun getSharedExtensionInfo(context: Context, pkgName: String): ExtensionInfo? {
+        return try {
             context.packageManager.getPackageInfo(pkgName, PACKAGE_FLAGS)
                 .takeIf { isPackageAnExtension(it) }
                 ?.let {
@@ -240,8 +239,6 @@ internal object ExtensionLoader {
         } catch (_: PackageManager.NameNotFoundException) {
             null
         }
-
-        return selectExtensionPackage(sharedPkg, privatePkg)
     }
 
     /**

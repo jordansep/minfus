@@ -25,6 +25,7 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
 - When a chapter doesn’t open, read it on another page linked to the work ([@jordansep](https://github.com/jordansep))
 - Mark the works of your AniList and MyAnimeList lists you haven't saved yet while browsing, with the logo of their list, or a "following" icon when they're on both, and your chapter. Adding one saves it tracked on those lists and read up to your chapter, without changing anything on them, and asks first when it may be another work ([@jordansep](https://github.com/jordansep))
 - Show on a work's page whether it's ongoing, on hiatus, finished, cancelled or upcoming according to your AniList and MyAnimeList lists, instead of the status its extension gives, and what each one says when they differ. It's kept up to date every time the library updates ([@jordansep](https://github.com/jordansep))
+- Mark the covers in your library with a small dot: green for finished works you've read completely, amber for those on hiatus and red for cancelled ones, according to your AniList and MyAnimeList lists ([@jordansep](https://github.com/jordansep))
 - Check for new Minfus versions in More → About and install them over the app, with an "Include prereleases" switch to also get test versions ([@jordansep](https://github.com/jordansep))
 - Add experimental high quality reader renderer (Settings → Advanced → Use high quality renderer) with better image scaling, page transition animations, dual page view and display cutout handling ([@wwww-wwww](https://github.com/wwww-wwww)) ([#3388](https://github.com/mihonapp/mihon/pull/3388))
   - Match background and transition page colors to the old reader ([@AntsyLich](https://github.com/AntsyLich)) ([#3765](https://github.com/mihonapp/mihon/pull/3765))
@@ -64,6 +65,7 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
 - Use Material3 ModalBottomSheet instead of a vendored one for phones in AdaptiveSheet ([@AntsyLich](https://github.com/AntsyLich))
 
 ### Improved
+- Use less battery when opening the app and loading chapter lists ([@jordansep](https://github.com/jordansep))
 - Download the page being read first in online chapters ([@wwww-wwww](https://github.com/wwww-wwww), [@AntsyLich](https://github.com/AntsyLich))
 - Load ahead only in the chapter being read so it loads sooner, and download an adjacent chapter's pages only near it ([@AntsyLich](https://github.com/AntsyLich))
 - Scroll smoothly with the mouse wheel in long strip, instead of jumping with each notch ([@AntsyLich](https://github.com/AntsyLich))
