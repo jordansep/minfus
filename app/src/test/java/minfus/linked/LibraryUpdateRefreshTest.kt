@@ -29,10 +29,12 @@ import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestCoroutineScheduler
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withTimeout
+import kotlinx.serialization.json.Json
 import mihon.app.di.AppGraph
 import mihon.domain.chapter.interactor.FilterChaptersForDownload
 import mihon.domain.source.interactor.UpdateMangaFromRemote
 import mihon.domain.source.models.RemoteMangaUpdate
+import minfus.challenge.PendingChallenges
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -101,6 +103,7 @@ class LibraryUpdateRefreshTest {
             "linkedChapters" to mockk<LinkedChapters> { coEvery { linkedPagesToUpdate(any()) } returns emptyList() },
             "fetchInterval" to FetchInterval(mockk()),
             "notifier" to mockk<LibraryUpdateNotifier>(relaxed = true),
+            "pendingChallenges" to PendingChallenges(InMemoryPreferenceStore(), Json),
         )
         val graph = mockk<AppGraph>()
         every { graph.inject(any<LibraryUpdateWorker>()) } answers {

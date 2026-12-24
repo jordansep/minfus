@@ -4,15 +4,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.navigation3.runtime.result.LocalResultEventBus
+import androidx.navigation3.runtime.result.ResultEffect
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import eu.kanade.presentation.browse.MigrateSearchScreen
 import eu.kanade.tachiyomi.ui.browse.source.globalsearch.SearchViewModel
+import eu.kanade.tachiyomi.ui.webview.CloudflareClearedEvent
 import mihon.core.navigation.LocalNavigator
 import mihon.core.navigation.MangaRoute
 import mihon.core.navigation.MigrateSourceSearchRoute
 import mihon.core.navigation.MigrationListRoute
 import mihon.feature.migration.dialog.MigrateMangaDialog
 import mihon.feature.migration.list.MatchOverrideEvent
+import minfus.challenge.openChallenge
 @Composable
 fun MigrateSearchScreen(mangaId: Long) {
     val navigator = LocalNavigator.current
@@ -21,6 +24,8 @@ fun MigrateSearchScreen(mangaId: Long) {
     val viewModel =
         assistedMetroViewModel<MigrateSearchViewModel, MigrateSearchViewModel.Factory> { create(mangaId = mangaId) }
     val state by viewModel.state.collectAsState()
+
+    ResultEffect<CloudflareClearedEvent> { event -> event.sourceId?.let(viewModel::retry) }
 
     MigrateSearchScreen(
         state = state,
@@ -47,6 +52,7 @@ fun MigrateSearchScreen(mangaId: Long) {
             }
         },
         onLongClickItem = { navigator.push(MangaRoute(it.id, true)) },
+        onVerifySource = { source, challenge -> navigator.openChallenge(challenge.url, source.name, source.id) },
     )
 
     when (val dialog = state.dialog) {

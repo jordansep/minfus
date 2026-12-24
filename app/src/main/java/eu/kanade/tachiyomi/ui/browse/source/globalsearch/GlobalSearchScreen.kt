@@ -7,11 +7,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.navigation3.runtime.result.ResultEffect
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import eu.kanade.presentation.browse.GlobalSearchScreen
+import eu.kanade.tachiyomi.ui.webview.CloudflareClearedEvent
 import mihon.core.navigation.BrowseSourceRoute
 import mihon.core.navigation.LocalNavigator
 import mihon.core.navigation.MangaRoute
+import minfus.challenge.openChallenge
 import tachiyomi.presentation.core.screens.LoadingScreen
 
 @Composable
@@ -29,6 +32,8 @@ fun GlobalSearchScreen(
     var showSingleLoadingScreen by remember {
         mutableStateOf(searchQuery.isNotEmpty() && !extensionFilter.isNullOrEmpty() && state.total == 1)
     }
+
+    ResultEffect<CloudflareClearedEvent> { event -> event.sourceId?.let(viewModel::retry) }
 
     if (showSingleLoadingScreen) {
         LoadingScreen()
@@ -62,6 +67,7 @@ fun GlobalSearchScreen(
             },
             onClickItem = { navigator.push(MangaRoute(it.id, true)) },
             onLongClickItem = { navigator.push(MangaRoute(it.id, true)) },
+            onVerifySource = { source, challenge -> navigator.openChallenge(challenge.url, source.name, source.id) },
         )
     }
 }

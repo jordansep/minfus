@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.network.interceptor
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.os.SystemClock
 import android.webkit.JavascriptInterface
 import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebResourceRequest
@@ -14,6 +15,7 @@ import androidx.webkit.ScriptHandler
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import eu.kanade.tachiyomi.network.AndroidCookieJar
+import eu.kanade.tachiyomi.network.CloudflareChallengeException
 import eu.kanade.tachiyomi.util.system.isOutdated
 import eu.kanade.tachiyomi.util.system.toWebViewHeaders
 import eu.kanade.tachiyomi.util.system.toast
@@ -32,6 +34,8 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.locks.ReentrantReadWriteLock
 import kotlin.concurrent.read
 import kotlin.concurrent.write
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
 
 class CloudflareInterceptor(
     private val context: Context,
@@ -45,6 +49,11 @@ class CloudflareInterceptor(
     // Requests to a host share its lock while a challenge is solved under it alone, so concurrent requests wait for
     // one WebView instead of each opening their own
     private val hostLocks = ConcurrentHashMap<String, ReentrantReadWriteLock>()
+
+    private val pacer = RequestPacer()
+
+    // When each host last left its challenge to the user
+    private val leftToUserAt = ConcurrentHashMap<String, Duration>()
 
     private val listenerScript = """
         addEventListener("message", ({data}) => {
@@ -63,11 +72,14 @@ class CloudflareInterceptor(
 
     override fun intercept(chain: Interceptor.Chain): Response {
         val request = chain.request()
+        waitForTurn(chain)
         val lock = hostLocks.computeIfAbsent(request.url.host) { ReentrantReadWriteLock() }
 
+        val startedAt = now()
         val (response, clearance) = lock.read {
             val response = chain.proceed(request)
             if (!shouldIntercept(response)) return response
+            pacer.onChallenge(request.url.host, now())
             response to clearance(request.url)
         }
 
@@ -78,6 +90,11 @@ class CloudflareInterceptor(
             if (isCleared(request.url, clearance)) {
                 response.close()
             } else {
+                // Another request that was already waiting found out that only the user can solve it
+                if (leftToUserAt[request.url.host]?.let { it >= startedAt } == true) {
+                    response.close()
+                    throw needsUser(request)
+                }
                 if (!prepareWebView()) return response
                 solve(request, response, clearance)
             }
@@ -91,8 +108,21 @@ class CloudflareInterceptor(
         return chain.proceed(request)
     }
 
+    private fun waitForTurn(chain: Interceptor.Chain) {
+        val wait = pacer.takeTurn(chain.request().url.host, now())
+        if (wait <= Duration.ZERO) return
+        try {
+            Thread.sleep(wait.inWholeMilliseconds)
+        } catch (e: InterruptedException) {
+            throw IOException(e)
+        }
+        if (chain.call().isCanceled()) throw IOException("Canceled")
+    }
+
+    private fun now(): Duration = SystemClock.elapsedRealtime().milliseconds
+
     private fun clearance(url: HttpUrl): String? {
-        return cookieManager.get(url).firstOrNull { it.name == "cf_clearance" }?.value
+        return cookieManager.getCloudflareClearance(url)
     }
 
     private fun isCleared(url: HttpUrl, previousClearance: String?): Boolean {
@@ -105,6 +135,8 @@ class CloudflareInterceptor(
             response.close()
             cookieManager.remove(request.url, COOKIE_NAMES, 0)
             resolveWithWebView(request, clearance)
+        } catch (e: CloudflareChallengeException) {
+            throw e
         }
         // Because OkHttp's enqueue only handles IOExceptions, wrap the exception so that
         // we don't crash the entire app
@@ -113,6 +145,20 @@ class CloudflareInterceptor(
         } catch (e: Exception) {
             throw IOException(e)
         }
+    }
+
+    private fun needsUser(request: Request) = CloudflareChallengeException(
+        url = challengeUrl(request),
+        message = context.stringResource(MR.strings.cloudflare_needs_user),
+    )
+
+    // A WebView can only load a page with GET, and loading the url of another method usually reaches an
+    // endpoint that answers GET without a challenge to solve. The clearance covers the whole site, so it's
+    // earned on the site's root page instead.
+    private fun challengeUrl(request: Request): String {
+        val url = request.url
+        if (request.method == "GET") return url.toString()
+        return url.newBuilder().encodedPath("/").query(null).fragment(null).build().toString()
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -128,17 +174,11 @@ class CloudflareInterceptor(
         var challengeFound = false
         var cloudflareBypassed = false
         var challengeFailed = false
+        var needsUser = false
         var isRenderProcessGone = false
 
         val origRequestUrl = originalRequest.url.toString()
-        // A WebView can only load a page with GET, and loading the url of another method usually reaches an
-        // endpoint that answers GET without a challenge to solve. The clearance covers the whole site, so it's
-        // earned on the site's root page instead.
-        val challengeUrl = if (originalRequest.method == "GET") {
-            origRequestUrl
-        } else {
-            originalRequest.url.newBuilder().encodedPath("/").query(null).fragment(null).build().toString()
-        }
+        val challengeUrl = challengeUrl(originalRequest)
         val headers = originalRequest.headers.toWebViewHeaders()
 
         executor.execute {
@@ -147,7 +187,10 @@ class CloudflareInterceptor(
             fun onChallengeEvent(event: String) {
                 when (event) {
                     // The challenge cannot be solved non-interactively, abort.
-                    "interactiveBegin" -> latch.countDown()
+                    "interactiveBegin" -> {
+                        needsUser = true
+                        latch.countDown()
+                    }
                     "fail" -> {
                         challengeFailed = true
                         latch.countDown()
@@ -259,6 +302,10 @@ class CloudflareInterceptor(
         if (!cloudflareBypassed) {
             // A clearance from a failed challenge would only be rejected again
             cookieManager.remove(originalRequest.url, COOKIE_NAMES, 0)
+            if (needsUser) {
+                leftToUserAt[originalRequest.url.host] = now()
+                throw needsUser(originalRequest)
+            }
             throw CloudflareBypassException()
         }
     }
@@ -270,6 +317,6 @@ private fun HttpUrl.origin(): String {
 }
 
 private val SERVER_CHECK = arrayOf("cloudflare-nginx", "cloudflare")
-private val COOKIE_NAMES = listOf("cf_clearance")
+private val COOKIE_NAMES = listOf(AndroidCookieJar.CLOUDFLARE_CLEARANCE)
 
 private class CloudflareBypassException : Exception()

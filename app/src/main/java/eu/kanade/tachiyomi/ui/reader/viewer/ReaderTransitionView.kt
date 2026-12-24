@@ -27,11 +27,12 @@ class ReaderTransitionView @JvmOverloads constructor(context: Context, attrs: At
     fun bind(
         transition: ChapterTransition,
         downloadState: TransitionDownloadState?,
+        sourceId: Long?,
         onRetry: (ReaderChapter) -> Unit,
         onButtonPressChange: (pressed: Boolean) -> Unit = {},
         statusPadding: PaddingValues = PaddingValues(),
     ) {
-        data = Data(transition, downloadState, onRetry, onButtonPressChange, statusPadding)
+        data = Data(transition, downloadState, sourceId, onRetry, onButtonPressChange, statusPadding)
     }
 
     @Composable
@@ -42,6 +43,7 @@ class ReaderTransitionView @JvmOverloads constructor(context: Context, attrs: At
             ReaderTransitionPage(
                 transition = data.transition,
                 downloadState = data.downloadState,
+                sourceId = data.sourceId,
                 onRetry = data.onRetry,
                 onButtonPressChange = data.onButtonPressChange,
                 statusPadding = data.statusPadding,
@@ -52,6 +54,7 @@ class ReaderTransitionView @JvmOverloads constructor(context: Context, attrs: At
     private data class Data(
         val transition: ChapterTransition,
         val downloadState: TransitionDownloadState?,
+        val sourceId: Long?,
         val onRetry: (ReaderChapter) -> Unit,
         val onButtonPressChange: (pressed: Boolean) -> Unit,
         val statusPadding: PaddingValues,
