@@ -1,4 +1,7 @@
-"""Prints the CHANGELOG.md entries added since a git ref, grouped by section, as a release body."""
+"""Prints the CHANGELOG.md entries added since a git ref, grouped by section, as a release body.
+
+Without new entries it lists the commit titles instead, so a release always says what was done.
+"""
 
 import subprocess
 import sys
@@ -51,7 +54,13 @@ def main():
             added_by_section.setdefault(section, []).extend([entry, *added_sub_entries])
 
     if not added_by_section:
-        print("No changes you would notice in this version.")
+        titles = subprocess.run(
+            ["git", "log", "--no-merges", "--reverse", "--format=- %s", f"{previous_ref}..HEAD"],
+            capture_output=True,
+            check=True,
+            encoding="utf-8",
+        ).stdout
+        print(f"### Other\n{titles.rstrip()}")
         return
 
     blocks = ["\n".join([section, *lines]) for section, lines in added_by_section.items()]

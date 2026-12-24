@@ -70,7 +70,10 @@ path it touches, edge cases included, and report what you ran, what you saw and 
 - One concern per commit, each compiling on its own. Never amend pushed commits.
 - Titles are short and in the imperative, in the style of the history, at most 72 characters, for example
   `Restore the window size on launch`. Add a body only for context the title can't carry.
-- A change users notice gets a `CHANGELOG.md` entry in plain words, without technical terms.
+- Every change gets a `CHANGELOG.md` entry in plain words, without technical terms, even when users won't notice it: each
+  release says openly what was done. Say what users gain, if anything, and never promise more than was measured or
+  tested. Work that changes nothing in the app, such as docs, tests or tools, goes under `Other`, saying what was done
+  and why. Never write that a version has no changes, or a vague line such as "maintenance" or "minor improvements".
 - When a change builds on someone else's work, say so in the body. If it adapts their code or ideas, AI disclosure
   sets the author and trailers as usual, and their authors are added with `Co-authored-by`. If it improves their
   work, they stay the author, and the user and the agent are added with `Co-authored-by`.
