@@ -102,7 +102,10 @@ context: []
 - Play Protect stopped the corrupt and mismatched `.dm` attempts first, so how Android answers those is still unknown.
 - The first attempt showed Play Protect reporting status 3, the same as a cancel, with `INSTALL_FAILED_VERIFICATION_FAILURE: Install not allowed`.
 
-- Work in the worktree `.claude/worktrees/story-actualizar-precompilada`, branch `claude/story-actualizar-precompilada`, not pushed. It is behind `origin/main`; the harness stopped the merge because it couldn't read what `origin/main` brings, and it is still to be done.
+- Work in the worktree `.claude/worktrees/story-actualizar-precompilada`, branch `claude/story-actualizar-precompilada`, not pushed. `origin/main` is merged up to PR #23; PR #32 came later and is still to be merged.
+- **Where it stopped:** built and reviewed; `check` and `assembleRelease` pass. The manual checks before merging haven't been run.
+- **To resume:** the owner runs `python build/probe-minfus/test.py` in a terminal of their own, with the moto g72 plugged in. It walks through 8 cases (`test.py 5 6` runs only those) and writes `build/probe-minfus/resultados.txt`. Its adb half has never run. `build/probe-minfus/build.py` rebuilds the two copies, "Prueba A" and "Prueba B". Git ignores `build/`, so a Gradle clean deletes them.
+- **After that:** read the results, settle the deferred finding about the notification, fix what fails, merge `origin/main`, run `check` again and ask the owner before pushing. The owner then uninstalls `io.github.jordansep.minfus.prueba`.
 - The throwaway app is in `build/probe/` (ignored by git): `build.py` builds it, `test.py` runs the corrupt and mismatched cases. The harness denies `adb install` and some `adb` reads in a background session, so the owner runs those.
 - Another session, "optimizar minfus con mary", also measures on the moto g72. Agree on turns before using it. The owner wants the installed Minfus left as it is.
 - That session reports the Minfus now on the phone is the CI build of PR #21 (`dist=ci`), which has no updater. The check from r8442 after merging needs the r8442 release installed first, with the owner's yes.
