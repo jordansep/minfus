@@ -85,6 +85,7 @@ import mihon.icons.materialsymbols.rounded.Close
 import mihon.icons.materialsymbols.rounded.DoneAll
 import mihon.icons.materialsymbols.rounded.Favorite
 import mihon.icons.materialsymbols.rounded.HourglassEmpty
+import mihon.icons.materialsymbols.rounded.Info
 import mihon.icons.materialsymbols.rounded.Person
 import mihon.icons.materialsymbols.rounded.Public
 import mihon.icons.materialsymbols.rounded.Schedule
@@ -94,6 +95,9 @@ import mihon.icons.materialsymbols.roundedfilled.Brush
 import mihon.icons.materialsymbols.roundedfilled.Favorite
 import mihon.icons.materialsymbols.roundedfilled.Pause
 import mihon.icons.materialsymbols.roundedfilled.Warning
+import minfus.linked.TrackerStatus
+import minfus.linked.toMangaStatus
+import minfus.linked.trackerStatusText
 import org.intellij.markdown.MarkdownElementTypes
 import org.intellij.markdown.MarkdownTokenTypes
 import org.intellij.markdown.ast.findChildOfType
@@ -117,6 +121,7 @@ fun MangaInfoBox(
     isTabletUi: Boolean,
     appBarPadding: Dp,
     manga: Manga,
+    trackerStatus: TrackerStatus?,
     source: Source,
     sourceName: String,
     isStubSource: Boolean,
@@ -155,6 +160,7 @@ fun MangaInfoBox(
                 MangaAndSourceTitlesSmall(
                     appBarPadding = appBarPadding,
                     manga = manga,
+                    trackerStatus = trackerStatus,
                     source = source,
                     sourceName = sourceName,
                     isStubSource = isStubSource,
@@ -165,6 +171,7 @@ fun MangaInfoBox(
                 MangaAndSourceTitlesLarge(
                     appBarPadding = appBarPadding,
                     manga = manga,
+                    trackerStatus = trackerStatus,
                     source = source,
                     sourceName = sourceName,
                     isStubSource = isStubSource,
@@ -350,6 +357,7 @@ fun ExpandableMangaDescription(
 private fun MangaAndSourceTitlesLarge(
     appBarPadding: Dp,
     manga: Manga,
+    trackerStatus: TrackerStatus?,
     source: Source,
     sourceName: String,
     isStubSource: Boolean,
@@ -377,6 +385,7 @@ private fun MangaAndSourceTitlesLarge(
             author = manga.author,
             artist = manga.artist,
             status = manga.status,
+            trackerStatus = trackerStatus,
             source = source,
             sourceName = sourceName,
             isStubSource = isStubSource,
@@ -390,6 +399,7 @@ private fun MangaAndSourceTitlesLarge(
 private fun MangaAndSourceTitlesSmall(
     appBarPadding: Dp,
     manga: Manga,
+    trackerStatus: TrackerStatus?,
     source: Source,
     sourceName: String,
     isStubSource: Boolean,
@@ -422,6 +432,7 @@ private fun MangaAndSourceTitlesSmall(
                 author = manga.author,
                 artist = manga.artist,
                 status = manga.status,
+                trackerStatus = trackerStatus,
                 source = source,
                 sourceName = sourceName,
                 isStubSource = isStubSource,
@@ -437,6 +448,7 @@ private fun ColumnScope.MangaContentInfo(
     author: String?,
     artist: String?,
     status: MangaStatus,
+    trackerStatus: TrackerStatus?,
     source: Source,
     sourceName: String,
     isStubSource: Boolean,
@@ -519,12 +531,43 @@ private fun ColumnScope.MangaContentInfo(
 
     Spacer(modifier = Modifier.height(2.dp))
 
+    if (trackerStatus is TrackerStatus.Differing) {
+        // Too long to share a line with the source name without cutting one of them off
+        Row(
+            modifier = Modifier.secondaryItemAlpha(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                imageVector = MaterialSymbols.Rounded.Info,
+                contentDescription = null,
+                modifier = Modifier
+                    .padding(end = 4.dp)
+                    .size(16.dp),
+            )
+            Text(
+                text = trackerStatusText(trackerStatus),
+                style = MaterialTheme.typography.bodyMedium,
+                textAlign = textAlign,
+            )
+        }
+        Row(
+            modifier = Modifier.secondaryItemAlpha(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            ProvideTextStyle(MaterialTheme.typography.bodyMedium) {
+                SourceName(source, sourceName, isStubSource, doSearch)
+            }
+        }
+        return
+    }
+
+    val agreedStatus = trackerStatus as? TrackerStatus.Agreed
     Row(
         modifier = Modifier.secondaryItemAlpha(),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
-            imageVector = when (status) {
+            imageVector = when (agreedStatus?.status?.toMangaStatus() ?: status) {
                 MangaStatus.Ongoing -> MaterialSymbols.Rounded.Schedule
                 MangaStatus.Completed -> MaterialSymbols.Rounded.DoneAll
                 MangaStatus.Licensed -> MaterialSymbols.Rounded.AttachMoney
@@ -542,41 +585,58 @@ private fun ColumnScope.MangaContentInfo(
         )
         ProvideTextStyle(MaterialTheme.typography.bodyMedium) {
             Text(
-                text = when (status) {
-                    MangaStatus.Ongoing -> stringResource(MR.strings.ongoing)
-                    MangaStatus.Completed -> stringResource(MR.strings.completed)
-                    MangaStatus.Licensed -> stringResource(MR.strings.licensed)
-                    MangaStatus.PublishingFinished -> stringResource(MR.strings.publishing_finished)
-                    MangaStatus.Cancelled -> stringResource(MR.strings.cancelled)
-                    MangaStatus.OnHiatus -> stringResource(MR.strings.on_hiatus)
-                    MangaStatus.Dropped -> stringResource(MR.strings.dropped)
-                    MangaStatus.Upcoming -> stringResource(MR.strings.upcoming)
-                    else -> stringResource(MR.strings.unknown)
+                text = if (agreedStatus != null) {
+                    trackerStatusText(agreedStatus)
+                } else {
+                    extensionStatusText(status)
                 },
                 overflow = TextOverflow.Ellipsis,
                 maxLines = 1,
             )
             DotSeparatorText()
-            if (isStubSource) {
-                Icon(
-                    imageVector = MaterialSymbols.RoundedFilled.Warning,
-                    contentDescription = null,
-                    modifier = Modifier
-                        .padding(end = 4.dp)
-                        .size(16.dp),
-                    tint = MaterialTheme.colorScheme.error,
-                )
-            }
-            Text(
-                text = sourceName,
-                modifier = Modifier.clickableNoIndication {
-                    doSearch(source.query(), false)
-                },
-                overflow = TextOverflow.Ellipsis,
-                maxLines = 1,
-            )
+            SourceName(source, sourceName, isStubSource, doSearch)
         }
     }
+}
+
+@Composable
+private fun extensionStatusText(status: MangaStatus): String = when (status) {
+    MangaStatus.Ongoing -> stringResource(MR.strings.ongoing)
+    MangaStatus.Completed -> stringResource(MR.strings.completed)
+    MangaStatus.Licensed -> stringResource(MR.strings.licensed)
+    MangaStatus.PublishingFinished -> stringResource(MR.strings.publishing_finished)
+    MangaStatus.Cancelled -> stringResource(MR.strings.cancelled)
+    MangaStatus.OnHiatus -> stringResource(MR.strings.on_hiatus)
+    MangaStatus.Dropped -> stringResource(MR.strings.dropped)
+    MangaStatus.Upcoming -> stringResource(MR.strings.upcoming)
+    else -> stringResource(MR.strings.unknown)
+}
+
+@Composable
+private fun SourceName(
+    source: Source,
+    sourceName: String,
+    isStubSource: Boolean,
+    doSearch: (query: String, global: Boolean) -> Unit,
+) {
+    if (isStubSource) {
+        Icon(
+            imageVector = MaterialSymbols.RoundedFilled.Warning,
+            contentDescription = null,
+            modifier = Modifier
+                .padding(end = 4.dp)
+                .size(16.dp),
+            tint = MaterialTheme.colorScheme.error,
+        )
+    }
+    Text(
+        text = sourceName,
+        modifier = Modifier.clickableNoIndication {
+            doSearch(source.query(), false)
+        },
+        overflow = TextOverflow.Ellipsis,
+        maxLines = 1,
+    )
 }
 
 private fun Source.query(): String = """src:"$name" lang:$legacyLang""".takeIf { name.isNotBlank() } ?: "srcid:$id"

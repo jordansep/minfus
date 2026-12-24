@@ -69,6 +69,7 @@ import minfus.linked.LinkedWorkSection
 import minfus.linked.ListedWorkQuestion
 import minfus.linked.PageLinkState
 import minfus.linked.rememberPageLinkState
+import minfus.linked.rememberTrackerStatus
 import minfus.linked.toPageRef
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.chapter.model.Chapter
@@ -147,6 +148,7 @@ fun MangaScreen(
                 onOpenManga = { navigator.push(MangaRoute(it)) },
             )
         },
+        trackerStatus = rememberTrackerStatus(successState.manga),
         onWebViewClicked = {
             openMangaInWebView(
                 navigator,

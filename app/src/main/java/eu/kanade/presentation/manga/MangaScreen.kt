@@ -64,6 +64,7 @@ import eu.kanade.tachiyomi.ui.manga.MangaViewModel
 import eu.kanade.tachiyomi.util.system.copyToClipboard
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.roundedfilled.PlayArrow
+import minfus.linked.TrackerStatus
 import tachiyomi.domain.chapter.model.Chapter
 import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.domain.manga.model.Manga
@@ -95,6 +96,7 @@ fun MangaScreen(
     // True when this page, or the library work it's linked to, is in the library
     isInLibrary: Boolean,
     linkedWorkSection: @Composable () -> Unit,
+    trackerStatus: TrackerStatus?,
     onWebViewClicked: (() -> Unit)?,
     onWebViewLongClicked: (() -> Unit)?,
     onTrackingClicked: () -> Unit,
@@ -155,6 +157,7 @@ fun MangaScreen(
             onAddToLibraryClicked = onAddToLibraryClicked,
             isInLibrary = isInLibrary,
             linkedWorkSection = linkedWorkSection,
+            trackerStatus = trackerStatus,
             onWebViewClicked = onWebViewClicked,
             onWebViewLongClicked = onWebViewLongClicked,
             onTrackingClicked = onTrackingClicked,
@@ -195,6 +198,7 @@ fun MangaScreen(
             onAddToLibraryClicked = onAddToLibraryClicked,
             isInLibrary = isInLibrary,
             linkedWorkSection = linkedWorkSection,
+            trackerStatus = trackerStatus,
             onWebViewClicked = onWebViewClicked,
             onWebViewLongClicked = onWebViewLongClicked,
             onTrackingClicked = onTrackingClicked,
@@ -238,6 +242,7 @@ private fun MangaScreenSmallImpl(
     onAddToLibraryClicked: () -> Unit,
     isInLibrary: Boolean,
     linkedWorkSection: @Composable () -> Unit,
+    trackerStatus: TrackerStatus?,
     onWebViewClicked: (() -> Unit)?,
     onWebViewLongClicked: (() -> Unit)?,
     onTrackingClicked: () -> Unit,
@@ -389,6 +394,7 @@ private fun MangaScreenSmallImpl(
                             isTabletUi = false,
                             appBarPadding = topPadding,
                             manga = state.manga,
+                            trackerStatus = trackerStatus,
                             source = remember { state.source },
                             sourceName = state.sourceName,
                             isStubSource = remember { state.source is StubSource },
@@ -482,6 +488,7 @@ fun MangaScreenLargeImpl(
     onAddToLibraryClicked: () -> Unit,
     isInLibrary: Boolean,
     linkedWorkSection: @Composable () -> Unit,
+    trackerStatus: TrackerStatus?,
     onWebViewClicked: (() -> Unit)?,
     onWebViewLongClicked: (() -> Unit)?,
     onTrackingClicked: () -> Unit,
@@ -625,6 +632,7 @@ fun MangaScreenLargeImpl(
                             isTabletUi = true,
                             appBarPadding = contentPadding.calculateTopPadding(),
                             manga = state.manga,
+                            trackerStatus = trackerStatus,
                             source = remember { state.source },
                             sourceName = state.sourceName,
                             isStubSource = remember { state.source is StubSource },

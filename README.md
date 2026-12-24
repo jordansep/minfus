@@ -22,7 +22,9 @@ Lector de manga, webtoons y cómics para Android (8.0 o superior). Es un fork pe
 - Reconoce también las obras de tus listas de AniList y MyAnimeList que todavía no guardaste: las marca con el logo de
   la lista, o con un ícono de "en seguimiento" si están en las dos, y tu capítulo. Al agregarlas quedan vinculadas a
   esas listas y leídas hasta donde vas, sin cambiar nada en ellas. Si puede ser otra obra, antes te pregunta. Las listas
-  se piden al abrir la app y al iniciar sesión, y se guardan en el teléfono.
+  se piden al abrir la app, al iniciar sesión y cada vez que se actualiza la biblioteca, y se guardan en el teléfono.
+- Muestra en la ficha de una obra si está en curso, en hiatus, terminada, cancelada o por salir según tus listas de
+  AniList y MyAnimeList, en lugar del estado que da la extensión. Si no coinciden, dice qué informa cada una.
 
 ## Compilar
 

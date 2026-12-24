@@ -17,8 +17,10 @@ import mihon.graphql.anilist.AniListSearchMangaQuery
 import mihon.graphql.anilist.fragment.MangaFragment
 import mihon.graphql.anilist.type.MediaFormat
 import mihon.graphql.anilist.type.MediaListStatus
+import mihon.graphql.anilist.type.MediaStatus
 import mihon.graphql.anilist.type.ScoreFormat
 import minfus.linked.ListedWork
+import minfus.linked.PublicationStatus
 import minfus.linked.WorkFormat
 import tachiyomi.domain.track.model.Track as DomainTrack
 
@@ -101,6 +103,14 @@ internal fun AniListGetMangaListQuery.Entry.toListedWork(trackId: Long): ListedW
             MediaFormat.NOVEL -> WorkFormat.Novel
             MediaFormat.ONE_SHOT -> WorkFormat.OneShot
             else -> WorkFormat.Series
+        },
+        publicationStatus = when (media.status) {
+            MediaStatus.RELEASING -> PublicationStatus.Ongoing
+            MediaStatus.HIATUS -> PublicationStatus.OnHiatus
+            MediaStatus.FINISHED -> PublicationStatus.Finished
+            MediaStatus.CANCELLED -> PublicationStatus.Cancelled
+            MediaStatus.NOT_YET_RELEASED -> PublicationStatus.Upcoming
+            else -> null
         },
     )
 }

@@ -28,6 +28,7 @@ data class MALUserListManga(
     val mediaType: String,
     @SerialName("start_date")
     val startDate: String?,
+    val status: String? = null,
     val authors: List<MALAuthorNode> = emptyList(),
 )
 

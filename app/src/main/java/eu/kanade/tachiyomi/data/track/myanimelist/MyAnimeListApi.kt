@@ -26,6 +26,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import minfus.linked.ListedWork
+import minfus.linked.PublicationStatus
 import minfus.linked.WorkFormat
 import okhttp3.CacheControl
 import okhttp3.FormBody
@@ -261,6 +262,14 @@ class MyAnimeListApi(
                 node.mediaType == "one_shot" -> WorkFormat.OneShot
                 else -> WorkFormat.Series
             },
+            publicationStatus = when (node.status) {
+                "currently_publishing" -> PublicationStatus.Ongoing
+                "on_hiatus" -> PublicationStatus.OnHiatus
+                "finished" -> PublicationStatus.Finished
+                "discontinued" -> PublicationStatus.Cancelled
+                "not_yet_published" -> PublicationStatus.Upcoming
+                else -> null
+            },
         )
     }
 
@@ -329,7 +338,7 @@ class MyAnimeListApi(
             "id,title,synopsis,num_chapters,mean,main_picture,status,media_type,start_date,authors{first_name,last_name}"
 
         private const val USER_LIST_FIELDS =
-            "list_status{start_date,finish_date},alternative_titles,num_chapters,media_type,start_date," +
+            "list_status{start_date,finish_date},alternative_titles,num_chapters,media_type,start_date,status," +
                 "authors{first_name,last_name}"
 
         private const val YEAR_DIGITS = 4

@@ -60,12 +60,17 @@ class TrackerListRequestsTest {
         return """{"data":{"MediaListCollection":{"hasNextChunk":$hasNextChunk,"lists":[$listsJson]}}}"""
     }
 
-    private fun aniListEntry(id: Int, status: String = "CURRENT", isPrivate: Boolean = false) = """
+    private fun aniListEntry(
+        id: Int,
+        status: String = "CURRENT",
+        isPrivate: Boolean = false,
+        publicationStatus: String? = null,
+    ) = """
         {
           "id": ${id + 1000}, "status": "$status", "scoreRaw": 80, "progress": 57, "private": $isPrivate,
           "startedAt": {"year": 2020, "month": 5, "day": null}, "completedAt": null,
           "media": {
-            "id": $id, "idMal": 5, "format": "MANGA", "chapters": null, "synonyms": ["Other $id"],
+            "id": $id, "idMal": 5, "format": "MANGA", "status": ${publicationStatus.toJson()}, "chapters": null, "synonyms": ["Other $id"],
             "title": {"romaji": "Romaji $id", "english": null, "native": "Native $id", "userPreferred": "Work $id"},
             "startDate": {"year": 1998},
             "staff": {"edges": [
@@ -77,6 +82,8 @@ class TrackerListRequestsTest {
           }
         }
     """
+
+    private fun String?.toJson() = if (this == null) "null" else "\"$this\""
 
     private fun myAnimeListPage(ids: IntRange, hasNext: Boolean): String {
         val entries = ids.joinToString { id ->
@@ -189,5 +196,51 @@ class TrackerListRequestsTest {
         val api = myAnimeListApi(myAnimeListPage(1..250, hasNext = true))
 
         val _ = shouldThrow<Exception> { val _ = api.getListedWorks() }
+    }
+
+    @Test
+    fun `every AniList publication status is read, and an unknown one doesn't lose the work`() = runTest {
+        val expectedStatuses = mapOf(
+            "RELEASING" to PublicationStatus.Ongoing,
+            "HIATUS" to PublicationStatus.OnHiatus,
+            "FINISHED" to PublicationStatus.Finished,
+            "CANCELLED" to PublicationStatus.Cancelled,
+            "NOT_YET_RELEASED" to PublicationStatus.Upcoming,
+            "SOMETHING_NEW" to null,
+            null to null,
+        )
+        val entries = expectedStatuses.keys.mapIndexed { id, status -> aniListEntry(id, publicationStatus = status) }
+
+        val works = aniListApi(aniListChunk(hasNextChunk = false, entries)).getListedWorks(userId = 7)
+
+        works.map { it.publicationStatus } shouldBe expectedStatuses.values.toList()
+        val query = Buffer().also { requests.single().body!!.writeTo(it) }.readUtf8()
+        // The query asks for the entry's own status too
+        Regex("\\bstatus\\b").findAll(query).count() shouldBe 2
+    }
+
+    @Test
+    fun `every MyAnimeList publication status is read, and an unknown one doesn't lose the work`() = runTest {
+        val expectedStatuses = mapOf(
+            "\"status\": \"currently_publishing\"," to PublicationStatus.Ongoing,
+            "\"status\": \"on_hiatus\"," to PublicationStatus.OnHiatus,
+            "\"status\": \"finished\"," to PublicationStatus.Finished,
+            "\"status\": \"discontinued\"," to PublicationStatus.Cancelled,
+            "\"status\": \"not_yet_published\"," to PublicationStatus.Upcoming,
+            "\"status\": \"something_new\"," to null,
+            "\"status\": null," to null,
+            "" to null,
+        )
+
+        expectedStatuses.forEach { (statusField, expectedStatus) ->
+            requests.clear()
+            val body = myAnimeListPage(
+                1..1,
+                hasNext = false,
+            ).replace("\"num_chapters\"", "$statusField\"num_chapters\"")
+
+            myAnimeListApi(body).getListedWorks().single().publicationStatus shouldBe expectedStatus
+            requests.single().url.queryParameter("fields")!!.split(",") shouldContain "status"
+        }
     }
 }

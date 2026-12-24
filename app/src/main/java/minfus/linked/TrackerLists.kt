@@ -22,6 +22,9 @@ interface ListTracker : Tracker {
 
 enum class WorkFormat { Series, OneShot, Novel }
 
+/** Whether the original work is still being published, in the words both trackers share. */
+enum class PublicationStatus { Ongoing, OnHiatus, Finished, Cancelled, Upcoming }
+
 /** A work in your list on one tracker. Its [track] belongs to no manga until the work is saved. */
 @Serializable
 data class ListedWork(
@@ -33,6 +36,8 @@ data class ListedWork(
     val authors: List<String>,
     val startYear: Int?,
     val format: WorkFormat,
+    /** Null when the tracker gives none or an unknown one, and in lists saved before it was read. */
+    val publicationStatus: PublicationStatus? = null,
 )
 
 fun Track.isPaused(): Boolean = when (trackerId) {
@@ -64,9 +69,12 @@ data class FollowedWork(val listedWorks: List<ListedWork>) {
 
 /** Joins the works of your AniList and MyAnimeList lists that are surely the same. Novels are left out. */
 fun joinLists(listedWorks: List<ListedWork>): List<FollowedWork> {
-    val (aniListWorks, myAnimeListWorks) = listedWorks
-        .filterNot { it.format == WorkFormat.Novel }
-        .partition { it.track.trackerId == Anilist.ID }
+    return joinSameWorks(listedWorks.filterNot { it.format == WorkFormat.Novel })
+}
+
+/** Joins the works of your AniList and MyAnimeList lists that are surely the same, novels included. */
+fun joinSameWorks(listedWorks: List<ListedWork>): List<FollowedWork> {
+    val (aniListWorks, myAnimeListWorks) = listedWorks.partition { it.track.trackerId == Anilist.ID }
 
     val myAnimeListWorksById = myAnimeListWorks.associateBy { it.track.remoteId }
     val pairsById = aniListWorks
@@ -111,15 +119,19 @@ private fun isSameWork(work: ListedWork, otherWork: ListedWork): Boolean {
     return sharesAuthor || (sharesOriginalTitle && sharesStartYear)
 }
 
+/** The works known by each tracker id and the work's id there. */
+fun worksByRemoteId(followedWorks: List<FollowedWork>): Map<Pair<Long, Long>, List<FollowedWork>> {
+    return followedWorks
+        .flatMap { work -> work.remoteIds.map { remoteId -> remoteId.toPair() to work } }
+        .groupBy(keySelector = { it.first }, valueTransform = { it.second })
+}
+
 /**
  * Matches titles against your library and your lists. A followed work that is in the library, by any of its ids, lends
  * its titles to its entry instead of being marked on its own.
  */
 fun matcherOf(entries: List<TitleEntry>, followedWorks: List<FollowedWork>): TitleMatcher {
-    val worksByRemoteId = followedWorks
-        .flatMap { work -> work.remoteIds.map { remoteId -> remoteId.toPair() to work } }
-        .groupBy(keySelector = { it.first }, valueTransform = { it.second })
-
+    val worksByRemoteId = worksByRemoteId(followedWorks)
     val worksInLibrary = mutableSetOf<FollowedWork>()
     val entriesWithListTitles = entries.map { entry ->
         val worksOfEntry = entry.remoteIds.flatMap { worksByRemoteId[it.toPair()].orEmpty() }
