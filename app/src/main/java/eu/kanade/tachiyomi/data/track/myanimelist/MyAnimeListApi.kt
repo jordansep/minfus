@@ -25,6 +25,7 @@ import eu.kanade.tachiyomi.util.PkceUtil
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
+import logcat.LogPriority
 import minfus.linked.ListedWork
 import minfus.linked.PublicationStatus
 import minfus.linked.WorkFormat
@@ -35,6 +36,7 @@ import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody
+import tachiyomi.core.common.util.system.logcat
 import java.text.SimpleDateFormat
 import java.util.Locale
 import tachiyomi.domain.track.model.Track as DomainTrack
@@ -268,7 +270,11 @@ class MyAnimeListApi(
                 "finished" -> PublicationStatus.Finished
                 "discontinued" -> PublicationStatus.Cancelled
                 "not_yet_published" -> PublicationStatus.Upcoming
-                else -> null
+                null -> null
+                else -> {
+                    logcat(LogPriority.WARN) { "Unknown MyAnimeList publication status: ${node.status}" }
+                    null
+                }
             },
         )
     }
