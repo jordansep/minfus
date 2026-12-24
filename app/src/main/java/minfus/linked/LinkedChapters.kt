@@ -110,8 +110,10 @@ class LinkedChapters(
 
     private fun workWithLinkedPages(workId: Long): Flow<LinkedWork> {
         val workWithChapters = flow { emitAll(getMangaWithChapters.subscribe(workId)) }
-        val linkedPages = combine(linkStore.links.filterNotNull(), workWithChapters) { links, (work, _) ->
-            links.pagesOf(work.toPageRef()).map { it.page }
+        // Not from workWithChapters: collecting it twice would read every chapter of the work twice
+        val workPage = getManga.subscribe(workId).map { it.toPageRef() }.distinctUntilChanged()
+        val linkedPages = combine(linkStore.links.filterNotNull(), workPage) { links, page ->
+            links.pagesOf(page).map { it.page }
         }
             .distinctUntilChanged()
             .flatMapLatest { pages ->
