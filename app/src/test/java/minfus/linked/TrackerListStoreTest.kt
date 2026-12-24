@@ -94,8 +94,10 @@ class TrackerListStoreTest {
         val _ = listedStatuses.first { it.ofLibraryWork(remoteIds) == status }
     }
 
-    private fun awaitRequests(count: Int) = coVerify(timeout = 5_000, exactly = count) {
-        val _ = aniList.getListedWorks()
+    // With exactly, MockK waits the whole timeout even once the count is met
+    private fun awaitRequests(count: Int) {
+        coVerify(timeout = 5_000, atLeast = count) { val _ = aniList.getListedWorks() }
+        coVerify(exactly = count) { val _ = aniList.getListedWorks() }
     }
 
     // Waits, since a save still being written would keep the folder from being deleted
