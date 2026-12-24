@@ -1,3 +1,31 @@
+# En orden de construcción, según la medición de partida de la épica.
+
+[[entry]]
+id = 3
+type = "spike"
+title = "Investigar qué gasta el procesador al deslizar portadas"
+description = "Deslizar la biblioteca y una extensión ocupa más de un núcleo entero. Un registro en el celular del dueño dice qué funciones lo gastan y qué parte se puede evitar."
+verify = "El informe reparte el gasto de los dos recorridos por función, con su porcentaje, y propone un ticket por cada arreglo que valga la pena."
+covers = ["REQ-03"]
+okrs = ["OKR-2"]
+invariants = ["INV-2"]
+hitl = true
+risk = "low"
+refine = true
+
+[[entry]]
+id = 4
+type = "spike"
+title = "Investigar qué hace la app cuando está quieta"
+description = "Con la app abierta y sin tocarla, Minfus gastó 7 segundos de procesador en 5 minutos. Un registro dice qué trabajo hace, y si continúa en segundo plano."
+verify = "El informe dice qué trabajo corre en reposo y en segundo plano, y si alcanza para explicar los cierres de Android."
+covers = ["REQ-04"]
+okrs = ["OKR-3"]
+invariants = ["INV-2"]
+hitl = true
+risk = "low"
+refine = true
+
 [[entry]]
 id = 1
 type = "bug"
