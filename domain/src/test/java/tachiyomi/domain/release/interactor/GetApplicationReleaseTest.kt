@@ -28,6 +28,7 @@ class GetApplicationReleaseTest {
             "info",
             "http://example.com/release_link",
             "http://example.com/release_link.apk",
+            null,
         )
 
         coEvery { releaseService.latest(any()) } returns release
@@ -54,6 +55,7 @@ class GetApplicationReleaseTest {
             "info",
             "http://example.com/release_link",
             "http://example.com/release_link.apk",
+            null,
         )
 
         coEvery { releaseService.latest(any()) } returns release
@@ -80,6 +82,7 @@ class GetApplicationReleaseTest {
             "info",
             "http://example.com/release_link",
             "http://example.com/release_link.apk",
+            null,
         )
 
         coEvery { releaseService.latest(any()) } returns release
