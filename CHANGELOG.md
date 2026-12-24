@@ -66,6 +66,7 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
 
 ### Improved
 - Use less battery when opening the app and loading chapter lists ([@jordansep](https://github.com/jordansep))
+- Do less repeated work when loading your extensions, by reading only the details of extensions instead of those of every app on the phone ([@jordansep](https://github.com/jordansep))
 - Download the page being read first in online chapters ([@wwww-wwww](https://github.com/wwww-wwww), [@AntsyLich](https://github.com/AntsyLich))
 - Load ahead only in the chapter being read so it loads sooner, and download an adjacent chapter's pages only near it ([@AntsyLich](https://github.com/AntsyLich))
 - Scroll smoothly with the mouse wheel in long strip, instead of jumping with each notch ([@AntsyLich](https://github.com/AntsyLich))
@@ -119,6 +120,7 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
 
 ### Other
 - Say in every version what was done, even when it changes nothing you would notice ([@jordansep](https://github.com/jordansep))
+- Measure how much work the app gives a phone and how smoothly it moves, and plan the next performance fixes from the results; this changes nothing in the app yet ([@jordansep](https://github.com/jordansep))
 
 ## [v0.21.3] - 2026-10-26
 ### Added
