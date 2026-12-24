@@ -15,6 +15,7 @@ fun aniListWork(
     authors: List<String> = emptyList(),
     startYear: Int? = null,
     format: WorkFormat = WorkFormat.Series,
+    publicationStatus: PublicationStatus? = null,
 ) = ListedWork(
     track = track(Anilist.ID, id, titles.first(), chapter, status),
     reportedMyAnimeListId = myAnimeListId,
@@ -23,6 +24,7 @@ fun aniListWork(
     authors = authors,
     startYear = startYear,
     format = format,
+    publicationStatus = publicationStatus,
 )
 
 /** A work of a MyAnimeList list. */
@@ -35,6 +37,7 @@ fun myAnimeListWork(
     authors: List<String> = emptyList(),
     startYear: Int? = null,
     format: WorkFormat = WorkFormat.Series,
+    publicationStatus: PublicationStatus? = null,
 ) = ListedWork(
     track = track(MyAnimeList.ID, id, titles.first(), chapter, status),
     reportedMyAnimeListId = null,
@@ -43,6 +46,7 @@ fun myAnimeListWork(
     authors = authors,
     startYear = startYear,
     format = format,
+    publicationStatus = publicationStatus,
 )
 
 private fun track(trackerId: Long, remoteId: Long, title: String, chapter: Double, status: Long) = Track(

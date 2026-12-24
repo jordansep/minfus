@@ -30,6 +30,7 @@ query AniListGetMangaList(
           id
           idMal
           format
+          status
           chapters
           synonyms
           title {

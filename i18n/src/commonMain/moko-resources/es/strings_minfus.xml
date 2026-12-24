@@ -18,6 +18,12 @@
     <string name="listed_work_question">¿Es «%1$s»?</string>
     <string name="listed_work_fetching">Consultando la página…</string>
     <string name="added_page_behind">«%1$s» llega hasta el capítulo %2$s en esta página y vas por el %3$s, así que no se marcó ningún capítulo como leído</string>
+    <string name="publication_status_ongoing">En curso</string>
+    <string name="publication_status_on_hiatus">En hiatus</string>
+    <string name="publication_status_finished">Terminada</string>
+    <string name="publication_status_cancelled">Cancelada</string>
+    <string name="publication_status_upcoming">Próximamente</string>
+    <string name="publication_status_differing">AniList: %1$s · MyAnimeList: %2$s</string>
     <string name="duplicate_works">Obras repetidas</string>
     <string name="duplicate_works_notice">Obras guardadas más de una vez: %1$d</string>
     <string name="duplicate_works_hint">Elegí qué entrada de cada obra queda en tu biblioteca.</string>

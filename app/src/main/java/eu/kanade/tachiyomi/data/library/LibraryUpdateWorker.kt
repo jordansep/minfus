@@ -38,9 +38,11 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import logcat.LogPriority
@@ -53,6 +55,7 @@ import minfus.challenge.PendingChallenge
 import minfus.challenge.PendingChallenges
 import minfus.linked.LinkStore
 import minfus.linked.LinkedChapters
+import minfus.linked.TrackerListStore
 import minfus.linked.toPageRef
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.core.common.preference.getAndSet
@@ -85,7 +88,10 @@ import kotlin.concurrent.atomics.AtomicInt
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
 import kotlin.concurrent.atomics.plusAssign
 import kotlin.time.Clock
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
+
+private val LIST_REFRESH_TIMEOUT = 1.minutes
 
 @OptIn(ExperimentalAtomicApi::class)
 class LibraryUpdateWorker(private val context: Context, workerParams: WorkerParameters) :
@@ -114,6 +120,8 @@ class LibraryUpdateWorker(private val context: Context, workerParams: WorkerPara
     @Inject private lateinit var linkedChapters: LinkedChapters
 
     @Inject private lateinit var linkStore: LinkStore
+
+    @Inject private lateinit var trackerListStore: TrackerListStore
 
     @Inject private lateinit var pendingChallenges: PendingChallenges
 
@@ -148,20 +156,25 @@ class LibraryUpdateWorker(private val context: Context, workerParams: WorkerPara
             addMangaToQueue(categoryId)
         }
 
-        return withContext(Dispatchers.IO) {
-            try {
-                updateChapterList(retriedSources)
-                Result.success()
-            } catch (e: Exception) {
-                if (e is CancellationException) {
-                    // Assume success although cancelled
+        return coroutineScope {
+            // Whatever the queue holds, since the lists also cover the works this update skips. Bounded, since no other
+            // update can start until this one ends
+            launch { withTimeoutOrNull(LIST_REFRESH_TIMEOUT) { trackerListStore.refresh() } }
+            withContext(Dispatchers.IO) {
+                try {
+                    updateChapterList(retriedSources)
                     Result.success()
-                } else {
-                    logcat(LogPriority.ERROR, e)
-                    Result.failure()
+                } catch (e: Exception) {
+                    if (e is CancellationException) {
+                        // Assume success although cancelled
+                        Result.success()
+                    } else {
+                        logcat(LogPriority.ERROR, e)
+                        Result.failure()
+                    }
+                } finally {
+                    notifier.cancelProgressNotification()
                 }
-            } finally {
-                notifier.cancelProgressNotification()
             }
         }
     }
