@@ -13,6 +13,9 @@ interface ExtensionStoreRepository {
 
     suspend fun refreshAll()
 
+    /** [refreshAll] and [fetchExtensions] together, without fetching a store's index twice. */
+    suspend fun refreshAllAndFetchExtensions(): List<Extension.Available>
+
     suspend fun fetchExtensions(): List<Extension.Available>
 
     suspend fun getAll(): List<ExtensionStore>

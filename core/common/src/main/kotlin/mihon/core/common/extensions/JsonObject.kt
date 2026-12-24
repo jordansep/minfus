@@ -12,4 +12,8 @@ val JsonObject.Companion.EMPTY: JsonObject
 
 fun JsonObject.toByteArray(): ByteArray = toString().encodeToByteArray()
 
-fun ByteArray.toJsonObject(): JsonObject = Json.decodeFromString<JsonObject>(decodeToString())
+fun ByteArray.toJsonObject(): JsonObject {
+    // Nearly every chapter and manga row holds an empty one, and parsing it is slow over a whole list
+    if (contentEquals(JsonObjectEmptyBytes)) return JsonObjectEmpty
+    return Json.decodeFromString<JsonObject>(decodeToString())
+}

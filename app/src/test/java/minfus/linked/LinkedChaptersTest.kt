@@ -10,6 +10,7 @@ import io.mockk.mockk
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Test
@@ -17,6 +18,7 @@ import tachiyomi.domain.chapter.model.Chapter
 import tachiyomi.domain.manga.interactor.GetManga
 import tachiyomi.domain.manga.interactor.GetMangaWithChapters
 import tachiyomi.domain.manga.model.Manga
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.time.Instant
 
 class LinkedChaptersTest {
@@ -104,6 +106,9 @@ class LinkedChaptersTest {
         coVerify(exactly = 1) { val _ = linkStore.awaitLinks() }
     }
 
+    /** How many times the chapters of your page were read, maybe from several threads at once. */
+    private val workChapterReads = AtomicInteger()
+
     private fun numbered(upTo: Int, mangaId: Long, readUpTo: Int = 0) = (1..upTo).map {
         Chapter.create().copy(id = mangaId * 1000 + it, mangaId = mangaId, number = "$it", read = it <= readUpTo)
     }
@@ -122,10 +127,14 @@ class LinkedChaptersTest {
             titleIndex = mockk(),
             linkedReading = mockk { every { savedProgress(WORK_ID) } returns flowOf(60.0) },
             getManga = mockk {
+                every { subscribe(WORK_ID) } returns flowOf(work)
                 pages.forEach { (page, _) -> every { subscribe(page.url, page.source) } returns flowOf(page) }
             },
             getMangaWithChapters = mockk<GetMangaWithChapters> {
-                coEvery { subscribe(WORK_ID, any()) } returns flowOf(work to numbered(60, WORK_ID, readUpTo = 60))
+                coEvery { subscribe(WORK_ID, any()) } returns flow {
+                    val _ = workChapterReads.incrementAndGet()
+                    emit(work to numbered(60, WORK_ID, readUpTo = 60))
+                }
                 pages.forEach { (page, chapters) ->
                     coEvery { subscribe(page.id, true) } returns
                         flowOf(page to chapters)
@@ -153,6 +162,13 @@ class LinkedChaptersTest {
     @Test
     fun `with every page ahead failing your page continues`() = runTest {
         chapterAheadWith(failing = setOf(10L, 20L)).chapterAhead(WORK_ID).first() shouldBe null
+    }
+
+    @Test
+    fun `the chapters of your page are read once`() = runTest {
+        val _ = chapterAheadWith(failing = emptySet()).chapterAhead(WORK_ID).first()
+
+        workChapterReads.get() shouldBe 1
     }
 
     companion object {
