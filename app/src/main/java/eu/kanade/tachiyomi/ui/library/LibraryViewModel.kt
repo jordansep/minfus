@@ -49,6 +49,7 @@ import mihon.core.common.utils.mutate
 import mihon.core.metro.AppCoroutineScope
 import mihon.domain.library.model.search.QueryNode
 import mihon.feature.library.matches
+import minfus.linked.CoverStatuses
 import minfus.linked.LinkedChapters
 import tachiyomi.core.common.preference.CheckboxState
 import tachiyomi.core.common.preference.TriState
@@ -102,6 +103,7 @@ class LibraryViewModel(
     private val downloadCache: DownloadCache,
     private val trackerManager: TrackerManager,
     private val linkedChapters: LinkedChapters,
+    private val coverStatuses: CoverStatuses,
 ) : ViewModel() {
 
     private val subscriberGate = SubscriberGate()
@@ -428,7 +430,11 @@ class LibraryViewModel(
                 // So the library doesn't wait for the links file and the linked pages' chapters
                 .onStart { emit(emptySet()) }
                 .distinctUntilChanged(),
-        ) { libraryManga, preferences, _, worksWithLinkedChapterAhead ->
+            coverStatuses.subscribe()
+                // So the library doesn't wait for the tracks
+                .onStart { emit(emptyMap()) }
+                .distinctUntilChanged(),
+        ) { libraryManga, preferences, _, worksWithLinkedChapterAhead, statusesByMangaId ->
             val sources = libraryManga
                 .mapTo(mutableSetOf()) { it.manga.source }
                 .associateWith { sourceManager.getOrStub(it) }
@@ -466,6 +472,7 @@ class LibraryViewModel(
                         },
                     ),
                     hasLinkedChapterAhead = manga.id in worksWithLinkedChapterAhead,
+                    coverStatus = statusesByMangaId[manga.id],
                 )
             }
         }
