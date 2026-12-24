@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -32,7 +31,6 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -66,12 +64,6 @@ private val ContinueReadingButtonListSpacing = 8.dp
 
 private val CoverStatusDotGridPadding = 6.dp
 private val CoverStatusDotListPadding = 2.dp
-
-/** What the dot and the paddings around it and the title take from the title's width. */
-private val CoverStatusDotTitleSpace = 30.dp
-
-/** Room for about three letters. */
-private val MinTitleWidthBesideDot = 24.sp
 
 private const val GRID_SELECTED_COVER_ALPHA = 0.76f
 
@@ -157,102 +149,38 @@ private fun BoxScope.CoverTextOverlay(
             .fillMaxWidth()
             .align(Alignment.BottomCenter),
     )
-    if (statusDot == null) {
-        CoverTitleRow(
-            title = title,
-            onClickContinueReading = onClickContinueReading,
-            modifier = Modifier.align(Alignment.BottomStart),
-        )
-        return
-    }
-    BoxWithConstraints(modifier = Modifier.align(Alignment.BottomStart)) {
-        val buttonWidth = if (onClickContinueReading != null) {
-            ContinueReadingButtonSizeSmall + ContinueReadingButtonGridPadding
-        } else {
-            0.dp
-        }
-        val titleWidthBesideDot = maxWidth - buttonWidth - CoverStatusDotTitleSpace
-        val minTitleWidth = with(LocalDensity.current) { MinTitleWidthBesideDot.toDp() }
-        if (titleWidthBesideDot >= minTitleWidth) {
-            CoverTitleRow(
-                title = title,
-                onClickContinueReading = onClickContinueReading,
-                statusDot = statusDot,
-            )
-        } else {
-            // Above the title and away from the unread badge, or the dot would push the title and the button out
-            Column {
-                Box(
-                    modifier = Modifier
-                        .padding(end = CoverStatusDotGridPadding)
-                        .align(Alignment.End),
-                ) {
-                    statusDot()
-                }
-                // Kept short, so the dot stays below the badges
-                CoverTitleRow(
-                    title = title,
-                    onClickContinueReading = onClickContinueReading,
-                    titleMaxLines = 1,
-                    titleTopPadding = 0.dp,
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun CoverTitleRow(
-    title: String,
-    onClickContinueReading: (() -> Unit)?,
-    modifier: Modifier = Modifier,
-    statusDot: (@Composable () -> Unit)? = null,
-    titleMaxLines: Int = 2,
-    titleTopPadding: Dp = 8.dp,
-) {
-    Row(
-        modifier = modifier,
-        verticalAlignment = Alignment.Bottom,
-    ) {
+    Column(modifier = Modifier.align(Alignment.BottomStart)) {
         if (statusDot != null) {
-            Box(
-                modifier = Modifier
-                    .padding(start = CoverStatusDotGridPadding)
-                    .align(Alignment.CenterVertically),
-            ) {
+            Box(modifier = Modifier.padding(start = 8.dp)) {
                 statusDot()
             }
         }
-        GridItemTitle(
-            modifier = Modifier
-                .weight(1f)
-                .padding(
-                    start = if (statusDot != null) 4.dp else 8.dp,
-                    top = titleTopPadding,
-                    end = 8.dp,
-                    bottom = 8.dp,
+        Row(verticalAlignment = Alignment.Bottom) {
+            GridItemTitle(
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(8.dp),
+                title = title,
+                style = MaterialTheme.typography.titleSmall.copy(
+                    color = Color.White,
+                    shadow = Shadow(
+                        color = Color.Black,
+                        blurRadius = 4f,
+                    ),
                 ),
-            title = title,
-            style = MaterialTheme.typography.titleSmall.copy(
-                color = Color.White,
-                shadow = Shadow(
-                    color = Color.Black,
-                    blurRadius = 4f,
-                ),
-            ),
-            minLines = 1,
-            maxLines = titleMaxLines,
-        )
-        if (onClickContinueReading != null) {
-            ContinueReadingButton(
-                size = ContinueReadingButtonSizeSmall,
-                iconSize = ContinueReadingButtonIconSizeSmall,
-                onClick = onClickContinueReading,
-                modifier = Modifier.padding(
-                    end = ContinueReadingButtonGridPadding,
-                    bottom = ContinueReadingButtonGridPadding,
-                ),
+                minLines = 1,
             )
+            if (onClickContinueReading != null) {
+                ContinueReadingButton(
+                    size = ContinueReadingButtonSizeSmall,
+                    iconSize = ContinueReadingButtonIconSizeSmall,
+                    onClick = onClickContinueReading,
+                    modifier = Modifier.padding(
+                        end = ContinueReadingButtonGridPadding,
+                        bottom = ContinueReadingButtonGridPadding,
+                    ),
+                )
+            }
         }
     }
 }

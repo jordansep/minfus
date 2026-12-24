@@ -111,6 +111,10 @@ Under `app/src/main/java/`; `M/` is `minfus/linked/`, `L/` is `eu/kanade/present
 
 ## Plan Change Log
 
+### 2026-12-24 — Changes the owner asked for after the build
+- In the compact grid the dot always goes above the title, on the left. This replaces the narrow cover layout in Implementation Notes and settles the three review findings about it; titles keep their two lines. On a 360dp phone it can meet the unread badge from about 6 columns; the owner uses 3.
+- An unknown MyAnimeList publication status is logged instead of dropped silently. `on_hiatus` and `discontinued` are confirmed by API responses quoted in a client's documentation (https://mal-api-client-upgraded.readthedocs.io/en/latest/Inconsistencies.html), not yet with a real account.
+
 ## Review Triage Log
 
 ### 2026-12-24 — Review pass
@@ -157,7 +161,7 @@ Status: built
 - Emulator, on a build before the narrow cover layout, offline and with made-up lists: the saved dots load; the three colours stand out on white, black and same-coloured covers; the four views place the dot; title and status are both in the accessibility tree.
 
 **Residual risks:**
-- Never seen on a device: the narrow cover layout. Installing the final build on the emulator was denied.
+- Never seen on a device: the dot above the title in the compact grid. Installing the final build on the emulator was denied.
 - Not checked on a device: selected covers, spoken TalkBack, large fonts, the list, comfortable and cover-only views in dark theme or without the button, a dot changing live, and scrolling with hundreds of works.
 - From about 6 columns, the corner dot overlaps the button in the comfortable and cover-only grids.
-- MyAnimeList's values for hiatus and cancelled are still unconfirmed with a real account.
+- MyAnimeList's hiatus and cancelled works haven't been seen with a real account.
