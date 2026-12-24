@@ -25,6 +25,12 @@ import okio.gzip
 import tachiyomi.core.common.util.system.logcat
 import kotlin.coroutines.cancellation.CancellationException
 
+/** A store as its index describes it, with its extensions when the index lists them itself. */
+class FetchedExtensionStore(
+    val store: ExtensionStore,
+    val extensionList: NetworkExtensionStore.ExtensionList?,
+)
+
 @Inject
 @SingleIn(AppScope::class)
 class ExtensionStoreService(
@@ -32,9 +38,11 @@ class ExtensionStoreService(
     private val json: Json,
     private val protoBuf: ProtoBuf,
 ) {
-    suspend fun fetch(indexUrl: String): Result<ExtensionStore> = withContext(Dispatchers.IO) { fetchStore(indexUrl) }
+    suspend fun fetch(indexUrl: String): Result<FetchedExtensionStore> {
+        return withContext(Dispatchers.IO) { fetchStore(indexUrl) }
+    }
 
-    private suspend fun fetchStore(indexUrl: String): Result<ExtensionStore> {
+    private suspend fun fetchStore(indexUrl: String): Result<FetchedExtensionStore> {
         var updatedIndexUrl: String = indexUrl
         return try {
             val response = network.client.newCall(GET(updatedIndexUrl)).awaitSuccess()
@@ -63,7 +71,10 @@ class ExtensionStoreService(
                     return fetchStore(networkStore.indexV2)
                 }
 
-                networkStore.toExtensionStore(updatedIndexUrl)
+                FetchedExtensionStore(
+                    store = networkStore.toExtensionStore(updatedIndexUrl),
+                    extensionList = (networkStore as? NetworkExtensionStore)?.extensionList,
+                )
             }
             Result.success(store)
         } catch (e: CancellationException) {
@@ -76,9 +87,15 @@ class ExtensionStoreService(
         }
     }
 
-    suspend fun getExtensions(store: ExtensionStore): Result<List<Extension.Available>> = withContext(Dispatchers.IO) {
+    /** The extensions of [store], from [fetchedList] when the store's index, just fetched, already had them. */
+    suspend fun getExtensions(
+        store: ExtensionStore,
+        fetchedList: NetworkExtensionStore.ExtensionList? = null,
+    ): Result<List<Extension.Available>> = withContext(Dispatchers.IO) {
         try {
-            val extensions = if (store.extensionListUrl != null) {
+            val extensions = if (store.extensionListUrl == null && fetchedList != null) {
+                fetchedList.toAvailableExtensions(store)
+            } else if (store.extensionListUrl != null) {
                 val response = network.client.newCall(GET(store.extensionListUrl!!)).awaitSuccess()
                 response.body.source().decompressIfGzipped().use { source ->
                     when (source.peek().readByte()) {
