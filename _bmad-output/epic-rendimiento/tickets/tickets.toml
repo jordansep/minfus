@@ -1,25 +1,12 @@
-# En orden de construcción, según la medición de partida de la épica.
+# En orden de construcción, según las mediciones de la épica.
 
 [[entry]]
-id = 3
-type = "spike"
-title = "Investigar qué gasta el procesador al deslizar portadas"
-description = "Deslizar la biblioteca y una extensión ocupa más de un núcleo entero. Un registro en el celular del dueño dice qué funciones lo gastan y qué parte se puede evitar."
-verify = "El informe reparte el gasto de los dos recorridos por función, con su porcentaje, y propone un ticket por cada arreglo que valga la pena."
-covers = ["REQ-03"]
-okrs = ["OKR-2"]
-invariants = ["INV-2"]
-hitl = true
-risk = "low"
-refine = true
-
-[[entry]]
-id = 4
-type = "spike"
-title = "Investigar qué hace la app cuando está quieta"
-description = "Con la app abierta y sin tocarla, Minfus gastó 7 segundos de procesador en 5 minutos. Un registro dice qué trabajo hace, y si continúa en segundo plano."
-verify = "El informe dice qué trabajo corre en reposo y en segundo plano, y si alcanza para explicar los cierres de Android."
-covers = ["REQ-04"]
+id = 5 # issue #29
+type = "bug"
+title = "La barra de desplazamiento gasta procesador con la app quieta"
+description = "La barra de las listas deja de despertarse 10 veces por segundo y trabaja solo cuando la lista se mueve, sin cambiar cómo se ve."
+verify = "La app quieta gasta menos de 1 s de procesador en 5 minutos, abierta y en segundo plano, y la barra aparece, se oculta y se arrastra como antes."
+covers = ["REQ-05"]
 okrs = ["OKR-3"]
 invariants = ["INV-2"]
 hitl = true
@@ -27,7 +14,33 @@ risk = "low"
 refine = true
 
 [[entry]]
-id = 1
+id = 6 # issue #30
+type = "bug"
+title = "Cada portada abre un decodificador solo para saber su formato"
+description = "Minfus averigua el formato de una portada con sus primeros bytes, sin abrir un decodificador completo."
+verify = "Reconoce los mismos formatos que antes, y abrir el decodificador ya no pesa al deslizar la biblioteca."
+covers = ["REQ-06"]
+okrs = ["OKR-2"]
+invariants = ["INV-2"]
+hitl = true
+risk = "low"
+refine = true
+
+[[entry]]
+id = 7 # issue #31
+type = "story"
+title = "Guardar una copia chica de cada portada"
+description = "Las grillas y listas muestran una copia chica de la portada guardada, en lugar de procesar la original cada vez. Antes de construir se mide el tamaño real de las portadas."
+verify = "Deslizar la biblioteca gasta menos procesador, sin diferencias visibles, y una portada cambiada se ve al día."
+covers = ["REQ-07"]
+okrs = ["OKR-2"]
+invariants = ["INV-2"]
+hitl = true
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 1 # issue #25
 type = "bug"
 title = "Leer un capítulo recalcula toda la biblioteca"
 description = "El índice de títulos deja de volver a contar los capítulos de todas las obras cada vez que se guarda el avance de lectura o un capítulo nuevo."
@@ -40,7 +53,7 @@ risk = "medium"
 refine = true
 
 [[entry]]
-id = 2
+id = 2 # issue #26
 type = "bug"
 title = "La biblioteca revisa los grupos de cada capítulo sin necesidad"
 description = "La consulta de la biblioteca revisa los grupos de traducción solo en las obras que tienen alguno excluido."
@@ -50,4 +63,30 @@ okrs = ["OKR-1"]
 invariants = ["INV-1", "INV-2"]
 hitl = true
 risk = "medium"
+refine = true
+
+[[entry]]
+id = 3 # issue #27, informe entregado
+type = "spike"
+title = "Investigar qué gasta el procesador al deslizar portadas"
+description = "Deslizar la biblioteca y una extensión ocupa más de un núcleo entero. Un registro en el celular del dueño dice qué funciones lo gastan y qué parte se puede evitar."
+verify = "El informe reparte el gasto de los dos recorridos por función, con su porcentaje, y propone un ticket por cada arreglo que valga la pena."
+covers = ["REQ-03"]
+okrs = ["OKR-2"]
+invariants = ["INV-2"]
+hitl = true
+risk = "low"
+refine = true
+
+[[entry]]
+id = 4 # issue #28, informe entregado
+type = "spike"
+title = "Investigar qué hace la app cuando está quieta"
+description = "Con la app abierta y sin tocarla, Minfus gastó 7 segundos de procesador en 5 minutos. Un registro dice qué trabajo hace, y si continúa en segundo plano."
+verify = "El informe dice qué trabajo corre en reposo y en segundo plano, y si alcanza para explicar los cierres de Android."
+covers = ["REQ-04"]
+okrs = ["OKR-3"]
+invariants = ["INV-2"]
+hitl = true
+risk = "low"
 refine = true
