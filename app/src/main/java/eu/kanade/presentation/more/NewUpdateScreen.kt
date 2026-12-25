@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -12,6 +14,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -77,11 +80,14 @@ fun NewUpdateScreen(
                 MR.strings.downloading_with_progress,
                 downloadProgress(),
             )
-            NewUpdateScreenModel.Stage.Downloaded -> stringResource(MR.strings.action_install)
+            NewUpdateScreenModel.Stage.Downloaded, NewUpdateScreenModel.Stage.InstallFailed ->
+                stringResource(MR.strings.action_install)
+            NewUpdateScreenModel.Stage.Installing -> stringResource(MR.strings.ext_installing)
             NewUpdateScreenModel.Stage.Failed -> stringResource(MR.strings.action_retry)
         },
         onAcceptClick = onAcceptUpdate,
-        canAccept = stage != NewUpdateScreenModel.Stage.Downloading,
+        canAccept = stage != NewUpdateScreenModel.Stage.Downloading &&
+            stage != NewUpdateScreenModel.Stage.Installing,
         rejectText = stringResource(MR.strings.action_not_now),
         onRejectClick = onRejectUpdate,
         rejectAction = {
@@ -98,6 +104,10 @@ fun NewUpdateScreen(
                 .fillMaxWidth()
                 .padding(vertical = MaterialTheme.padding.large),
         ) {
+            if (stage == NewUpdateScreenModel.Stage.InstallFailed) {
+                InstallFailedMessage()
+            }
+
             MarkdownRender(
                 content = changelogInfo,
                 flavour = remember { GFMFlavourDescriptor() },
@@ -113,6 +123,22 @@ fun NewUpdateScreen(
             }
         }
     }
+}
+
+@Composable
+private fun InstallFailedMessage() {
+    // The release notes may be scrolled past it
+    val bringIntoViewRequester = remember { BringIntoViewRequester() }
+    LaunchedEffect(Unit) {
+        bringIntoViewRequester.bringIntoView()
+    }
+    Text(
+        text = stringResource(MR.strings.app_update_install_failed),
+        modifier = Modifier
+            .bringIntoViewRequester(bringIntoViewRequester)
+            .padding(bottom = MaterialTheme.padding.medium),
+        color = MaterialTheme.colorScheme.error,
+    )
 }
 
 @PreviewLightDark

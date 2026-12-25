@@ -15,12 +15,18 @@ fun NewUpdateScreen(
     changelogInfo: String,
     releaseLink: String,
     downloadLink: String,
+    profileLink: String?,
 ) {
     val navigator = LocalNavigator.current
     val context = LocalContext.current
     val viewModel =
         assistedMetroViewModel<NewUpdateScreenModel, NewUpdateScreenModel.Factory> {
-            create(changelogInfo = changelogInfo, downloadLink = downloadLink)
+            create(
+                versionName = versionName,
+                changelogInfo = changelogInfo,
+                downloadLink = downloadLink,
+                profileLink = profileLink,
+            )
         }
 
     val state by viewModel.state.collectAsState()
@@ -34,8 +40,9 @@ fun NewUpdateScreen(
         onAcceptUpdate = {
             when (state.stage) {
                 NewUpdateScreenModel.Stage.Available, NewUpdateScreenModel.Stage.Failed -> viewModel.startDownload()
-                NewUpdateScreenModel.Stage.Downloaded -> viewModel.installUpdate()
-                else -> Unit
+                NewUpdateScreenModel.Stage.Downloaded, NewUpdateScreenModel.Stage.InstallFailed ->
+                    viewModel.installUpdate()
+                NewUpdateScreenModel.Stage.Downloading, NewUpdateScreenModel.Stage.Installing -> Unit
             }
         },
         onRejectUpdate = navigator::pop,

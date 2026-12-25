@@ -34,7 +34,12 @@ class ReleaseServiceImpl(
             }
         } ?: return null
 
-        val downloadLink = getDownloadLink(release = release, isFoss = arguments.isFoss) ?: return null
+        val downloadLink = if (arguments.isFoss) {
+            getApkLinks(release.assets)[FOSS]
+        } else {
+            getApkLink(release.assets, abi = Build.SUPPORTED_ABIS[0])
+        }
+        if (downloadLink == null) return null
 
         return Release(
             version = release.version,
@@ -43,6 +48,7 @@ class ReleaseServiceImpl(
             },
             releaseLink = release.releaseLink,
             downloadLink = downloadLink,
+            profileLink = release.assets.find { it.name.endsWith(".dm") }?.downloadLink,
         )
     }
 
@@ -70,16 +76,15 @@ class ReleaseServiceImpl(
         }
     }
 
-    private fun getDownloadLink(release: GithubRelease, isFoss: Boolean): String? {
-        val map = release.assets.associate { asset ->
-            BUILD_TYPES.find { "-$it" in asset.name } to asset.downloadLink
-        }
+    internal fun getApkLink(assets: List<GitHubAsset>, abi: String): String? {
+        val apkLinks = getApkLinks(assets)
+        return apkLinks[abi] ?: apkLinks[null]
+    }
 
-        return if (!isFoss) {
-            map[Build.SUPPORTED_ABIS[0]] ?: map[null]
-        } else {
-            map[FOSS]
-        }
+    private fun getApkLinks(assets: List<GitHubAsset>): Map<String?, String> {
+        return assets
+            .filter { it.name.endsWith(".apk") }
+            .associate { asset -> BUILD_TYPES.find { "-$it" in asset.name } to asset.downloadLink }
     }
 
     companion object {

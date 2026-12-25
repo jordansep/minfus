@@ -67,6 +67,7 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
 ### Improved
 - Use less battery when opening the app and loading chapter lists ([@jordansep](https://github.com/jordansep))
 - Use less battery while the app is open but untouched, or in the background ([@jordansep](https://github.com/jordansep))
+- Open Minfus as fast as usual right after updating it from the app on Android 12 and later, install without confirming twice when Android allows it, and get a notification to go back to it ([@jordansep](https://github.com/jordansep))
 - Download the page being read first in online chapters ([@wwww-wwww](https://github.com/wwww-wwww), [@AntsyLich](https://github.com/AntsyLich))
 - Load ahead only in the chapter being read so it loads sooner, and download an adjacent chapter's pages only near it ([@AntsyLich](https://github.com/AntsyLich))
 - Scroll smoothly with the mouse wheel in long strip, instead of jumping with each notch ([@AntsyLich](https://github.com/AntsyLich))

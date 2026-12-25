@@ -75,13 +75,24 @@ jobs:
           keyAlias: ${{ secrets.ALIAS }}
           keyPassword: ${{ secrets.KEY_PASSWORD }}
 
-      - name: Rename APKs
+      - name: Rename files
         if: steps.tag.outputs.exists == 'false'
         run: |
           set -e
 
           mv app/build/outputs/apk/release/app-universal-release.apk minfus-${{ steps.tag.outputs.tag }}.apk
           mv app/build/outputs/apk/release/app-arm64-v8a-release.apk minfus-arm64-v8a-${{ steps.tag.outputs.tag }}.apk
+
+          # Android 12 and later compile the app with this profile while installing it. Every APK has the same code, so
+          # one serves them all. Versions already installed ignore the extension, and without -foss in its name they
+          # would download it instead of their APK
+          profile="$(jq -r '.baselineProfiles[] | select(.minApi == 31) | .baselineProfiles[]
+            | select(endswith("/app-universal-release.dm"))' app/build/outputs/apk/release/output-metadata.json)"
+          if [ -z "$profile" ] || [ ! -s "app/build/outputs/apk/release/$profile" ]; then
+            echo "::error::The build has no profile for Android 12 and later"
+            exit 1
+          fi
+          mv "app/build/outputs/apk/release/$profile" minfus-foss-${{ steps.tag.outputs.tag }}.dm
 
       - name: Write release notes
         if: steps.tag.outputs.exists == 'false'
@@ -95,13 +106,18 @@ jobs:
 
       - name: Publish prerelease
         if: steps.tag.outputs.exists == 'false'
-        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
-        with:
-          tag_name: ${{ steps.tag.outputs.tag }}
-          name: Minfus ${{ steps.tag.outputs.tag }}
-          target_commitish: ${{ github.event.workflow_run.head_sha }}
-          body_path: ${{ runner.temp }}/release-notes.md
-          prerelease: true
-          files: |
-            minfus-${{ steps.tag.outputs.tag }}.apk
-            minfus-arm64-v8a-${{ steps.tag.outputs.tag }}.apk
+        # The app offers a release as soon as it's visible. gh uploads the files to a draft, publishes it once they're
+        # all up and deletes it if one fails
+        run: |
+          gh release create "$TAG" \
+            "minfus-$TAG.apk" \
+            "minfus-arm64-v8a-$TAG.apk" \
+            "minfus-foss-$TAG.dm" \
+            --repo "${{ github.repository }}" \
+            --title "Minfus $TAG" \
+            --target "${{ github.event.workflow_run.head_sha }}" \
+            --notes-file "$RUNNER_TEMP/release-notes.md" \
+            --prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.tag.outputs.tag }}

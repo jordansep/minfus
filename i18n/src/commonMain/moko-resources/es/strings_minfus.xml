@@ -56,4 +56,8 @@
     <string name="challenges_notification_text">Tocá para verificarlas y terminar de actualizar tu biblioteca</string>
     <string name="chapter_error">No se pudo abrir el capítulo</string>
     <string name="chapter_error_read_elsewhere">Leer en %1$s</string>
+    <string name="app_update_install_failed">No se pudo instalar la actualización. Podés volver a intentar</string>
+    <string name="channel_app_updated">Actualizaciones de Minfus</string>
+    <string name="app_updated_notification_title">Minfus se actualizó</string>
+    <string name="app_updated_notification_text">Tocá para abrirla</string>
 </resources>
