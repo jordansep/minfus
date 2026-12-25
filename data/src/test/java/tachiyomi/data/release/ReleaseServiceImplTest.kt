@@ -111,6 +111,51 @@ class ReleaseServiceImplTest {
         }.code shouldBe 500
     }
 
+    @Test
+    fun `Every ABI gets its own APK, whatever the order of the files`() {
+        val service = ReleaseServiceImpl(mockk(), mockk())
+
+        listOf(PUBLISHED_ASSETS, PUBLISHED_ASSETS.reversed()).forEach { assets ->
+            EXPECTED_APKS.forEach { (abi, apk) ->
+                service.getApkLink(assets, abi) shouldBe apk
+            }
+        }
+    }
+
+    @Test
+    fun `Versions already installed still get their APK, whatever the order of the files`() {
+        listOf(PUBLISHED_ASSETS, PUBLISHED_ASSETS.reversed()).forEach { assets ->
+            EXPECTED_APKS.forEach { (abi, apk) ->
+                getDownloadLinkInR8442(assets, abi) shouldBe apk
+            }
+        }
+    }
+
+    @Test
+    fun `A profile is offered only when it's published`() = runTest {
+        val apk = """{"name":"minfus-foss-r815.apk","browser_download_url":"apk"}"""
+        val profile = """{"name":"minfus-foss-r815.dm","browser_download_url":"dm"}"""
+
+        profileLinkWith(assets = "$apk,$profile") shouldBe "dm"
+        profileLinkWith(assets = apk) shouldBe null
+    }
+
+    private suspend fun profileLinkWith(assets: String): String? {
+        val release = """{"tag_name":"r815","body":"Notes","html_url":"release","assets":[$assets]}"""
+        val result = createGetApplicationRelease(mapOf(LATEST_STABLE_URL to ok(release)))
+            .await(arguments(installedCount = 800, includePrerelease = false))
+        return result.shouldBeInstanceOf<GetApplicationRelease.Result.NewUpdate>().release.profileLink
+    }
+
+    // The rule of r8442, copied as it was released. It has to stay as is, since the versions using it can't change
+    private fun getDownloadLinkInR8442(assets: List<GitHubAsset>, abi: String): String? {
+        val buildTypes = listOf("foss", "arm64-v8a", "armeabi-v7a", "x86_64", "x86")
+        val map = assets.associate { asset ->
+            buildTypes.find { "-$it" in asset.name } to asset.downloadLink
+        }
+        return map[abi] ?: map[null]
+    }
+
     private fun createGetApplicationRelease(
         responses: Map<String, Pair<Int, String>>,
         offline: Boolean = false,
@@ -157,5 +202,15 @@ class ReleaseServiceImplTest {
         private const val REPOSITORY = "jordansep/minfus"
         private const val NEWEST_URL = "https://api.github.com/repos/$REPOSITORY/releases?per_page=1"
         private const val LATEST_STABLE_URL = "https://api.github.com/repos/$REPOSITORY/releases/latest"
+
+        // Named as minfus-release.yml publishes them
+        private val PUBLISHED_ASSETS = listOf("minfus-r8500.apk", "minfus-arm64-v8a-r8500.apk", "minfus-foss-r8500.dm")
+            .map { GitHubAsset(name = it, downloadLink = it) }
+        private val EXPECTED_APKS = mapOf(
+            "arm64-v8a" to "minfus-arm64-v8a-r8500.apk",
+            "armeabi-v7a" to "minfus-r8500.apk",
+            "x86" to "minfus-r8500.apk",
+            "x86_64" to "minfus-r8500.apk",
+        )
     }
 }

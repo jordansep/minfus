@@ -446,6 +446,7 @@ class MainActivity : BaseActivity() {
                                 changelogInfo = result.release.info,
                                 releaseLink = result.release.releaseLink,
                                 downloadLink = result.release.downloadLink,
+                                profileLink = result.release.profileLink,
                             )
                             navigator.push(updateRoute)
                         }

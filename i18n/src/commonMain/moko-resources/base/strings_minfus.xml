@@ -56,4 +56,8 @@
     <string name="challenges_notification_text">Tap to verify them and finish updating your library</string>
     <string name="chapter_error">Couldn’t open the chapter</string>
     <string name="chapter_error_read_elsewhere">Read on %1$s</string>
+    <string name="app_update_install_failed">Couldn’t install the update. You can try again</string>
+    <string name="channel_app_updated">Minfus updates</string>
+    <string name="app_updated_notification_title">Minfus was updated</string>
+    <string name="app_updated_notification_text">Tap to open it</string>
 </resources>
