@@ -66,8 +66,9 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
 
 ### Improved
 - Use less battery when opening the app and loading chapter lists ([@jordansep](https://github.com/jordansep))
-- Use less battery while the app is open but untouched, or in the background ([@jordansep](https://github.com/jordansep))
 - Open Minfus as fast as usual right after updating it from the app on Android 12 and later, install without confirming twice when Android allows it, and get a notification to go back to it ([@jordansep](https://github.com/jordansep))
+- Minfus casi no gasta batería cuando la dejás abierta sin tocarla o en segundo plano ([@jordansep](https://github.com/jordansep))
+  - En un moto g72, 5 minutos de reposo pasaron de unos 7 segundos de trabajo del procesador a 0,1.
 - Download the page being read first in online chapters ([@wwww-wwww](https://github.com/wwww-wwww), [@AntsyLich](https://github.com/AntsyLich))
 - Load ahead only in the chapter being read so it loads sooner, and download an adjacent chapter's pages only near it ([@AntsyLich](https://github.com/AntsyLich))
 - Scroll smoothly with the mouse wheel in long strip, instead of jumping with each notch ([@AntsyLich](https://github.com/AntsyLich))
@@ -79,7 +80,8 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
 - Remove the "Refresh library covers" advanced setting, since a library update with "Automatically refresh metadata" turned on does the same ([@AntsyLich](https://github.com/AntsyLich))
 
 ### Fixed
-- Fix the scrollbar of lists disappearing while you hold it still ([@jordansep](https://github.com/jordansep))
+- La barra de desplazamiento de las listas ya no desaparece mientras la sostenés quieta ([@jordansep](https://github.com/jordansep))
+  - Se oculta 2 segundos después de que la soltás.
 - Fix extension settings showing duplicate entries after the app is restored from the background ([@AntsyLich](https://github.com/AntsyLich))
 - Fix online pages sometimes never loading after jumping away and back while they downloaded ([@wwww-wwww](https://github.com/wwww-wwww), [@AntsyLich](https://github.com/AntsyLich))
 - Fix online chapters downloading from their first page instead of the page they open on ([@wwww-wwww](https://github.com/wwww-wwww), [@AntsyLich](https://github.com/AntsyLich))
