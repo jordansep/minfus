@@ -149,7 +149,9 @@ class AppUpdateInstaller(private val context: Context) {
             .allowPackage { true }
             .build()
             .sanitizeByFiltering(confirmation)
-        context.startActivity(sanitizedConfirmation.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        // Without clearing it, Android brings back an unanswered confirmation, which belongs to an abandoned session
+        val flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+        context.startActivity(sanitizedConfirmation.addFlags(flags))
     }
 
     enum class Outcome {
