@@ -70,11 +70,51 @@ path it touches, edge cases included, and report what you ran, what you saw and 
 - One concern per commit, each compiling on its own. Never amend pushed commits.
 - Titles are short and in the imperative, in the style of the history, at most 72 characters, for example
   `Restore the window size on launch`. Add a body only for context the title can't carry.
-- A change users notice gets a `CHANGELOG.md` entry in plain words, without technical terms.
+- A change users notice gets a `CHANGELOG.md` entry, as *Changelog* says.
 - When a change builds on someone else's work, say so in the body. If it adapts their code or ideas, AI disclosure
   sets the author and trailers as usual, and their authors are added with `Co-authored-by`. If it improves their
   work, they stay the author, and the user and the agent are added with `Co-authored-by`.
 - Add closing keywords for the issues and pull requests the commit settles.
+
+## Changelog
+
+Every push to `main` publishes a version, and its notes are the `CHANGELOG.md` entries added since the last one. People
+read them in the app when they update, so write for someone deciding whether to update, who hasn't seen the code or the
+pull request.
+
+- Add an entry only for what someone can notice using the app. Refactors, tests, tooling and docs get none, and neither
+  does a speed or battery gain too small to feel.
+- One entry per change. Write Minfus's own in Spanish, addressing the user as the app's Spanish strings do, and keep the
+  section titles in English, since they're shared with Mihon's entries.
+- Open with what the user can now do or what stopped going wrong, in one sentence of at most 25 words, without technical
+  terms.
+- Explain it in sub-entries, one full sentence each, so nobody has to try it out to understand it. Cover what applies:
+  - how it works and what each option, colour or icon means;
+  - where to find it, with settings by their path, such as `Settings → Reader → Auto scroll`;
+  - when it applies and what it needs, such as an Android version or a tracker;
+  - what happens to the library, progress or downloads the user already has, and whether it can be undone;
+  - what it doesn't do, and what happens when it fails.
+- Keep each entry and sub-entry on one line, however long, since the notes drop the lines that continue it.
+- Three to six sub-entries suit a new feature. A small change may need one or none, so don't pad it.
+- For a fix, say what the user saw, when it happened and what happens now, not its cause in the code.
+- For an improvement, say when it's felt, with the figures before and after and the device only if they were measured.
+- End the entry with its author, as `([@user](https://github.com/user))`, and don't repeat it in the sub-entries.
+- Put it under `[Unreleased]`, in the section whose definition at the top of the file fits, after Minfus's own entries
+  and before Mihon's.
+- Don't reword an entry that is already on `main`: the notes would announce it again as new. A later change to the same
+  feature gets its own entry, or a sub-entry under the first one, which the notes show together.
+- Leave Mihon's entries as they come, in English.
+
+Before committing, read the notes the version will have with `python .github/scripts/release_notes.py origin/main`.
+
+```markdown
+- Las portadas de tu biblioteca muestran con un punto el estado de cada obra ([@user](https://github.com/user))
+  - Es verde en las obras terminadas que leíste completas, ámbar en las que están en hiatus y rojo en las canceladas.
+  - El estado sale de tus listas de AniList y MyAnimeList, no de la extensión.
+  - Una obra cuenta como leída cuando tu capítulo llega al total en cualquiera de las dos.
+  - No hay punto si la obra sigue en curso, o si tus listas no coinciden o no dan el dato.
+  - Los puntos aparecen sólo en tu biblioteca, no al explorar ni al buscar.
+```
 
 ## AI disclosure
 
