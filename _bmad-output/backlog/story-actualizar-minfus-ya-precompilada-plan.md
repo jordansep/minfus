@@ -103,7 +103,7 @@ context: []
 - The first attempt showed Play Protect reporting status 3, the same as a cancel, with `INSTALL_FAILED_VERIFICATION_FAILURE: Install not allowed`.
 
 - Work in the worktree `.claude/worktrees/story-actualizar-precompilada`, branch `claude/story-actualizar-precompilada`, not pushed. `origin/main` is merged up to PR #23; PR #32 came later and is still to be merged.
-- **Where it stopped:** built and reviewed; `check` and `assembleRelease` pass. The manual checks before merging haven't been run.
+- **Where it stopped:** built and reviewed; `check` and `assembleRelease` pass. A second review on 2026-12-25 changed no code. The manual checks before merging haven't been run.
 - **To resume:** the owner runs `python build/probe-minfus/test.py` in a terminal of their own, with the moto g72 plugged in. It walks through 8 cases (`test.py 5 6` runs only those) and writes `build/probe-minfus/resultados.txt`. Its adb half has never run. `build/probe-minfus/build.py` rebuilds the two copies, "Prueba A" and "Prueba B". Git ignores `build/`, so a Gradle clean deletes them.
 - **After that:** read the results, settle the deferred finding about the notification, fix what fails, merge `origin/main`, run `check` again and ask the owner before pushing. The owner then uninstalls `io.github.jordansep.minfus.prueba`.
 - The throwaway app is in `build/probe/` (ignored by git): `build.py` builds it, `test.py` runs the corrupt and mismatched cases. The harness denies `adb install` and some `adb` reads in a background session, so the owner runs those.
@@ -119,6 +119,9 @@ context: []
 | `NewUpdateRoute.profileLink` has no default, so a back stack saved by an older version can't be restored | medium | The back stack is persisted, and a nullable property without a default is still required when decoding | patch: `= null` |
 | "Install" keeps failing if the downloaded file is deleted while the screen is open | low | True, but it takes clearing the cache with that screen open, and reopening the screen fixes it. The fix would add a guard | rejected |
 | The notification may reopen the app on the update screen of the version just installed | maybe-false | Depends on Android keeping the task's saved state after a self-update. The phone check settles it. Medium if true | defer |
+| A verification timeout is shown as a cancel, since it may also arrive as `STATUS_FAILURE_ABORTED` | maybe-false | The Android source couldn't be read from this session, so it's unknown whether a timeout ever arrives with a message other than `INSTALL_FAILED_VERIFICATION_FAILURE`. Low if true: "Install" stays available, only the error is missing. `VerifyingSession` and `installStatusToPublicStatus` in AOSP settle it | rejected |
+| The notification may reopen the app on the update screen of the version just installed, which also stops newer updates from being offered | maybe-false | carried: same claim as the deferred row. `MainActivity` does skip the offer while a `NewUpdateRoute` is in the stack, until "Not now" removes it | defer, already recorded |
+| R3 and R5-R8 haven't been checked on a phone | medium | True and already in the manual checks below. No code to change | pending manual checks |
 
 ## Design Notes
 
