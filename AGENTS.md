@@ -93,18 +93,53 @@ own words and whatever language they're comfortable with, since maintainers woul
 language than one an agent wrote. Give the user what they need to write it, such as facts, links and test results, and
 leave the wording to them.
 
+The one exception is the description of a pull request within this fork, which you write as *Pull requests* says.
+
 ## Pull requests
 
-Don't open pull requests. Give the user a link that opens one prefilled for them to submit instead:
+Don't open pull requests. Give the user a link that opens one prefilled for them to review and submit instead:
 `https://github.com/<repo>/compare/<base>...<fork owner>:<branch>?quick_pull=1&title=<title>&body=<body>`, with the
-title and body URL-encoded. Leave a placeholder for the description, which the user writes in their own words, and fill
-in only:
-- the closing keywords;
-- at the end, a collapsed `<details>` summary of how the change was tested;
-- after it, a collapsed `<details>` summary of the prompt: what the user asked for and the decisions they made along
-  the way.
+title and body URL-encoded. If the link would pass 8,000 characters, leave the body out of it and give it to the user
+as text to paste.
+
+The title follows the rules for commit titles, never the branch name. Within this fork you write the whole
+description, with no placeholders. In a pull request to Mihon, leave a placeholder for the user to describe the change
+in their own words, and fill in only the closing keywords and the two summaries.
+
+Write the description from the full diff against the base, not from memory of the session, in Spanish and in plain
+words, for someone who uses the app and hasn't seen the code. In this order:
+1. One or two sentences on what changes for whoever uses the app and why. If nothing changes for them, say so.
+2. A scenario for each behaviour that changes, in Given / When / Then, including the edge cases and failures the change
+   handles. A single scenario needs no heading.
+3. A before and after table when something can be compared: measured figures with the device and how they were taken,
+   or what each screen shows. Add screenshots of visual changes, or say which ones the user has to attach.
+4. The limits: what it doesn't cover, and what is still unmeasured or unchecked.
+5. The closing keywords, or `Refs` for issues it only touches.
+6. The testing and prompt summaries, collapsed and in English: how the change was tested and what wasn't, then what the
+   user asked for and the decisions they made along the way.
+
+Leave out any part that has nothing to say, except the first and the summaries. Never state a result nobody saw. Don't
+list files or commits, since the diff already shows them. When later commits change what the description says, give the
+user an updated one.
 
 ```markdown
+<What changes and why.>
+
+### <Behaviour>
+- **Given** <the starting point>
+- **When** <what happens>
+- **Then** <what the user sees>
+
+### Antes y después
+
+| <What is compared> | Antes | Ahora |
+| --- | --- | --- |
+| ... | ... | ... |
+
+**Límites:** <what is missing or unchecked>
+
+Closes #<issue>
+
 <details>
 <summary>Testing summary</summary>
 
