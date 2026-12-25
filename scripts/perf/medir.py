@@ -71,10 +71,14 @@ class Phone:
         return int(match[1]) / 1024 if match else None
 
     def nodes(self):
-        """What's on screen. Slow, and it makes the app work, so never while recording."""
+        """What the app shows, leaving out anything over it, such as the notifications, so nothing else gets tapped.
+
+        Slow, and it makes the app work, so never while recording.
+        """
         command = ['adb', '-s', self.serial, 'exec-out', 'uiautomator', 'dump', '/dev/tty']
         xml = subprocess.run(command, capture_output=True, timeout=60).stdout.decode(errors='replace')
-        return [Node(tag) for tag in re.findall(r'<node [^>]*>', xml)]
+        nodes = [Node(tag) for tag in re.findall(r'<node [^>]*>', xml)]
+        return [node for node in nodes if node.package == APP]
 
     def find(self, labels, timeout=15, where=lambda node: True):
         deadline = time.monotonic() + timeout
@@ -122,10 +126,12 @@ class Phone:
 class Node:
     def __init__(self, tag):
         def attribute(name):
-            return html.unescape(re.search(rf' {name}="([^"]*)"', tag)[1])
+            # A value holding double quotes comes in single ones
+            return html.unescape(re.search(rf""" {name}=(["'])(.*?)\1""", tag)[2])
 
         self.text = attribute('text')
         self.description = attribute('content-desc')
+        self.package = attribute('package')
         self.is_clickable = attribute('clickable') == 'true'
         self.left, self.top, self.right, self.bottom = map(int, re.findall(r'\d+', attribute('bounds')))
         self.x = (self.left + self.right) // 2

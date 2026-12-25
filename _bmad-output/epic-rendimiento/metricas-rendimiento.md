@@ -21,6 +21,7 @@ Lista para medir el rendimiento general, por categoría y por funcionalidad. Fec
 - El sitio de la extensión se separa del trabajo de Minfus: cada carga se mide con contenido guardado y en línea.
 - Una diferencia cuenta como mejora solo si supera la variación entre vueltas de la misma versión.
 - El guion `scripts/perf/medir.py` hace los toques, siempre los mismos, y nadie usa el celular mientras corre. No lee la pantalla durante la medición, porque eso hace trabajar a la app.
+- El guion `scripts/perf/cargas.py` mide las cargas por pantalla (C-01 a C-03) y los datos de red (R-03), grabando la pantalla. Grabar gasta: sus números solo se comparan con otros de ese guion.
 - La actualización de la biblioteca (X-13) se mide en una sola vuelta: la segunda ya no encontraría capítulos nuevos.
 - Los resultados no llevan títulos de obras, cuentas ni direcciones: el repo es público.
 
