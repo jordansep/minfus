@@ -15,6 +15,7 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Test
 import tachiyomi.data.DatabaseBindings
+import tachiyomi.data.track.TrackRepositoryImpl
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 
@@ -22,7 +23,8 @@ import kotlin.time.Duration.Companion.minutes
 class LibraryQueriesTest {
 
     private val driver = CountingDriver()
-    private val repository = MangaRepositoryImpl(DatabaseBindings.providesDatabase(driver))
+    private val database = DatabaseBindings.providesDatabase(driver)
+    private val repository = MangaRepositoryImpl(database)
 
     private fun TestScope.write(vararg tables: String) {
         driver.notifyListeners(*tables)
@@ -30,14 +32,16 @@ class LibraryQueriesTest {
     }
 
     @Test
-    fun `saving chapters or history doesn't read the saved works again`() = runTest {
+    fun `saving chapters or history doesn't read again what the title index uses`() = runTest {
         backgroundScope.launch { repository.getFavoritesAsFlow().collect {} }
+        backgroundScope.launch { TrackRepositoryImpl(database).getTracksAsFlow().collect {} }
         runCurrent()
 
         write("chapter")
         write("history")
 
-        driver.queries shouldBe 1
+        // The first read of the works and that of their tracks
+        driver.queries shouldBe 2
     }
 
     @Test

@@ -8,9 +8,9 @@ baseline_revision: '7eb7b508c58aca009e3aa714a0508f9f882742a1'
 route: full
 route_source: auto
 risk: medium
-review: ''
-review_source: ''
-lenses_ran: []
+review: quick
+review_source: pinned
+lenses_ran: [quick]
 review_loop_iteration: 0
 context: []
 ---
@@ -111,6 +111,17 @@ La medición previa de la actualización dio 4,4 % de cuadros tarde: con unos 45
 ## Plan Change Log
 
 ## Review Triage Log
+
+**2026-12-26, revisión rápida por un agente sin contexto.** 0 high, 2 medium, 4 low, 0 false, 0 maybe-false.
+
+| Hallazgo | Veredicto | Qué se hizo |
+| --- | --- | --- |
+| La novedad del `CHANGELOG` no traía cifras | low | Corregida, con las cifras y el celular |
+| La novedad nombraba la lectura, donde la mejora no se nota | low | Quitada |
+| Sin evidencia de que el orden de las obras sea el mismo (BUG-05) | medium | Comparadas las dos consultas con el esquema real en 60 bases sintéticas (SQLite 3.50.4): mismas filas y mismo orden. Con estadísticas de `ANALYZE`, que la app nunca genera, 6 de 60 cambian el orden, todas con 3 obras. El orden de antes tampoco estaba garantizado. No se comparó obra por obra en el celular |
+| Falta agregar una obra y ver su marca en el celular (BUG-04), y ver un cambio aislado en la pantalla | medium | Pendiente: lo hace el dueño |
+| Las pruebas nuevas no compilan contra el código anterior (BUG-07) | low | Se repuso el comportamiento viejo en `MangaRepositoryImpl`: fallaron «saving chapters…» y «changes in a row…». Las otras dos describen lo que ya andaba |
+| Ninguna prueba une el índice con la base que cuenta consultas | low | La prueba suma los trackers, la otra lectura del índice. `:app` no tiene SQLDelight para probarlos juntos |
 
 ## Design Notes
 
