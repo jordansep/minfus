@@ -43,6 +43,7 @@ import mihon.core.metro.IsDebugBuild
 import mihon.data.cache.ChapterCache
 import mihon.domain.extension.interactor.GetExtensionStoreCountAsFlow
 import mihon.domain.extension.repository.ExtensionStoreRepository
+import minfus.covers.CoverDownloads
 import minfus.linked.DuplicateWorks
 import minfus.linked.LinkStore
 import minfus.linked.LinkedChapters
@@ -109,6 +110,7 @@ interface AppGraph : ViewModelGraph {
     val extensionManager: ExtensionManager
     val chapterCache: ChapterCache
     val coverCache: CoverCache
+    val coverDownloads: CoverDownloads
     val downloadCache: DownloadCache
 
     val json: Json
