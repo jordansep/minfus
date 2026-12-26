@@ -8,6 +8,7 @@ import eu.kanade.tachiyomi.util.storage.DiskUtil
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import mihon.core.metro.AppCoroutineScope
+import minfus.covers.SmallCoverCache
 import tachiyomi.domain.manga.model.Manga
 import java.io.File
 import java.io.IOException
@@ -26,6 +27,7 @@ import java.io.InputStream
 class CoverCache(
     @AppCoroutineScope private val scope: CoroutineScope,
     private val context: Context,
+    private val smallCoverCache: SmallCoverCache,
 ) {
 
     companion object {
@@ -119,6 +121,7 @@ class CoverCache(
 
         getCoverFile(manga.thumbnailUrl)?.let {
             if (it.exists() && it.delete()) ++deleted
+            smallCoverCache.delete(it)
         }
 
         if (deleteCustomCover) {
@@ -138,6 +141,7 @@ class CoverCache(
     fun deleteCustomCover(mangaId: Long?): Boolean {
         val file = getCustomCoverFile(mangaId)
         val deleted = file.exists() && file.delete()
+        smallCoverCache.delete(file)
         synchronized(customCoverNames) {
             customCoverNames.remove(file.name)
             if (!customCoversIndexed) deletedWhileIndexing.add(file.name)

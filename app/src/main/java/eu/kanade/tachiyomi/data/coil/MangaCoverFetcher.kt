@@ -20,6 +20,7 @@ import eu.kanade.tachiyomi.network.await
 import eu.kanade.tachiyomi.source.online.HttpSource
 import logcat.LogPriority
 import minfus.covers.CoverDownloads
+import minfus.covers.LibraryCoverMetadata
 import okhttp3.CacheControl
 import okhttp3.Call
 import okhttp3.Request
@@ -70,7 +71,7 @@ class MangaCoverFetcher(
         if (useCustomCover && isLibraryManga) {
             val customCoverFile = customCoverFileLazy.value
             if (customCoverFile?.exists() == true) {
-                return fileLoader(customCoverFile)
+                return fileLoader(customCoverFile, LibraryCoverMetadata(customCoverFile))
             }
         }
 
@@ -85,12 +86,13 @@ class MangaCoverFetcher(
         }
     }
 
-    private fun fileLoader(file: File): FetchResult {
+    private fun fileLoader(file: File, metadata: ImageSource.Metadata? = null): FetchResult {
         return SourceFetchResult(
             source = ImageSource(
                 file = file.toOkioPath(),
                 fileSystem = FileSystem.SYSTEM,
                 diskCacheKey = diskCacheKey,
+                metadata = metadata,
             ),
             mimeType = "image/*",
             dataSource = DataSource.DISK,
@@ -117,7 +119,7 @@ class MangaCoverFetcher(
             null
         }
         if (libraryCoverCacheFile?.exists() == true && options.diskCachePolicy.readEnabled) {
-            return fileLoader(libraryCoverCacheFile)
+            return fileLoader(libraryCoverCacheFile, LibraryCoverMetadata(libraryCoverCacheFile))
         }
 
         val snapshot = readFromDiskCache()
@@ -127,7 +129,7 @@ class MangaCoverFetcher(
                 val snapshotCoverCache = moveSnapshotToCoverCache(snapshot, libraryCoverCacheFile)
                 if (snapshotCoverCache != null) {
                     // Read from cover cache after added to library
-                    return fileLoader(snapshotCoverCache)
+                    return fileLoader(snapshotCoverCache, LibraryCoverMetadata(snapshotCoverCache))
                 }
 
                 // Read from snapshot
@@ -152,7 +154,7 @@ class MangaCoverFetcher(
             // Read from cover cache after library manga cover updated
             val responseCoverCache = writeResponseToCoverCache(response, libraryCoverCacheFile)
             if (responseCoverCache != null) {
-                return fileLoader(responseCoverCache)
+                return fileLoader(responseCoverCache, LibraryCoverMetadata(responseCoverCache))
             }
 
             // Read from disk cache
