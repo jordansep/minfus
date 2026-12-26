@@ -32,7 +32,7 @@ import tachiyomi.domain.manga.model.MangaCover
 import tachiyomi.domain.manga.model.asMangaCover
 
 /**
- * Downloads the covers that come after the ones on screen, so they're ready when scrolled to.
+ * Downloads the next screen of covers, so they're ready when scrolled to.
  *
  * @param visibleItems the indexes of the items on screen.
  */
@@ -52,7 +52,7 @@ fun PreloadCovers(mangaList: LazyPagingItems<StateFlow<Manga>>, visibleItems: ()
             val visible = visibleItems()
             // A list's header shifts the indexes by one, which at most repeats a cover that is already downloaded
             val next = visible.lastOrNull() ?: return@snapshotFlow emptyList()
-            (next..next + visible.size / 2)
+            (next..next + visible.size)
                 .filter { it < mangaList.itemCount }
                 .mapNotNull { mangaList.peek(it)?.value?.asMangaCover() }
         }
