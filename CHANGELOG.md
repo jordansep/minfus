@@ -69,6 +69,8 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
 - Open Minfus as fast as usual right after updating it from the app on Android 12 and later, install without confirming twice when Android allows it, and get a notification to go back to it ([@jordansep](https://github.com/jordansep))
 - Minfus casi no gasta batería cuando la dejás abierta sin tocarla o en segundo plano ([@jordansep](https://github.com/jordansep))
   - En un moto g72, 5 minutos de reposo pasaron de unos 7 segundos de trabajo del procesador a 0,1.
+- Los capítulos que esperan para descargarse ya no gastan batería mientras los tenés a la vista ([@jordansep](https://github.com/jordansep))
+  - Ahora se ven con un círculo punteado quieto, que empieza a moverse cuando arranca la descarga.
 - Download the page being read first in online chapters ([@wwww-wwww](https://github.com/wwww-wwww), [@AntsyLich](https://github.com/AntsyLich))
 - Load ahead only in the chapter being read so it loads sooner, and download an adjacent chapter's pages only near it ([@AntsyLich](https://github.com/AntsyLich))
 - Scroll smoothly with the mouse wheel in long strip, instead of jumping with each notch ([@AntsyLich](https://github.com/AntsyLich))

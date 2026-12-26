@@ -1,6 +1,7 @@
 package eu.kanade.presentation.manga.components
 
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
@@ -20,6 +21,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.hapticfeedback.HapticFeedback
@@ -40,6 +42,7 @@ import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.material.IconButtonTokens
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.secondaryItemAlpha
+import kotlin.math.PI
 
 enum class ChapterDownloadAction {
     START,
@@ -133,35 +136,34 @@ private fun DownloadingIndicator(
         val trackColor = color.copy(alpha = TRACK_ALPHA)
         val stroke = Stroke(width = with(LocalDensity.current) { IndicatorStrokeWidth.toPx() }, cap = StrokeCap.Round)
         val downloadProgress = downloadProgressProvider()
-        val indeterminate = downloadState == Download.State.QUEUE ||
-            (downloadState == Download.State.DOWNLOADING && downloadProgress == 0)
-        if (indeterminate) {
-            CircularWavyProgressIndicator(
+        when (downloadProgressStyle(downloadState, downloadProgress)) {
+            DownloadProgressStyle.WAITING -> WaitingRing(color = color)
+            DownloadProgressStyle.STARTING -> CircularWavyProgressIndicator(
                 modifier = IndicatorModifier,
                 color = color,
                 trackColor = Color.Transparent,
                 stroke = stroke,
                 trackStroke = stroke,
-                // Only an active download waves, so a queued one reads as waiting
-                amplitude = if (downloadState == Download.State.DOWNLOADING) INDICATOR_AMPLITUDE else 0f,
+                amplitude = INDICATOR_AMPLITUDE,
                 wavelength = IndicatorWavelength,
             )
-        } else {
-            val animatedProgress by animateFloatAsState(
-                targetValue = downloadProgress / 100f,
-                animationSpec = WavyProgressIndicatorDefaults.ProgressAnimationSpec,
-                label = "progress",
-            )
-            CircularWavyProgressIndicator(
-                progress = { animatedProgress },
-                modifier = IndicatorModifier,
-                color = color,
-                trackColor = trackColor,
-                stroke = stroke,
-                trackStroke = stroke,
-                amplitude = { WavyProgressIndicatorDefaults.indicatorAmplitude(it) * INDICATOR_AMPLITUDE },
-                wavelength = IndicatorWavelength,
-            )
+            DownloadProgressStyle.ADVANCING -> {
+                val animatedProgress by animateFloatAsState(
+                    targetValue = downloadProgress / 100f,
+                    animationSpec = WavyProgressIndicatorDefaults.ProgressAnimationSpec,
+                    label = "progress",
+                )
+                CircularWavyProgressIndicator(
+                    progress = { animatedProgress },
+                    modifier = IndicatorModifier,
+                    color = color,
+                    trackColor = trackColor,
+                    stroke = stroke,
+                    trackStroke = stroke,
+                    amplitude = { WavyProgressIndicatorDefaults.indicatorAmplitude(it) * INDICATOR_AMPLITUDE },
+                    wavelength = IndicatorWavelength,
+                )
+            }
         }
         DropdownMenu(expanded = isMenuExpanded, onDismissRequest = { isMenuExpanded = false }) {
             DropdownMenuItem(
@@ -184,6 +186,24 @@ private fun DownloadingIndicator(
             contentDescription = null,
             modifier = ArrowModifier,
             tint = color,
+        )
+    }
+}
+
+@Composable
+private fun WaitingRing(color: Color) {
+    Canvas(modifier = IndicatorModifier) {
+        val strokeWidth = IndicatorStrokeWidth.toPx()
+        val radius = (size.minDimension - strokeWidth) / 2
+        val dashSpacing = (2 * PI * radius / WAITING_DASH_COUNT).toFloat()
+        val dashLength = dashSpacing / 2
+        drawCircle(
+            color = color,
+            radius = radius,
+            style = Stroke(
+                width = strokeWidth,
+                pathEffect = PathEffect.dashPathEffect(floatArrayOf(dashLength, dashSpacing - dashLength)),
+            ),
         )
     }
 }
@@ -250,6 +270,19 @@ private fun ErrorIndicator(
     }
 }
 
+internal enum class DownloadProgressStyle {
+    WAITING,
+    STARTING,
+    ADVANCING,
+}
+
+/** A chapter can wait for as long as the queue is paused, so only an active download gets an animated style. */
+internal fun downloadProgressStyle(state: Download.State, progress: Int): DownloadProgressStyle = when {
+    state != Download.State.DOWNLOADING -> DownloadProgressStyle.WAITING
+    progress == 0 -> DownloadProgressStyle.STARTING
+    else -> DownloadProgressStyle.ADVANCING
+}
+
 private fun Modifier.commonClickable(
     enabled: Boolean,
     hapticFeedback: HapticFeedback,
@@ -275,6 +308,7 @@ private val IndicatorPadding = 1.dp
 private val IndicatorWavelength = 7.dp
 private const val INDICATOR_AMPLITUDE = 0.6f
 private const val TRACK_ALPHA = 0.25f
+private const val WAITING_DASH_COUNT = 12
 
 private val IndicatorStrokeWidth = 2.dp
 
