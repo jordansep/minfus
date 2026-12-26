@@ -34,7 +34,7 @@ fun rememberResourceBitmapPainter(@DrawableRes id: Int): Painter {
 }
 
 /** Every cover gets an error painter but few ever draw it, so its bitmap is only made once it's needed. */
-private class LazyBitmapPainter(createBitmap: () -> ImageBitmap) : Painter() {
+internal class LazyBitmapPainter(createBitmap: () -> ImageBitmap) : Painter() {
     private val bitmapPainter by lazy(LazyThreadSafetyMode.NONE) { BitmapPainter(createBitmap()) }
 
     override val intrinsicSize: Size
