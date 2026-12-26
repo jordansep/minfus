@@ -66,6 +66,7 @@ import mihon.core.metro.GraphProvider
 import mihon.core.migration.Migration
 import mihon.core.migration.Migrator
 import mihon.telemetry.TelemetryConfig
+import minfus.covers.CoverDownloads
 import org.conscrypt.Conscrypt
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.core.common.preference.Preference
@@ -98,6 +99,8 @@ class App : Application(), DefaultLifecycleObserver, SingletonImageLoader.Factor
 
     // Lazy: only the image loader uses these, and process starts without UI (workers, receivers) never build it
     @Inject private lateinit var coverCache: Lazy<CoverCache>
+
+    @Inject private lateinit var coverDownloads: CoverDownloads
 
     @Inject private lateinit var networkHelper: Lazy<NetworkHelper>
 
@@ -232,7 +235,7 @@ class App : Application(), DefaultLifecycleObserver, SingletonImageLoader.Factor
                 add(ImageDecoder.Factory())
                 // Fetcher.Factory
                 add(BufferedSourceFetcher.Factory())
-                add(MangaCoverFetcher.MangaCoverFactory(callFactoryLazy, coverCache, sourceManager))
+                add(MangaCoverFetcher.MangaCoverFactory(callFactoryLazy, coverCache, sourceManager, coverDownloads))
                 add(MangaCoverFetcher.MangaFactory(callFactoryLazy, coverCache, sourceManager))
                 add(MangaCoverFetcher.ChapterThumbnailFactory(callFactoryLazy, sourceManager))
                 add(ExtensionIconFetcher.ExtensionFactory(context))

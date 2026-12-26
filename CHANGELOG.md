@@ -74,6 +74,11 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
 - Minfus trabaja menos mientras se actualiza tu biblioteca ([@jordansep](https://github.com/jordansep))
   - En un moto g72, actualizar unas pocas obras con la biblioteca a la vista pasó de 3,3 a 2,5 segundos de trabajo del procesador.
   - Si llegan varios cambios seguidos, la biblioteca los muestra juntos cada medio segundo; un cambio suelto se ve al instante.
+- Al deslizar por una extensión, las portadas que siguen ya pueden estar listas cuando llegás a ellas ([@jordansep](https://github.com/jordansep))
+  - Mientras mirás la pantalla, Minfus baja las portadas de las filas siguientes, después de las que tenés a la vista.
+  - Sólo lo hace con un Wi-Fi sin límite de datos, así que no gasta tus datos móviles ni los que compartís desde otro teléfono.
+  - Necesita que las últimas portadas de esa extensión hayan tardado, en promedio, un segundo o menos, y si se ponen lentas deja de adelantarlas hasta que mejoren.
+  - No acelera la primera pantalla ni las extensiones que limitan cuántas portadas se piden por segundo.
 - Download the page being read first in online chapters ([@wwww-wwww](https://github.com/wwww-wwww), [@AntsyLich](https://github.com/AntsyLich))
 - Load ahead only in the chapter being read so it loads sooner, and download an adjacent chapter's pages only near it ([@AntsyLich](https://github.com/AntsyLich))
 - Scroll smoothly with the mouse wheel in long strip, instead of jumping with each notch ([@AntsyLich](https://github.com/AntsyLich))
