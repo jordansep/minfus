@@ -76,10 +76,10 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
   - Si llegan varios cambios seguidos, la biblioteca los muestra juntos cada medio segundo; un cambio suelto se ve al instante.
 - Al deslizar por una extensión, las portadas que siguen ya pueden estar listas cuando llegás a ellas ([@jordansep](https://github.com/jordansep))
   - Mientras mirás la pantalla, Minfus baja las portadas que siguen, después de las que tenés a la vista.
-  - En `Ajustes → Explorar → Adelanto de portadas` elegís cuántas: Estándar baja media pantalla, Recomendado una, que es lo que viene elegido, y Extra dos; también podés desactivarlo.
-  - Cuantas más adelantes, menos esperás al deslizar rápido, pero más datos se gastan en portadas que quizás no veas.
+  - En `Ajustes → Explorar → Precarga de portadas` elegís cuántas: Estándar baja media pantalla, Recomendado una, que es lo que viene elegido, y Extra dos; también podés desactivarlo.
+  - Cuantas más precargues, menos esperás al deslizar rápido, pero más datos se gastan en portadas que quizás no veas.
   - Sólo lo hace con un Wi-Fi sin límite de datos, así que no gasta tus datos móviles ni los que compartís desde otro teléfono.
-  - Necesita que las últimas portadas de esa extensión hayan tardado, en promedio, un segundo o menos, y si se ponen lentas deja de adelantarlas hasta que mejoren.
+  - Necesita que las últimas portadas de esa extensión hayan tardado, en promedio, un segundo o menos, y si se ponen lentas deja de precargarlas hasta que mejoren.
   - No acelera la primera pantalla ni las extensiones que limitan cuántas portadas se piden por segundo.
 - Download the page being read first in online chapters ([@wwww-wwww](https://github.com/wwww-wwww), [@AntsyLich](https://github.com/AntsyLich))
 - Load ahead only in the chapter being read so it loads sooner, and download an adjacent chapter's pages only near it ([@AntsyLich](https://github.com/AntsyLich))

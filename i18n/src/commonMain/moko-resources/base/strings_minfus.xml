@@ -61,7 +61,7 @@
     <string name="app_updated_notification_title">Minfus was updated</string>
     <string name="app_updated_notification_text">Tap to open it</string>
     <string name="pref_category_cover_preload">Cover preloading</string>
-    <string name="pref_cover_preload">Covers to preload</string>
+    <string name="pref_cover_preload">How many to preload</string>
     <string name="pref_cover_preload_info">Downloads the next covers before you scroll to them while browsing an extension. Only on Wi-Fi without a data limit, and when that extension’s covers are loading fast.</string>
     <string name="cover_preload_off">Off</string>
     <string name="cover_preload_standard">Standard (half a screen)</string>
