@@ -75,7 +75,9 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
   - En un moto g72, actualizar unas pocas obras con la biblioteca a la vista pasó de 3,3 a 2,5 segundos de trabajo del procesador.
   - Si llegan varios cambios seguidos, la biblioteca los muestra juntos cada medio segundo; un cambio suelto se ve al instante.
 - Al deslizar por una extensión, las portadas que siguen ya pueden estar listas cuando llegás a ellas ([@jordansep](https://github.com/jordansep))
-  - Mientras mirás la pantalla, Minfus baja las portadas de la pantalla siguiente, después de las que tenés a la vista.
+  - Mientras mirás la pantalla, Minfus baja las portadas que siguen, después de las que tenés a la vista.
+  - En `Ajustes → Explorar → Adelanto de portadas` elegís cuántas: Estándar baja media pantalla, Recomendado una, que es lo que viene elegido, y Extra dos; también podés desactivarlo.
+  - Cuantas más adelantes, menos esperás al deslizar rápido, pero más datos se gastan en portadas que quizás no veas.
   - Sólo lo hace con un Wi-Fi sin límite de datos, así que no gasta tus datos móviles ni los que compartís desde otro teléfono.
   - Necesita que las últimas portadas de esa extensión hayan tardado, en promedio, un segundo o menos, y si se ponen lentas deja de adelantarlas hasta que mejoren.
   - No acelera la primera pantalla ni las extensiones que limitan cuántas portadas se piden por segundo.

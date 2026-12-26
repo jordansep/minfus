@@ -14,6 +14,7 @@ import mihon.app.di.appGraph
 import mihon.core.navigation.ExtensionStoresRoute
 import mihon.core.navigation.LocalNavigator
 import mihon.domain.extension.model.ContentWarning
+import minfus.covers.CoverPreload
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.domain.manga.model.ContentRating
 import tachiyomi.i18n.MR
@@ -51,6 +52,19 @@ data object SettingsBrowseScreen : SearchableSettings {
                         onClick = {
                             navigator.push(ExtensionStoresRoute)
                         },
+                    ),
+                ),
+            ),
+            Preference.PreferenceGroup(
+                title = stringResource(MR.strings.pref_category_cover_preload),
+                preferenceItems = listOf(
+                    Preference.PreferenceItem.ListPreference(
+                        preference = sourcePreferences.coverPreload,
+                        entries = CoverPreload.entries.associateWith { stringResource(it.titleRes) },
+                        title = stringResource(MR.strings.pref_cover_preload),
+                    ),
+                    Preference.PreferenceItem.InfoPreference(
+                        title = stringResource(MR.strings.pref_cover_preload_info),
                     ),
                 ),
             ),

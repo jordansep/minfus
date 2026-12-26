@@ -7,6 +7,7 @@ import eu.kanade.domain.source.interactor.SetMigrateSorting
 import eu.kanade.tachiyomi.util.system.LocaleHelper
 import mihon.domain.extension.model.ContentWarning
 import mihon.domain.migration.models.MigrationFlag
+import minfus.covers.CoverPreload
 import tachiyomi.core.common.preference.Preference
 import tachiyomi.core.common.preference.PreferenceStore
 import tachiyomi.core.common.preference.getEnum
@@ -71,6 +72,8 @@ class SourcePreferences(
     )
 
     val hideInLibraryItems: Preference<Boolean> = preferenceStore.getBoolean("browse_hide_in_library_items", false)
+
+    val coverPreload: Preference<CoverPreload> = preferenceStore.getEnum("cover_preload", CoverPreload.RECOMMENDED)
 
     val extensionRepos: Preference<Set<String>> = preferenceStore.getStringSet("extension_repos", emptySet())
 

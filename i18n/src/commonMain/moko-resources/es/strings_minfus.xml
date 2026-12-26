@@ -60,4 +60,11 @@
     <string name="channel_app_updated">Actualizaciones de Minfus</string>
     <string name="app_updated_notification_title">Minfus se actualizó</string>
     <string name="app_updated_notification_text">Tocá para abrirla</string>
+    <string name="pref_category_cover_preload">Adelanto de portadas</string>
+    <string name="pref_cover_preload">Portadas para adelantar</string>
+    <string name="pref_cover_preload_info">Baja las portadas que siguen antes de que llegues a ellas al explorar una extensión. Sólo con un Wi-Fi sin límite de datos y cuando las portadas de esa extensión cargan rápido.</string>
+    <string name="cover_preload_off">Desactivado</string>
+    <string name="cover_preload_standard">Estándar (media pantalla)</string>
+    <string name="cover_preload_recommended">Recomendado (una pantalla)</string>
+    <string name="cover_preload_extra">Extra (dos pantallas)</string>
 </resources>

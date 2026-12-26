@@ -3,6 +3,8 @@ package minfus.covers
 import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.platform.LocalContext
 import androidx.paging.compose.LazyPagingItems
@@ -30,16 +32,19 @@ import mihon.app.di.appGraph
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.manga.model.MangaCover
 import tachiyomi.domain.manga.model.asMangaCover
+import tachiyomi.presentation.core.util.collectAsState
 
 /**
- * Downloads the next screen of covers, so they're ready when scrolled to.
+ * Downloads the covers after the ones on screen, as many as the user chose, so they're ready when scrolled to.
  *
  * @param visibleItems the indexes of the items on screen.
  */
 @Composable
 fun PreloadCovers(mangaList: LazyPagingItems<StateFlow<Manga>>, visibleItems: () -> List<Int>) {
     val context = LocalContext.current
-    LaunchedEffect(mangaList) {
+    val level by remember { context.appGraph.sourcePreferences.coverPreload }.collectAsState()
+    LaunchedEffect(mangaList, level) {
+        if (level == CoverPreload.OFF) return@LaunchedEffect
         val downloads = context.appGraph.coverDownloads
         val sourceId = snapshotFlow { mangaList.itemSnapshotList.items.firstOrNull()?.value?.source }
             .filterNotNull()
@@ -49,10 +54,8 @@ fun PreloadCovers(mangaList: LazyPagingItems<StateFlow<Manga>>, visibleItems: ()
             download = { context.imageLoader.downloadAhead(context, it) },
         )
         val nextCovers = snapshotFlow {
-            val visible = visibleItems()
-            // A list's header shifts the indexes by one, which at most repeats a cover that is already downloaded
-            val next = visible.lastOrNull() ?: return@snapshotFlow emptyList()
-            (next..next + visible.size)
+            // A list's header shifts the indexes by one, which only skips a cover that is about to be asked for anyway
+            level.itemsAfter(visibleItems())
                 .filter { it < mangaList.itemCount }
                 .mapNotNull { mangaList.peek(it)?.value?.asMangaCover() }
         }
