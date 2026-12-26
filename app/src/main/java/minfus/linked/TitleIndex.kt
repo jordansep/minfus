@@ -1,7 +1,6 @@
 package minfus.linked
 
 import android.content.Context
-import android.util.Log
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
@@ -38,8 +37,7 @@ import mihon.core.metro.AppCoroutineScope
 import okhttp3.Headers.Companion.headersOf
 import okhttp3.RequestBody.Companion.toRequestBody
 import tachiyomi.core.common.util.system.logcat
-import tachiyomi.domain.library.model.LibraryManga
-import tachiyomi.domain.manga.interactor.GetLibraryManga
+import tachiyomi.domain.manga.interactor.GetFavorites
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.track.interactor.GetTracksPerManga
 import tachiyomi.domain.track.model.Track
@@ -58,7 +56,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 class TitleIndex(
     context: Context,
     @AppCoroutineScope private val scope: CoroutineScope,
-    private val getLibraryManga: GetLibraryManga,
+    private val getFavorites: GetFavorites,
     private val getTracksPerManga: GetTracksPerManga,
     private val trackerManager: TrackerManager,
     private val trackerListStore: TrackerListStore,
@@ -92,11 +90,7 @@ class TitleIndex(
         scope.launch {
             trackerTitles.value = readCache()
 
-            combine(
-                getLibraryManga.subscribe().onEach { Log.i("MinfusMide", "indice recibe=library") },
-                getTracksPerManga.subscribe(),
-                ::toTrackedWorks,
-            )
+            combine(getFavorites.subscribe(), getTracksPerManga.subscribe(), ::toTrackedWorks)
                 // Logging in fetches the MyAnimeList titles skipped while logged out, such as after restoring a backup
                 .combine(trackerManager.myAnimeList.isLoggedInFlow) { works, _ -> works }
                 .onEach { works -> scope.launch { fetchMissingTitles(works) } }
@@ -107,11 +101,11 @@ class TitleIndex(
         }
     }
 
-    private fun toTrackedWorks(library: List<LibraryManga>, tracksPerManga: Map<Long, List<Track>>): List<TrackedWork> {
-        return library.map { libraryManga ->
+    private fun toTrackedWorks(favorites: List<Manga>, tracksPerManga: Map<Long, List<Track>>): List<TrackedWork> {
+        return favorites.map { manga ->
             TrackedWork(
-                manga = libraryManga.manga,
-                tracks = tracksPerManga[libraryManga.id].orEmpty().filter { it.trackerId in trackerIds },
+                manga = manga,
+                tracks = tracksPerManga[manga.id].orEmpty().filter { it.trackerId in trackerIds },
             )
         }
     }

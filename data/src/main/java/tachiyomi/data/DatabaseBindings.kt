@@ -34,7 +34,7 @@ object DatabaseBindings {
     @SingleIn(AppScope::class)
     fun providesSqlDriver(context: Context, databaseRepository: DatabaseRepositoryImpl): SqlDriver {
         val isLowRam = context.getSystemService<ActivityManager>()?.isLowRamDevice == true
-        return AndroidxSqliteDriver(
+        val driver = AndroidxSqliteDriver(
             connectionFactory = object : AndroidxSqliteConnectionFactory {
                 override val driver: SQLiteDriver = BundledSQLiteDriver()
 
@@ -59,6 +59,7 @@ object DatabaseBindings {
                 databaseRepository.isMigrating.value = false
             },
         )
+        return Mide.counting(driver)
     }
 
     @Provides

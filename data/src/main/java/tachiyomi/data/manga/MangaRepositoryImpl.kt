@@ -1,6 +1,5 @@
 package tachiyomi.data.manga
 
-import android.util.Log
 import app.cash.sqldelight.async.coroutines.awaitAsList
 import app.cash.sqldelight.async.coroutines.awaitAsOne
 import app.cash.sqldelight.async.coroutines.awaitAsOneOrNull
@@ -9,8 +8,11 @@ import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.transform
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.toLocalDateTime
@@ -19,6 +21,7 @@ import tachiyomi.core.common.util.lang.pausedWhileUnsubscribed
 import tachiyomi.core.common.util.lang.toLong
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.data.Database
+import tachiyomi.data.Mide
 import tachiyomi.data.subscribeToList
 import tachiyomi.data.subscribeToOne
 import tachiyomi.data.subscribeToOneOrNull
@@ -69,6 +72,18 @@ class MangaRepositoryImpl(
             .awaitAsList()
     }
 
+    override fun getFavoritesAsFlow(): Flow<List<Manga>> {
+        if (Mide.indexReadsLibrary) {
+            return getLibraryMangaAsFlow()
+                .onEach { Mide.log("indice recibe=library") }
+                .map { library -> library.map { it.manga } }
+        }
+        return database.mangaQueries
+            .getFavorites(MangaMapper::mapManga)
+            .subscribeToList()
+            .onEach { Mide.log("consulta=favoritas obras=${it.size}") }
+    }
+
     override suspend fun getReadMangaNotInLibrary(): List<Manga> {
         return database.mangaQueries
             .getReadMangaNotInLibrary(MangaMapper::mapManga)
@@ -86,10 +101,11 @@ class MangaRepositoryImpl(
             .library(MangaMapper::mapLibraryManga)
             .asFlow()
             .pausedWhileUnsubscribed()
-            .map { query ->
+            .transform { query ->
                 val (library, duration) = measureTimedValue { query.awaitAsList() }
-                Log.i("MinfusMide", "consulta=library obras=${library.size} ms=${duration.inWholeMilliseconds}")
-                library
+                Mide.log("consulta=library obras=${library.size} ms=${duration.inWholeMilliseconds}")
+                emit(library)
+                delay(Mide.libraryInterval)
             }
     }
 

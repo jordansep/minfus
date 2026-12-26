@@ -14,6 +14,10 @@ class GetFavorites(
         return mangaRepository.getFavorites()
     }
 
+    fun subscribe(): Flow<List<Manga>> {
+        return mangaRepository.getFavoritesAsFlow()
+    }
+
     fun subscribe(sourceId: Long): Flow<List<Manga>> {
         return mangaRepository.getFavoritesBySourceId(sourceId)
     }
