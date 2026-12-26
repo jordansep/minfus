@@ -3,8 +3,8 @@ title: 'Leer un capítulo recalcula toda la biblioteca'
 type: bugfix
 ticket: '1'
 created: '2026-12-25'
-status: ready-for-dev
-baseline_revision: ''
+status: in-progress
+baseline_revision: '7eb7b508c58aca009e3aa714a0508f9f882742a1'
 route: full
 route_source: auto
 risk: medium
@@ -21,7 +21,7 @@ context: []
 
 **Problem:** Cada vez que se guarda el avance de lectura o un capítulo nuevo, el índice de títulos vuelve a ejecutar la consulta de toda la biblioteca, aunque descarta los conteos que esa consulta calcula.
 
-**Approach:** El índice se suscribe a una consulta que lee solo las obras guardadas, sin capítulos ni historial. Lo que reconoce no cambia.
+**Approach:** El índice se suscribe a una consulta que lee solo las obras guardadas, sin capítulos ni historial. Lo que reconoce no cambia. Además, los cambios seguidos en la base comparten una sola lectura de la biblioteca, para la pantalla que la muestra.
 
 ## Boundaries & Constraints
 
@@ -29,14 +29,17 @@ context: []
 
 **Decision (2026-12-25, el dueño):** La medición previa y la posterior se hacen con versiones de prueba firmadas por GitHub, desde un pull request descartable que no se mergea. Sus marcas cuentan la consulta.
 
-**Never:** Cambiar el esquema, agregar migraciones o tocar `libraryView.sq` (es el issue #26). Cambiar la pantalla de biblioteca. Dejar marcas de medición en el código que se publica. Desinstalar la app del celular.
+**Decision (2026-12-26, el dueño):** Bajar al máximo las consultas repetidas de la biblioteca, también las de su pantalla, con una experiencia fluida. Se itera midiendo en el celular.
+
+**Never:** Cambiar el esquema, agregar migraciones o tocar `libraryView.sq` (es el issue #26). Dejar marcas de medición en el código que se publica. Desinstalar la app del celular.
 
 ## I/O & Edge-Case Matrix
 
 | Scenario | Input / State | Expected Output / Behavior | Error Handling |
 |----------|--------------|---------------------------|----------------|
 | Leer | Se escribe en `chapter` o `history` | El índice no ejecuta ninguna consulta | No error expected |
-| Actualizar | Se escribe en `chapter` y `manga` | Corre la consulta liviana, nunca `library` | No error expected |
+| Actualizar | Se escribe en `chapter` y `manga` | El índice corre la consulta liviana; la pantalla junta los cambios seguidos en una lectura, y la última nunca se pierde | No error expected |
+| Cambio aislado con la biblioteca a la vista | Una escritura después de un rato quieta | La pantalla se actualiza al instante | No error expected |
 | Agregar o quitar una obra | Cambia `user_favorite_at` | El índice la suma o la saca | No error expected |
 | Cambian títulos o trackers | Se escribe en `manga` o `manga_track` | El índice refleja el cambio | No error expected |
 
@@ -59,7 +62,8 @@ context: []
 - [ ] `MangaRepository.kt`, `MangaRepositoryImpl.kt` -- agregar `getFavoritesAsFlow()` -- lectura que avisa cambios solo de las obras
 - [ ] `GetFavorites.kt` -- agregar `subscribe()` -- la interfaz llega a los datos por el interactor
 - [ ] `TitleIndex.kt` -- usar `GetFavorites` en lugar de `GetLibraryManga` -- BUG-02 y BUG-03
-- [ ] Prueba nueva -- `TitleIndex` con el repositorio real y una base simulada que cuenta consultas; cubre la matriz -- BUG-07
+- [ ] `QueryExtension.kt` -- `subscribeToListEvery`: espacia las lecturas y conserva la última -- pedido del dueño
+- [ ] `LibraryQueriesTest.kt`, `TitleIndexTest.kt` -- cuentan consultas con una base simulada y cubren la matriz -- BUG-07
 - [ ] `CHANGELOG.md` -- una entrada en palabras simples
 - [ ] Medición posterior -- mismos recorridos y mismo estado de compilación -- BUG-06
 
