@@ -3,7 +3,7 @@ title: 'Leer un capítulo recalcula toda la biblioteca'
 type: bugfix
 ticket: '1'
 created: '2026-12-25'
-status: in-progress
+status: in-review
 baseline_revision: '7eb7b508c58aca009e3aa714a0508f9f882742a1'
 route: full
 route_source: auto
@@ -58,14 +58,14 @@ context: []
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] Medición previa -- con la versión de prueba de la rama `claude/medir-indice-de-titulos`; los resultados van a `Implementation Notes` -- BUG-01 y BUG-08
-- [ ] `MangaRepository.kt`, `MangaRepositoryImpl.kt` -- agregar `getFavoritesAsFlow()` -- lectura que avisa cambios solo de las obras
-- [ ] `GetFavorites.kt` -- agregar `subscribe()` -- la interfaz llega a los datos por el interactor
-- [ ] `TitleIndex.kt` -- usar `GetFavorites` en lugar de `GetLibraryManga` -- BUG-02 y BUG-03
-- [ ] `QueryExtension.kt` -- `subscribeToListEvery`: espacia las lecturas y conserva la última -- pedido del dueño
-- [ ] `LibraryQueriesTest.kt`, `TitleIndexTest.kt` -- cuentan consultas con una base simulada y cubren la matriz -- BUG-07
-- [ ] `CHANGELOG.md` -- una entrada en palabras simples
-- [ ] Medición posterior -- mismos recorridos y mismo estado de compilación -- BUG-06
+- [x] Medición previa -- con la versión de prueba de la rama `claude/medir-indice-de-titulos`; los resultados van a `Implementation Notes` -- BUG-01 y BUG-08
+- [x] `MangaRepository.kt`, `MangaRepositoryImpl.kt` -- agregar `getFavoritesAsFlow()` -- lectura que avisa cambios solo de las obras
+- [x] `GetFavorites.kt` -- agregar `subscribe()` -- la interfaz llega a los datos por el interactor
+- [x] `TitleIndex.kt` -- usar `GetFavorites` en lugar de `GetLibraryManga` -- BUG-02 y BUG-03
+- [x] `QueryExtension.kt` -- `subscribeToListEvery`: espacia las lecturas y conserva la última -- pedido del dueño
+- [x] `LibraryQueriesTest.kt`, `TitleIndexTest.kt` -- cuentan consultas con una base simulada y cubren la matriz -- BUG-07
+- [x] `CHANGELOG.md` -- una entrada en palabras simples
+- [x] Medición posterior -- mismos recorridos y mismo estado de compilación -- BUG-06
 
 **Acceptance Criteria:**
 - Given las pruebas nuevas, when corren contra el código anterior, then fallan; con el arreglo, pasan.
@@ -73,6 +73,40 @@ context: []
 - Given el mismo celular y estado de compilación, when se repiten los dos recorridos, then el procesador no supera la medición previa.
 
 ## Implementation Notes
+
+Mediciones del 2026-12-26: moto g72 con Android 13, 131 obras, versiones de prueba del PR #44 precompiladas (`speed-profile`). «Consultas» son las lecturas completas de la biblioteca.
+
+**Medición previa (BUG-01)**, mediana de 5 vueltas. Los conteos fueron iguales en las cinco.
+
+| Recorrido | Consultas | Del índice | Procesador |
+| --- | --- | --- | --- |
+| Leer 20 páginas, 75 s | 3 | 3 | 15,3 s |
+| Actualizar una categoría de 9 obras, 9 s | 10 | 5 | 3,3 s |
+
+**Medición posterior (BUG-06)**, mediana de 5 vueltas:
+
+| Variante | Consultas | Procesador | Cuadros tarde |
+| --- | --- | --- | --- |
+| Actualizar, como antes | 10 | 3,27 s | 2,2 % |
+| Actualizar, índice arreglado | 5 | 2,83 s | 4,2 % |
+| Con espera de 0,5 s (elegida) | 3 | 2,50 s | 4,3 % |
+| Con espera de 1 s | 2 | 2,56 s | 4,4 % |
+| Con espera de 2 s | 2 | 2,31 s | 4,4 % |
+| Leer 20 páginas, arreglado | 0 | 14,8 s | 0 % |
+
+La medición previa de la actualización dio 4,4 % de cuadros tarde: con unos 45 cuadros por vuelta, uno o dos cambian el porcentaje.
+
+**Actualización de toda la biblioteca**, 2 vueltas por variante. La primera de «como antes» trajo capítulos nuevos (69 consultas, 26,3 s) y no se compara.
+
+| Variante | Consultas | Procesador |
+| --- | --- | --- |
+| Como antes | 41 | 10,7 s |
+| Espera de 0,5 s | 14 y 10 | 7,5 y 7,0 s |
+| Espera de 1 s | 10 y 10 | 7,8 y 7,4 s |
+
+- La lectura se midió con el interruptor en 1 s. La espera no influye: ahí la consulta no corre.
+- `GetLibraryManga.subscribe` reintenta y registra los errores de lectura; `GetFavorites.subscribe` no. Se dejó así: esa protección es para los conteos nulos de la vista, y la consulta de trackers que el índice combina tampoco la tiene.
+- Aparte: en la actualización chica corren unas 280 lecturas de una sola obra, que vienen de seguir las páginas vinculadas (`LinkedChapters`, `LinkStore`). Son livianas y no se midió cuánto pesan. No se tocaron.
 
 ## Plan Change Log
 

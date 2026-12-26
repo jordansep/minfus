@@ -10,10 +10,13 @@ import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Test
 import tachiyomi.data.DatabaseBindings
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.minutes
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class LibraryQueriesTest {
@@ -45,6 +48,31 @@ class LibraryQueriesTest {
         write("manga")
 
         driver.queries shouldBe 2
+    }
+
+    @Test
+    fun `a change after a quiet spell reads the library at once`() = runTest {
+        backgroundScope.launch { repository.getLibraryMangaAsFlow().collect {} }
+        advanceTimeBy(1.minutes)
+
+        write("chapter")
+
+        driver.queries shouldBe 2
+    }
+
+    @Test
+    fun `changes in a row share one last read of the library`() = runTest {
+        backgroundScope.launch { repository.getLibraryMangaAsFlow().collect {} }
+        advanceTimeBy(1.minutes)
+
+        repeat(4) {
+            write("chapter", "manga")
+            advanceTimeBy(100.milliseconds)
+        }
+        advanceTimeBy(1.minutes)
+
+        // The one on opening, the first change and the last one
+        driver.queries shouldBe 3
     }
 }
 

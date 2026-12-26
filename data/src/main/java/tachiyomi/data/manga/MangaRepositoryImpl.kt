@@ -17,6 +17,7 @@ import tachiyomi.core.common.util.lang.toLong
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.data.Database
 import tachiyomi.data.subscribeToList
+import tachiyomi.data.subscribeToListEvery
 import tachiyomi.data.subscribeToOne
 import tachiyomi.data.subscribeToOneOrNull
 import tachiyomi.domain.library.model.LibraryManga
@@ -27,6 +28,11 @@ import tachiyomi.domain.manga.model.MangaUpdate
 import tachiyomi.domain.manga.model.MangaWithChapterCount
 import tachiyomi.domain.manga.repository.MangaRepository
 import kotlin.time.Clock
+import kotlin.time.Duration.Companion.milliseconds
+
+// The query counts every chapter in the library, and a library update writes several times per work.
+// Longer waits saved little more, and this one is short enough to go unnoticed
+private val LIBRARY_QUERY_INTERVAL = 500.milliseconds
 
 @Inject
 @SingleIn(AppScope::class)
@@ -86,7 +92,7 @@ class MangaRepositoryImpl(
     override fun getLibraryMangaAsFlow(): Flow<List<LibraryManga>> {
         return database.libraryViewQueries
             .library(MangaMapper::mapLibraryManga)
-            .subscribeToList()
+            .subscribeToListEvery(LIBRARY_QUERY_INTERVAL)
     }
 
     override fun getFavoritesBySourceId(sourceId: Long): Flow<List<Manga>> {
