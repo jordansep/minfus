@@ -119,7 +119,7 @@ La medición previa de la actualización dio 4,4 % de cuadros tarde: con unos 45
 | La novedad del `CHANGELOG` no traía cifras | low | Corregida, con las cifras y el celular |
 | La novedad nombraba la lectura, donde la mejora no se nota | low | Quitada |
 | Sin evidencia de que el orden de las obras sea el mismo (BUG-05) | medium | Comparadas las dos consultas con el esquema real en 60 bases sintéticas (SQLite 3.50.4): mismas filas y mismo orden. Con estadísticas de `ANALYZE`, que la app nunca genera, 6 de 60 cambian el orden, todas con 3 obras. El orden de antes tampoco estaba garantizado. No se comparó obra por obra en el celular |
-| Falta agregar una obra y ver su marca en el celular (BUG-04), y ver un cambio aislado en la pantalla | medium | Pendiente: lo hace el dueño |
+| Falta agregar una obra y ver su marca en el celular (BUG-04), y ver un cambio aislado en la pantalla | medium | Probado el 2026-12-26 con la versión del PR #44 y la espera de 0,5 s: la marca apareció en otra extensión sin reiniciar, y la biblioteca se releyó 0,25 s después del toque. Una vez cada prueba |
 | Las pruebas nuevas no compilan contra el código anterior (BUG-07) | low | Se repuso el comportamiento viejo en `MangaRepositoryImpl`: fallaron «saving chapters…» y «changes in a row…». Las otras dos describen lo que ya andaba |
 | Ninguna prueba une el índice con la base que cuenta consultas | low | La prueba suma los trackers, la otra lectura del índice. `:app` no tiene SQLDelight para probarlos juntos |
 
