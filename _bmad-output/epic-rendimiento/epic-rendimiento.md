@@ -73,13 +73,44 @@ El mismo celular, 2026-12-25, con la versión de prueba del PR #35 precompilada.
 - Las medianas del capítulo y de la extensión incluyen la primera vez.
 - Batería: Android estimó 64 mAh para Minfus en 1 día y 11 horas sin cargador, con 40 minutos de pantalla y varias versiones instaladas. La mitad fue pantalla y la otra mitad, procesador. En segundo plano gastó menos de 1 mAh.
 
+## Tercera medición
+
+El mismo celular y la misma versión, 2026-12-25 a la noche.
+
+**Antes y después de dos cambios ya publicados**
+
+| Recorrido | Antes | Ahora |
+| --- | --- | --- |
+| En segundo plano, 5 minutos (#29) | 7,0 s de procesador | 0,1 s, una vuelta |
+| Deslizar la biblioteca, sin y con los puntos de estado (PR #22) | 1,4 núcleos; 0,31 % de cuadros tarde | 1,5 núcleos; 0,12 % |
+| Explorar una extensión | 24,7 s en 19,8 s; 1,2 % | 24,2 s en 19,9 s; 1,15 % |
+
+Los puntos de estado no traen tirones. Los dos deslizamientos son medianas de 5 vueltas.
+
+**Batería, 3 minutos por tramo y una sola vuelta**
+
+| Tramo | Batería por el procesador de Minfus | Por hora |
+| --- | --- | --- |
+| Deslizar la biblioteca sin parar | 6,7 mAh | ~134 mAh |
+| Explorar una extensión | 2,1 mAh | ~41 mAh |
+| Leer un capítulo descargado | 1,6 mAh | ~32 mAh |
+| Minfus abierta y quieta | menos de 0,1 mAh | – |
+| Pantalla prendida, igual en todos los tramos | ~11 mAh | ~225 mAh |
+
+- Es la estimación de Android, con el brillo fijo, sobre una batería de unos 4900 mAh. No incluye el gasto del wifi. Sirve para comparar tramos, no como medida exacta.
+- **Leer gasta sobre todo pantalla:** el procesador es cerca de un octavo del total. Bajarlo más casi no alargaría la batería.
+- Deslizar la biblioteca tres minutos seguidos no es un uso normal.
+
+**Portadas guardadas:** 57 de 128 miden más del doble del ancho que se ve en la grilla. Con copias chicas, procesarlas en una PC baja de 2,8 a 0,23 s. El detalle está en #31.
+
 ## Qué gasta el procesador
 
-Grabaciones con `simpleperf`, 2026-12-24. Los informes completos están en #27 y #28.
+Grabaciones con `simpleperf`, 2026-12-24 y 2026-12-25. Los informes completos están en #27 y #28; los avances, en #39 y #40.
 
 - **App quieta (#28):** la barra de desplazamiento se despierta 10 veces por segundo, también en segundo plano. Es casi todo el gasto en reposo, y la causa más probable de los dos cierres de Android del 22 y el 23 de diciembre. Arreglado en #29; falta ver que los cierres no se repitan.
 - **Capítulo en cola (#38):** su circulito de espera es una animación continua, que redibuja la pantalla aunque la cola esté en pausa.
-- **Actualización de la biblioteca (#39) y búsqueda global (#40):** sin investigar.
+- **Actualización de la biblioteca (#39):** en una chica, de 11 obras, la base de datos es el 37 %. Falta saber qué consulta es, y grabar una grande.
+- **Búsqueda global (#40):** dibujar la pantalla es el 40 %. Falta comprobar si son los circulitos de espera, como en #38.
 - **Portadas (#27):** al deslizar la biblioteca o una extensión, ~27 % del procesador se va en procesar portadas y ~4 % en averiguar su formato. Es la primera pasada, con la app recién abierta.
 - El reconocimiento de tus obras no aparece entre lo que más gasta.
 
@@ -91,7 +122,7 @@ Grabaciones con `simpleperf`, 2026-12-24. Los informes completos están en #27 y
 | OKR-2 | Procesador al deslizar portadas | Biblioteca: 13,6 s en 9,4 s. Extensión: 24,7 s en 19,8 s | Sin fijar | `scripts/perf/medir.py`, recorridos X-02 y X-10 | 3, 6, 7 |
 | OKR-3 | Procesador con la app quieta, abierta y en segundo plano | 7,0 s en 5 minutos | Menos de 1 s en 5 minutos | `scripts/perf/medir.py`, recorrido QUIETA; el segundo plano, aparte | 4, 5 |
 | OKR-4 | Procesador de una ficha quieta con un capítulo en cola | 10,95 s en 8 s | Menos de 0,1 s en 8 s | `utime` + `stime` con la cola en pausa | 8 |
-| OKR-5 | Procesador de la búsqueda global en todas las extensiones | 32 y 40 s en ~60 s | Sin fijar | `scripts/perf/cargas.py`, C-BUSQUEDA | 10 |
+| OKR-5 | Procesador de la búsqueda global en todas las extensiones | 32 y 40 s en ~60 s; en otra tanda, ~16 s en 100 s | Sin fijar | `scripts/perf/cargas.py`, C-BUSQUEDA | 10 |
 
 ## Invariants
 
@@ -147,8 +178,7 @@ En orden de construcción.
 - Decision: 2026-12-25 — el dueño aprobó sumar #38, #39 y #40 después de la segunda medición. #38 va primero porque su causa está confirmada; #39 va antes que #25 y #26 porque dirá cuánto pesan.
 - Decision: 2026-12-24 — el dueño eligió no repetir los recorridos del lector y dejar aclarado que son orientativos.
 - Assumption: los requisitos, los invariantes y la meta de OKR-3 no se revisaron uno por uno con el dueño.
-- Unknown: cuánto se ahorra con la copia chica. Falta medir el tamaño real de las portadas guardadas.
-- Unknown: cuántas veces se repite la consulta de la biblioteca al leer. No se contó, y no apareció entre lo que más gasta al deslizar.
-- Parked: comparar la fluidez al deslizar la biblioteca antes y después del PR #22, que suma los puntos de estado. La medición de partida es la de antes.
+- Unknown: cuánto se ahorra en el celular con la copia chica. En una PC son unas 12 veces menos trabajo, pero Android ya achica parte de cada imagen.
+- Unknown: qué consultas gastan al leer y al actualizar, y cuántas veces se repiten. Hacen falta marcas en una versión de prueba.
 - Parked: rehacer el perfil de precompilación, que es el de Mihon y no incluye código de Minfus. Conviene después del actualizador precompilado.
-- Parked: medir la batería por recorrido, sin cable, y una noche en segundo plano.
+- Parked: medir una noche entera en segundo plano, si Android vuelve a cerrar la app.
