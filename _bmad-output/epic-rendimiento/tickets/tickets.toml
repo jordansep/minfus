@@ -14,6 +14,45 @@ risk = "low"
 refine = true
 
 [[entry]]
+id = 8 # issue #38
+type = "bug"
+title = "Un capítulo en cola gasta procesador mientras espera"
+description = "El indicador de un capítulo en cola deja de animarse mientras espera, también con la cola en pausa."
+verify = "Una ficha quieta con un capítulo en cola gasta menos de 0,1 s de procesador en 8 segundos, y se sigue distinguiendo si espera, se descarga, terminó o falló."
+covers = ["REQ-08"]
+okrs = ["OKR-4"]
+invariants = ["INV-2"]
+hitl = true
+risk = "low"
+refine = true
+
+[[entry]]
+id = 9 # issue #39
+type = "spike"
+title = "Investigar qué gasta el procesador al actualizar la biblioteca"
+description = "Actualizar 49 obras ocupó unos 3 núcleos y bajó la fluidez. Un registro en el celular del dueño dice qué lo gasta y cuántas veces corre la consulta de la biblioteca."
+verify = "El informe reparte el gasto por función, dice cuánto pesan los tickets 1 y 2, y propone un ticket por cada arreglo que valga la pena."
+covers = ["REQ-09"]
+okrs = ["OKR-1"]
+invariants = ["INV-2"]
+hitl = true
+risk = "low"
+refine = true
+
+[[entry]]
+id = 10 # issue #40
+type = "spike"
+title = "Investigar qué gasta el procesador en la búsqueda global"
+description = "Buscar en todas las extensiones gastó entre 32 y 40 segundos de procesador en un minuto. Un registro dice qué lo gasta y cuándo termina."
+verify = "El informe reparte el gasto por función, dice cuándo termina la búsqueda, y propone un ticket por cada arreglo que valga la pena."
+covers = ["REQ-10"]
+okrs = ["OKR-5"]
+invariants = ["INV-2"]
+hitl = true
+risk = "low"
+refine = true
+
+[[entry]]
 id = 6 # issue #30
 type = "bug"
 title = "Cada portada abre un decodificador solo para saber su formato"
