@@ -1,8 +1,10 @@
 package tachiyomi.data.manga
 
+import android.util.Log
 import app.cash.sqldelight.async.coroutines.awaitAsList
 import app.cash.sqldelight.async.coroutines.awaitAsOne
 import app.cash.sqldelight.async.coroutines.awaitAsOneOrNull
+import app.cash.sqldelight.coroutines.asFlow
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
@@ -13,6 +15,7 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.toLocalDateTime
 import logcat.LogPriority
+import tachiyomi.core.common.util.lang.pausedWhileUnsubscribed
 import tachiyomi.core.common.util.lang.toLong
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.data.Database
@@ -27,6 +30,7 @@ import tachiyomi.domain.manga.model.MangaUpdate
 import tachiyomi.domain.manga.model.MangaWithChapterCount
 import tachiyomi.domain.manga.repository.MangaRepository
 import kotlin.time.Clock
+import kotlin.time.measureTimedValue
 
 @Inject
 @SingleIn(AppScope::class)
@@ -80,7 +84,13 @@ class MangaRepositoryImpl(
     override fun getLibraryMangaAsFlow(): Flow<List<LibraryManga>> {
         return database.libraryViewQueries
             .library(MangaMapper::mapLibraryManga)
-            .subscribeToList()
+            .asFlow()
+            .pausedWhileUnsubscribed()
+            .map { query ->
+                val (library, duration) = measureTimedValue { query.awaitAsList() }
+                Log.i("MinfusMide", "consulta=library obras=${library.size} ms=${duration.inWholeMilliseconds}")
+                library
+            }
     }
 
     override fun getFavoritesBySourceId(sourceId: Long): Flow<List<Manga>> {

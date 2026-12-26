@@ -1,6 +1,7 @@
 package minfus.linked
 
 import android.content.Context
+import android.util.Log
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
@@ -91,7 +92,11 @@ class TitleIndex(
         scope.launch {
             trackerTitles.value = readCache()
 
-            combine(getLibraryManga.subscribe(), getTracksPerManga.subscribe(), ::toTrackedWorks)
+            combine(
+                getLibraryManga.subscribe().onEach { Log.i("MinfusMide", "indice recibe=library") },
+                getTracksPerManga.subscribe(),
+                ::toTrackedWorks,
+            )
                 // Logging in fetches the MyAnimeList titles skipped while logged out, such as after restoring a backup
                 .combine(trackerManager.myAnimeList.isLoggedInFlow) { works, _ -> works }
                 .onEach { works -> scope.launch { fetchMissingTitles(works) } }
