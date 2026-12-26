@@ -123,7 +123,8 @@ class TrackerListStoreTest {
     fun `without an answer or a session the last whole list is used`() = runTest {
         logIn("ana", "token")
         aniListWorks = listOf(aniListWork(1, "Solo Leveling"))
-        startedStore().awaitTitles("Solo Leveling")
+        // Returns once the list is saved, while a started store shows it before
+        store().refresh()
 
         aniListWorks = null
         val storeWithoutAnswer = startedStore()

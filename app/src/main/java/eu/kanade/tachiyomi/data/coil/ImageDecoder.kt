@@ -17,6 +17,8 @@ import coil3.request.Options
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import okio.BufferedSource
+import okio.ByteString.Companion.decodeHex
+import okio.ByteString.Companion.encodeUtf8
 import tachiyomi.core.common.util.system.ImageUtil
 import kotlin.math.min
 import kotlin.math.sqrt
@@ -169,6 +171,8 @@ class ImageDecoder(private val resources: ImageSource, private val options: Opti
         }
 
         private fun isApplicable(source: BufferedSource): Boolean {
+            if (source.startsWithSystemFormat()) return false
+
             val type = source.peek().inputStream().use {
                 ImageUtil.findImageType(it)
             }
@@ -188,6 +192,23 @@ class ImageDecoder(private val resources: ImageSource, private val options: Opti
         override fun hashCode() = javaClass.hashCode()
     }
 }
+
+/**
+ * Whether the first bytes are those of a JPEG, PNG, GIF or WebP, which Android decodes itself. Spares opening a decoder
+ * for each cover only to learn its format.
+ */
+internal fun BufferedSource.startsWithSystemFormat(): Boolean {
+    return rangeEquals(0, JPEG_SIGNATURE) ||
+        rangeEquals(0, PNG_SIGNATURE) ||
+        rangeEquals(0, GIF_SIGNATURE) ||
+        (rangeEquals(0, RIFF_SIGNATURE) && rangeEquals(8, WEBP_SIGNATURE))
+}
+
+private val JPEG_SIGNATURE = "ffd8ff".decodeHex()
+private val PNG_SIGNATURE = "89504e470d0a1a0a".decodeHex()
+private val GIF_SIGNATURE = "GIF8".encodeUtf8()
+private val RIFF_SIGNATURE = "RIFF".encodeUtf8()
+private val WEBP_SIGNATURE = "WEBP".encodeUtf8()
 
 private const val STRIP_BYTES = 4 * 1024 * 1024
 
