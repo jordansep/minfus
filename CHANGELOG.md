@@ -88,6 +88,12 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
   - Las populares guardadas pueden tener unos días: pasado un día se actualizan para tu próxima visita, y pasada una semana se piden de nuevo al entrar.
   - Si cambiás los ajustes de una extensión, sus listas guardadas se descartan.
   - Las búsquedas, los filtros y la fuente local cargan como siempre.
+- Deslizar tu biblioteca gasta menos batería, porque Minfus ya no procesa cada portada en su tamaño completo ([@jordansep](https://github.com/jordansep))
+  - Guarda una copia chica de las portadas que son mucho más grandes de lo que se ven, y la usa en las listas.
+  - En un moto g72, deslizar la biblioteca pasó de 10,1 a 7,8 segundos de trabajo del procesador.
+  - La primera vez que se ve cada portada cuesta un poco más, porque ahí se crea la copia.
+  - Al abrir la portada en grande o guardarla, sigue siendo la original.
+  - Las copias van en la caché: si se borran, Minfus las vuelve a crear solo.
 - Las pantallas se abren y se cierran más rápido ([@jordansep](https://github.com/jordansep))
   - La animación al entrar a una obra, una extensión o los ajustes, y al volver, dura casi la mitad que antes.
 - Download the page being read first in online chapters ([@wwww-wwww](https://github.com/wwww-wwww), [@AntsyLich](https://github.com/AntsyLich))
