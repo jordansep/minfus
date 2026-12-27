@@ -138,7 +138,7 @@ fun MangaInfoBox(
         AsyncImage(
             model = ImageRequest.Builder(LocalContext.current)
                 .data(manga)
-                .crossfade(true)
+                .crossfade(COVER_FADE_MILLIS)
                 .build(),
             contentDescription = null,
             contentScale = ContentScale.Crop,
@@ -374,7 +374,7 @@ private fun MangaAndSourceTitlesLarge(
             modifier = Modifier.fillMaxWidth(0.65f),
             data = ImageRequest.Builder(LocalContext.current)
                 .data(manga)
-                .crossfade(true)
+                .crossfade(COVER_FADE_MILLIS)
                 .build(),
             contentDescription = stringResource(MR.strings.manga_cover),
             onClick = onCoverClick,
@@ -419,7 +419,7 @@ private fun MangaAndSourceTitlesSmall(
                 .align(Alignment.Top),
             data = ImageRequest.Builder(LocalContext.current)
                 .data(manga)
-                .crossfade(true)
+                .crossfade(COVER_FADE_MILLIS)
                 .build(),
             contentDescription = stringResource(MR.strings.manga_cover),
             onClick = onCoverClick,
@@ -821,3 +821,6 @@ private fun RowScope.MangaActionButton(
         }
     }
 }
+
+// Shorter than Coil's 200, as it starts once the page is laid out and is the last thing to finish
+private const val COVER_FADE_MILLIS = 75
