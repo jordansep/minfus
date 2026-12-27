@@ -81,6 +81,13 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
   - Sólo lo hace con un Wi-Fi sin límite de datos, así que no gasta tus datos móviles ni los que compartís desde otro teléfono.
   - Necesita que las últimas portadas de esa extensión hayan tardado, en promedio, un segundo o menos, y si se ponen lentas deja de precargarlas hasta que mejoren.
   - No acelera la primera pantalla ni las extensiones que limitan cuántas portadas se piden por segundo.
+- Al volver a una extensión, sus obras populares aparecen enseguida, y las recientes se van preparando mientras tanto ([@jordansep](https://github.com/jordansep))
+  - Minfus guarda la primera página de Populares cuando entrás, así que la primera visita a cada extensión tarda lo mismo que antes.
+  - Mientras mirás Populares, pide la primera página de Recientes; si la abrís en los 5 minutos siguientes, no tenés que esperar a que el sitio responda.
+  - Con un Wi-Fi sin límite de datos también baja las primeras 24 portadas de Populares y 12 de Recientes, salvo que desactives `Ajustes → Explorar → Precarga de portadas`.
+  - Las populares guardadas pueden tener unos días: pasado un día se actualizan para tu próxima visita, y pasada una semana se piden de nuevo al entrar.
+  - Si cambiás los ajustes de una extensión, sus listas guardadas se descartan.
+  - Las búsquedas, los filtros y la fuente local cargan como siempre.
 - Download the page being read first in online chapters ([@wwww-wwww](https://github.com/wwww-wwww), [@AntsyLich](https://github.com/AntsyLich))
 - Load ahead only in the chapter being read so it loads sooner, and download an adjacent chapter's pages only near it ([@AntsyLich](https://github.com/AntsyLich))
 - Scroll smoothly with the mouse wheel in long strip, instead of jumping with each notch ([@AntsyLich](https://github.com/AntsyLich))

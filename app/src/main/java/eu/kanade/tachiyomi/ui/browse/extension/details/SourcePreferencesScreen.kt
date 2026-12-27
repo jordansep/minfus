@@ -95,6 +95,9 @@ fun SourcePreferencesScreen(sourceId: Long) {
     DisposableEffect(preferenceScreen) {
         onDispose { preferenceScreen.dispose() }
     }
+    LaunchedEffect(preferenceScreen.version) {
+        if (preferenceScreen.version > 0) context.appGraph.browseListings.forget(sourceId)
+    }
     SideEffect { savedDialogKey = preferenceScreen.dialogPreference?.key }
 
     Scaffold(

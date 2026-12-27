@@ -45,6 +45,8 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import mihon.core.metro.AppCoroutineScope
+import minfus.browse.BrowseListings
+import minfus.browse.PrepareListings
 import minfus.linked.AddListedWork
 import minfus.linked.ListLink
 import minfus.linked.ListedAddition
@@ -75,7 +77,8 @@ class BrowseSourceViewModel(
     sourcePreferences: SourcePreferences,
     private val libraryPreferences: LibraryPreferences,
     private val coverCache: CoverCache,
-    private val getRemoteManga: GetRemoteManga,
+    private val browseListings: BrowseListings,
+    private val prepareListings: PrepareListings,
     private val getDuplicateLibraryManga: GetDuplicateLibraryManga,
     private val getCategories: GetCategories,
     private val setMangaCategories: SetMangaCategories,
@@ -138,7 +141,7 @@ class BrowseSourceViewModel(
         .distinctUntilChanged()
         .map { listing ->
             Pager(PagingConfig(pageSize = 25)) {
-                getRemoteManga(sourceId, listing.query ?: "", listing.filters)
+                browseListings.pagingSource(sourceId, listing.query ?: "", listing.filters)
             }.flow.map { pagingData ->
                 pagingData.map { manga ->
                     getManga.subscribe(manga.url, manga.source)
@@ -150,6 +153,17 @@ class BrowseSourceViewModel(
                 .cachedIn(viewModelScope)
         }
         .stateIn(viewModelScope, SharingStarted.Lazily, emptyFlow())
+
+    private var listingsPreparation: Job? = null
+
+    /** Gets the source's listings ready for when they're opened, once per visit. */
+    fun onPopularShown() {
+        val source = source ?: return
+        if (listingsPreparation != null) return
+        listingsPreparation = viewModelScope.launch(Dispatchers.IO) {
+            prepareListings(source.id, source.supportsLatest)
+        }
+    }
 
     private var hasOpenedChallenge = false
 

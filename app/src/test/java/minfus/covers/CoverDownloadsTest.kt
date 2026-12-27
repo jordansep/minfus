@@ -101,6 +101,26 @@ class CoverDownloadsTest {
         downloads.hasRoom(SOURCE + 1) shouldBe false
     }
 
+    @Test
+    fun `waiting for room lasts while covers are on screen or slow, not until some are timed`() = runTest {
+        val downloads = CoverDownloads(testTimeSource)
+        downloads.awaitRoom(SOURCE)
+
+        val onScreen = launch { downloads.time(SOURCE, isAhead = false) { delay(300.milliseconds) } }
+        runCurrent()
+        downloads.awaitRoom(SOURCE)
+        onScreen.isCompleted shouldBe true
+
+        downloads.downloadCovers(CoverDownloads.COVERS_TIMED, 3.seconds)
+        val waiting = launch { downloads.awaitRoom(SOURCE) }
+        runCurrent()
+        waiting.isCompleted shouldBe false
+
+        downloads.downloadCovers(CoverDownloads.COVERS_TIMED, 200.milliseconds)
+        runCurrent()
+        waiting.isCompleted shouldBe true
+    }
+
     private suspend fun CoverDownloads.downloadCovers(count: Int, time: Duration) {
         repeat(count) { time(SOURCE, isAhead = false) { delay(time) } }
     }
