@@ -67,6 +67,8 @@ import mihon.core.migration.Migration
 import mihon.core.migration.Migrator
 import mihon.telemetry.TelemetryConfig
 import minfus.covers.CoverDownloads
+import minfus.covers.SmallCoverCache
+import minfus.covers.SmallCoverDecoderFactory
 import org.conscrypt.Conscrypt
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.core.common.preference.Preference
@@ -101,6 +103,8 @@ class App : Application(), DefaultLifecycleObserver, SingletonImageLoader.Factor
     @Inject private lateinit var coverCache: Lazy<CoverCache>
 
     @Inject private lateinit var coverDownloads: CoverDownloads
+
+    @Inject private lateinit var smallCoverCache: SmallCoverCache
 
     @Inject private lateinit var networkHelper: Lazy<NetworkHelper>
 
@@ -232,6 +236,7 @@ class App : Application(), DefaultLifecycleObserver, SingletonImageLoader.Factor
                 // NetworkFetcher.Factory
                 add(OkHttpNetworkFetcherFactory(callFactoryLazy::value))
                 // Decoder.Factory
+                add(SmallCoverDecoderFactory(smallCoverCache))
                 add(ImageDecoder.Factory())
                 // Fetcher.Factory
                 add(BufferedSourceFetcher.Factory())
