@@ -88,6 +88,8 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
   - Las populares guardadas pueden tener unos días: pasado un día se actualizan para tu próxima visita, y pasada una semana se piden de nuevo al entrar.
   - Si cambiás los ajustes de una extensión, sus listas guardadas se descartan.
   - Las búsquedas, los filtros y la fuente local cargan como siempre.
+- Las pantallas se abren y se cierran más rápido ([@jordansep](https://github.com/jordansep))
+  - La animación al entrar a una obra, una extensión o los ajustes, y al volver, dura casi la mitad que antes.
 - Download the page being read first in online chapters ([@wwww-wwww](https://github.com/wwww-wwww), [@AntsyLich](https://github.com/AntsyLich))
 - Load ahead only in the chapter being read so it loads sooner, and download an adjacent chapter's pages only near it ([@AntsyLich](https://github.com/AntsyLich))
 - Scroll smoothly with the mouse wheel in long strip, instead of jumping with each notch ([@AntsyLich](https://github.com/AntsyLich))
