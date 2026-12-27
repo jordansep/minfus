@@ -123,6 +123,11 @@ fun BrowseSourceScreen(
     val mangaList = viewModel.mangaPagerFlowFlow.collectAsLazyPagingItems()
     val openChallenge = browseChallengeOpener(viewModel, source, mangaList)
 
+    val isShowingPopular = state.listing == Listing.Popular && mangaList.itemCount > 0
+    LaunchedEffect(isShowingPopular) {
+        if (isShowingPopular) viewModel.onPopularShown()
+    }
+
     LaunchedEffect(source) {
         setAssistUrl((source as? HttpSource)?.getHomeUrl())
     }

@@ -92,11 +92,11 @@ class CoverPreloader(
 }
 
 /** Whether the network is a Wi-Fi without a data limit, unlike the one a phone shares from its mobile data. */
-private fun Context.isOnFreeWifi(): Boolean {
+internal fun Context.isOnFreeWifi(): Boolean {
     return activeNetworkState().isWifi && !connectivityManager.isActiveNetworkMetered
 }
 
-private suspend fun ImageLoader.downloadAhead(context: Context, cover: MangaCover) {
+internal suspend fun ImageLoader.downloadAhead(context: Context, cover: MangaCover) {
     val request = ImageRequest.Builder(context)
         .data(cover)
         .memoryCachePolicy(CachePolicy.DISABLED)

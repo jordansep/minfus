@@ -6,6 +6,7 @@ import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import java.util.concurrent.ConcurrentHashMap
@@ -27,10 +28,14 @@ class CoverDownloads(private val timeSource: TimeSource) {
 
     private data class Downloads(val visible: Int = 0, val lastTimes: List<Duration> = emptyList()) {
 
+        val areTimed: Boolean
+            get() = lastTimes.size == COVERS_TIMED
+
+        val areSlow: Boolean
+            get() = areTimed && lastTimes.reduce(Duration::plus) / COVERS_TIMED > SMOOTH_TIME
+
         val haveRoom: Boolean
-            get() = visible == 0 &&
-                lastTimes.size == COVERS_TIMED &&
-                lastTimes.reduce(Duration::plus) / COVERS_TIMED <= SMOOTH_TIME
+            get() = visible == 0 && areTimed && !areSlow
     }
 
     private val downloadsBySource = ConcurrentHashMap<Long, MutableStateFlow<Downloads>>()
@@ -44,6 +49,14 @@ class CoverDownloads(private val timeSource: TimeSource) {
 
     fun hasRoomAsFlow(sourceId: Long): Flow<Boolean> {
         return downloadsOf(sourceId).map { it.haveRoom }.distinctUntilChanged()
+    }
+
+    /**
+     * Waits until none on screen is downloading, and for as long as the last covers came slowly. Unlike [hasRoom], a
+     * source with no covers timed yet has room, as its popular ones may all come from the disk.
+     */
+    suspend fun awaitRoom(sourceId: Long) {
+        val _ = downloadsOf(sourceId).first { it.visible == 0 && !it.areSlow }
     }
 
     suspend fun <T> time(sourceId: Long, isAhead: Boolean, download: suspend () -> T): T {
