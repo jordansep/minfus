@@ -84,7 +84,7 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
 - Al volver a una extensión, sus obras populares aparecen enseguida, y las recientes se van preparando mientras tanto ([@jordansep](https://github.com/jordansep))
   - Minfus guarda la primera página de Populares cuando entrás, así que la primera visita a cada extensión tarda lo mismo que antes.
   - Mientras mirás Populares, pide la primera página de Recientes; si la abrís en los 5 minutos siguientes, no tenés que esperar a que el sitio responda.
-  - Con un Wi-Fi sin límite de datos también baja hasta 24 portadas de cada lista, salvo que desactives `Ajustes → Explorar → Precarga de portadas`.
+  - Con un Wi-Fi sin límite de datos también baja las primeras 24 portadas de Populares y 12 de Recientes, salvo que desactives `Ajustes → Explorar → Precarga de portadas`.
   - Las populares guardadas pueden tener unos días: pasado un día se actualizan para tu próxima visita, y pasada una semana se piden de nuevo al entrar.
   - Si cambiás los ajustes de una extensión, sus listas guardadas se descartan.
   - Las búsquedas, los filtros y la fuente local cargan como siempre.

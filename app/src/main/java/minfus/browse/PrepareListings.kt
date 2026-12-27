@@ -29,7 +29,7 @@ class PrepareListings(
         val popular = browseListings.refreshPopular(sourceId)
 
         if (sourcePreferences.coverPreload.get() == CoverPreload.OFF) return
-        downloadCovers(sourceId, latest.take(COVERS_PER_LISTING) + popular.take(COVERS_PER_LISTING))
+        downloadCovers(sourceId, latest.take(LATEST_COVERS) + popular.take(POPULAR_COVERS))
     }
 
     private suspend fun downloadCovers(sourceId: Long, works: List<Manga>) {
@@ -43,7 +43,8 @@ class PrepareListings(
     }
 
     private companion object {
-        // About two screens with three columns
-        const val COVERS_PER_LISTING = 24
+        // About one screen with three columns, as the latest works change too often to be worth more
+        const val LATEST_COVERS = 12
+        const val POPULAR_COVERS = 24
     }
 }
