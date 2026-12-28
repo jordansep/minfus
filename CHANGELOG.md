@@ -113,6 +113,9 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
 - Dos obras que dijiste que son distintas ya no vuelven a vincularse solas ([@jordansep](https://github.com/jordansep))
   - Pasaba cuando la que estaba en tu biblioteca salía y guardabas la otra.
   - Los vínculos que ya se hayan creado así quedan como están, y podés quitarlos desde la ficha.
+- Abrir una página vinculada ya no da por terminada una relectura en AniList o MyAnimeList ([@jordansep](https://github.com/jordansep))
+  - El tracker en relectura queda en su capítulo hasta que leas en la página, y ahí sube al capítulo que termines.
+  - Lo que un tracker ya marcó como completado por este problema no se corrige solo.
 - Fix extension settings showing duplicate entries after the app is restored from the background ([@AntsyLich](https://github.com/AntsyLich))
 - Fix online pages sometimes never loading after jumping away and back while they downloaded ([@wwww-wwww](https://github.com/wwww-wwww), [@AntsyLich](https://github.com/AntsyLich))
 - Fix online chapters downloading from their first page instead of the page they open on ([@wwww-wwww](https://github.com/wwww-wwww), [@AntsyLich](https://github.com/AntsyLich))

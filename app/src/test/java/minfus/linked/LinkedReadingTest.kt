@@ -60,6 +60,9 @@ class LinkedReadingTest {
     /** How long a refresh takes, so overlapping calls can interleave. */
     private var refreshDelay = 0L
 
+    /** The trackers on which you're rereading the work. */
+    private val rereadingTrackers = mutableSetOf<Long>()
+
     /** How long writing a chapter takes, by chapter. */
     private val writeDelays = mutableMapOf<Double, Long>()
 
@@ -105,10 +108,14 @@ class LinkedReadingTest {
         every { id } returns trackerId
         every { name } returns "Tracker $trackerId"
         every { isLoggedIn } returns true
+        every { getRereadingStatus() } returns REREADING_STATUS
         coEvery { refresh(any()) } coAnswers {
             delay(refreshDelay)
             if (trackerId in failingTrackers) throw IOException("No answer")
-            firstArg<DbTrack>().apply { last_chapter_read = remoteChapters.getValue(trackerId) }
+            firstArg<DbTrack>().apply {
+                last_chapter_read = remoteChapters.getValue(trackerId)
+                if (trackerId in rereadingTrackers) status = REREADING_STATUS
+            }
         }
         coEvery { update(any(), any()) } coAnswers {
             delay(writeDelays[firstArg<DbTrack>().last_chapter_read] ?: 0L)
@@ -160,6 +167,29 @@ class LinkedReadingTest {
         markedNumbers() shouldBe numbers(1..57)
         remoteChapters shouldBe mapOf(ANILIST_ID to 57.0, MYANIMELIST_ID to 57.0)
         coVerify(exactly = 0) { val _ = aniList.update(any(), any()) }
+    }
+
+    @Test
+    fun `opening leaves a tracker you're rereading on where it is`() = runTest {
+        trackersAt(aniListChapter = 5.0, myAnimeListChapter = 55.0)
+        rereadingTrackers += ANILIST_ID
+        entryChapters = chapters(upTo = 60, readUpTo = 60)
+        pageChapters = chapters(upTo = 60)
+
+        val _ = linkedReading.onPageOpened(page)
+
+        remoteChapters shouldBe mapOf(ANILIST_ID to 5.0, MYANIMELIST_ID to 60.0)
+    }
+
+    @Test
+    fun `reading during a reread raises it to the chapter you finished`() = runTest {
+        trackersAt(aniListChapter = 5.0, myAnimeListChapter = 60.0)
+        rereadingTrackers += ANILIST_ID
+        entryChapters = chapters(upTo = 60, readUpTo = 60)
+
+        linkedReading.onChapterRead(page, chapter(6, read = false))
+
+        remoteChapters shouldBe mapOf(ANILIST_ID to 6.0, MYANIMELIST_ID to 60.0)
     }
 
     @Test
@@ -382,6 +412,7 @@ class LinkedReadingTest {
         const val ANILIST_ID = 2L
         const val WORK_ID = 1L
         const val PAGE_ID = 100L
+        const val REREADING_STATUS = 6L
         const val PAGE_SOURCE = 10L
     }
 }

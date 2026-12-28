@@ -82,7 +82,10 @@ class LinkedReading(
             val outcome = openingOutcome(progress, getChaptersByMangaId.await(page.id))
             if (outcome is OpeningOutcome.Mark) updateChapter.markRead(outcome.chapters)
             if (progress != null && refreshedTracks != null) {
-                raise(refreshedTracks, progress)
+                // Your progress counts your first read, so raising a reread to it would finish it
+                val tracksNotRereading = refreshedTracks
+                    .filter { it.track.status != it.tracker.getRereadingStatus() }
+                raise(tracksNotRereading, progress)
             }
             outcome
         }
