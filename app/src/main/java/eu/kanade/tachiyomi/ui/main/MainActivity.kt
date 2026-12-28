@@ -14,6 +14,7 @@ import android.view.View
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.ContentTransform
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
@@ -308,8 +309,8 @@ class MainActivity : BaseActivity() {
                         NavigatorDisplay(
                             navigator = navigator,
                             sceneStrategies = listOf(twoPaneStrategy, overlaySheetSceneStrategy),
-                            transitionSpec = { materialSharedAxisX(forward = true, slideDistance = slideDistance) },
-                            popTransitionSpec = { materialSharedAxisX(forward = false, slideDistance = slideDistance) },
+                            transitionSpec = { screenTransition(forward = true, slideDistance = slideDistance) },
+                            popTransitionSpec = { screenTransition(forward = false, slideDistance = slideDistance) },
                             predictivePopTransitionSpec = { predictiveBackPop() },
                             entryDecorators = listOf(
                                 rememberSaveableStateHolderNavEntryDecorator(),
@@ -747,3 +748,14 @@ private const val SPLASH_EXIT_ANIM_DURATION = 400L // ms
 
 private val MIGRATING_SCREEN_MIN_DURATION = 1.seconds
 private val APP_UPDATE_CHECK_INTERVAL = 6.hours
+
+private fun screenTransition(forward: Boolean, slideDistance: Int): ContentTransform {
+    return materialSharedAxisX(
+        forward = forward,
+        slideDistance = slideDistance,
+        durationMillis = SCREEN_TRANSITION_MILLIS,
+    )
+}
+
+// Shorter than Material's 300, as a screen's content is ready well before that
+private const val SCREEN_TRANSITION_MILLIS = 175

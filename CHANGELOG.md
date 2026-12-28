@@ -94,6 +94,9 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
   - La primera vez que se ve cada portada cuesta un poco más, porque ahí se crea la copia.
   - Al abrir la portada en grande o guardarla, sigue siendo la original.
   - Las copias van en la caché: si se borran, Minfus las vuelve a crear solo.
+- Las pantallas se abren y se cierran más rápido ([@jordansep](https://github.com/jordansep))
+  - La animación al entrar a una obra, una extensión o los ajustes, y al volver, dura casi la mitad que antes.
+  - En la ficha de una obra, la portada y el fondo también aparecen antes.
 - Download the page being read first in online chapters ([@wwww-wwww](https://github.com/wwww-wwww), [@AntsyLich](https://github.com/AntsyLich))
 - Load ahead only in the chapter being read so it loads sooner, and download an adjacent chapter's pages only near it ([@AntsyLich](https://github.com/AntsyLich))
 - Scroll smoothly with the mouse wheel in long strip, instead of jumping with each notch ([@AntsyLich](https://github.com/AntsyLich))
