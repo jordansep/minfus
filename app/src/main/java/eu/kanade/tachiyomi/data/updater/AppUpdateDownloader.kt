@@ -19,6 +19,7 @@ import tachiyomi.core.common.util.system.logcat
 import java.io.File
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
+import kotlin.time.Duration
 
 /** The complete files of a downloaded update. The profile tells Android what to compile while installing. */
 data class AppUpdate(val apk: File, val profile: File?)
@@ -39,7 +40,12 @@ class AppUpdateDownloader(
         directory.listFiles { file -> file.name.startsWith(FILE_PREFIX) }?.forEach { it.delete() }
 
         val apk = File(directory, "$FILE_PREFIX-$version.apk")
-        network.client
+        // The shared client gives up on any call after 2 minutes, too little for the APK on a slow connection. Its
+        // connect and read timeouts still end a stalled one.
+        val apkClient = network.client.newBuilder()
+            .callTimeout(Duration.ZERO)
+            .build()
+        apkClient
             .newCachelessCallWithProgress(GET(apkLink), PercentageListener(onProgress))
             .saveTo(apk)
 

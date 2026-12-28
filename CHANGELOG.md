@@ -116,6 +116,8 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
 - Abrir una página vinculada ya no da por terminada una relectura en AniList o MyAnimeList ([@jordansep](https://github.com/jordansep))
   - El tracker en relectura queda en su capítulo hasta que leas en la página, y ahí sube al capítulo que termines.
   - Lo que un tracker ya marcó como completado por este problema no se corrige solo.
+- La descarga de una versión nueva de Minfus ya no se corta a los 2 minutos ([@jordansep](https://github.com/jordansep))
+  - Pasaba con conexiones lentas, y ahora sólo falla si la conexión deja de responder.
 - Fix extension settings showing duplicate entries after the app is restored from the background ([@AntsyLich](https://github.com/AntsyLich))
 - Fix online pages sometimes never loading after jumping away and back while they downloaded ([@wwww-wwww](https://github.com/wwww-wwww), [@AntsyLich](https://github.com/AntsyLich))
 - Fix online chapters downloading from their first page instead of the page they open on ([@wwww-wwww](https://github.com/wwww-wwww), [@AntsyLich](https://github.com/AntsyLich))

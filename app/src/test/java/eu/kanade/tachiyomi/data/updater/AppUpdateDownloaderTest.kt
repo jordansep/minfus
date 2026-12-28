@@ -24,6 +24,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import java.io.File
 import java.io.IOException
+import kotlin.time.Duration.Companion.minutes
 
 class AppUpdateDownloaderTest {
 
@@ -31,6 +32,7 @@ class AppUpdateDownloaderTest {
     lateinit var directory: File
 
     private val progress = mutableListOf<Int>()
+    private val callTimeouts = mutableMapOf<String, Long>()
 
     @Test
     fun `Downloads both files, named by version`() = runTest {
@@ -76,12 +78,21 @@ class AppUpdateDownloaderTest {
         fileNames().shouldBeEmpty()
     }
 
+    @Test
+    fun `The APK may take as long as it needs`() = runTest {
+        val _ = download(mapOf(APK_LINK to "apk".toResponseBody()), profileLink = null)
+
+        callTimeouts[APK_LINK] shouldBe 0L
+    }
+
     private suspend fun download(
         responses: Map<String, ResponseBody>,
         profileLink: String? = PROFILE_LINK,
     ): AppUpdate {
         val client = OkHttpClient.Builder()
+            .callTimeout(2.minutes)
             .addInterceptor { chain ->
+                callTimeouts[chain.request().url.toString()] = chain.call().timeout().timeoutNanos()
                 val body = responses[chain.request().url.toString()]
                 Response.Builder()
                     .request(chain.request())
