@@ -71,6 +71,20 @@ class WorkLinksTest {
     }
 
     @Test
+    fun `a refusal holds when the two pages swap places`() {
+        val links = WorkLinks.EMPTY.refuse(workPage, otherPage)
+
+        recognize(matcher, links, otherPage, "Solo Leveling").shouldBeNull()
+    }
+
+    @Test
+    fun `works refused for each other stay apart whichever one is in the library`() {
+        val links = WorkLinks.EMPTY.refuseEachOther(listOf(otherPage, workPage))
+
+        recognize(matcher, links, otherPage, "Solo Leveling").shouldBeNull()
+    }
+
+    @Test
     fun `your work lists the pages linked to it`() {
         val links = WorkLinks.EMPTY.link(otherPage, "Solo Leveling", workPage)
 

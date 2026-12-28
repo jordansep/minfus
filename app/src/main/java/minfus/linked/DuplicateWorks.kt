@@ -82,9 +82,7 @@ private fun conflict(entry: TitleEntry, otherEntry: TitleEntry, links: WorkLinks
         val otherRemoteId = otherEntry.remoteIds[trackerId]
         otherRemoteId != null && otherRemoteId != remoteId
     }
-    return hasDifferentIds ||
-        links.isRefused(entry.page, otherEntry.page) ||
-        links.isRefused(otherEntry.page, entry.page)
+    return hasDifferentIds || links.isRefused(entry.page, otherEntry.page)
 }
 
 /** The entry proposed to stay: the one with the highest numbered chapter and, when tied, the one saved first. */

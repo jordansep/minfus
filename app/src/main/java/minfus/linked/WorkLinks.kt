@@ -32,7 +32,10 @@ data class WorkLinks(
 
     fun pagesOf(work: PageRef): List<LinkedPage> = linked.filter { it.work == work }
 
-    fun isRefused(page: PageRef, work: PageRef): Boolean = RefusedPage(page, work) in refused
+    /** Either way round, as each of the two can be the page you browse once the other is your work. */
+    fun isRefused(page: PageRef, work: PageRef): Boolean {
+        return RefusedPage(page, work) in refused || RefusedPage(work, page) in refused
+    }
 
     /** Joins [page] to [work], replacing a link to a work that has since left the library. */
     fun link(page: PageRef, title: String, work: PageRef): WorkLinks {
@@ -113,7 +116,7 @@ data class WorkLinks(
         val addedLinks = backup.linked.distinctBy { it.page }.filter { (page, _, work) ->
             val currentWork = workOf(page)
             val isFreeToLink = currentWork == null || (currentWork !in libraryWorks && work in libraryWorks)
-            isFreeToLink && !isRefused(page, work) && !isRefused(work, page)
+            isFreeToLink && !isRefused(page, work)
         }
         val addedPages = addedLinks.map { it.page }.toSet()
         val keptLinks = linked.filterNot { it.page in addedPages }
