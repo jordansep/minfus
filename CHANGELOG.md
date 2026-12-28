@@ -118,6 +118,9 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
   - Lo que un tracker ya marcó como completado por este problema no se corrige solo.
 - La descarga de una versión nueva de Minfus ya no se corta a los 2 minutos ([@jordansep](https://github.com/jordansep))
   - Pasaba con conexiones lentas, y ahora sólo falla si la conexión deja de responder.
+- En los sitios que pidieron confirmar que sos humano, las portadas y páginas ya no esperan por las que dejaste atrás ([@jordansep](https://github.com/jordansep))
+  - Pasaba al deslizar rápido: cada pedido cancelado igual ocupaba su turno.
+  - Los pedidos siguen saliendo de a uno cada medio segundo como máximo mientras dura esa precaución.
 - Fix extension settings showing duplicate entries after the app is restored from the background ([@AntsyLich](https://github.com/AntsyLich))
 - Fix online pages sometimes never loading after jumping away and back while they downloaded ([@wwww-wwww](https://github.com/wwww-wwww), [@AntsyLich](https://github.com/AntsyLich))
 - Fix online chapters downloading from their first page instead of the page they open on ([@wwww-wwww](https://github.com/wwww-wwww), [@AntsyLich](https://github.com/AntsyLich))

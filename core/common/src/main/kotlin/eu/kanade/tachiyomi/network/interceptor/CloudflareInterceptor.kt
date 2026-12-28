@@ -109,14 +109,17 @@ class CloudflareInterceptor(
     }
 
     private fun waitForTurn(chain: Interceptor.Chain) {
-        val wait = pacer.takeTurn(chain.request().url.host, now())
-        if (wait <= Duration.ZERO) return
-        try {
-            Thread.sleep(wait.inWholeMilliseconds)
+        val canGo = try {
+            pacer.awaitTurn(
+                host = chain.request().url.host,
+                isCanceled = chain.call()::isCanceled,
+                now = ::now,
+                sleep = { Thread.sleep(it.inWholeMilliseconds) },
+            )
         } catch (e: InterruptedException) {
             throw IOException(e)
         }
-        if (chain.call().isCanceled()) throw IOException("Canceled")
+        if (!canGo) throw IOException("Canceled")
     }
 
     private fun now(): Duration = SystemClock.elapsedRealtime().milliseconds

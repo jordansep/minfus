@@ -10,7 +10,9 @@ import kotlin.time.Duration.Companion.minutes
  */
 internal class RequestPacer {
 
-    private class Pace(var endsAt: Duration, var nextTurn: Duration)
+    private class Pace(var endsAt: Duration, var nextTurn: Duration) {
+        val waiting = mutableListOf<Any>()
+    }
 
     private val paces = mutableMapOf<String, Pace>()
 
@@ -21,18 +23,53 @@ internal class RequestPacer {
     }
 
     /**
-     * Takes the next turn for a request to [host], and returns how long it has to wait for it.
+     * Blocks until a request to [host] may go, in the order they arrived. A canceled one returns false and takes no
+     * turn, so it doesn't hold back the ones behind it.
      */
-    @Synchronized
-    fun takeTurn(host: String, now: Duration): Duration {
-        val pace = paces[host] ?: return Duration.ZERO
-        if (now >= pace.endsAt) {
-            paces -= host
-            return Duration.ZERO
+    fun awaitTurn(host: String, isCanceled: () -> Boolean, now: () -> Duration, sleep: (Duration) -> Unit): Boolean {
+        val request = Any()
+        if (!join(host, request, now())) return !isCanceled()
+        try {
+            while (!isCanceled()) {
+                val wait = takeTurn(host, request, now())
+                if (wait <= Duration.ZERO) return true
+                // In short steps, to notice a cancellation or that the requests ahead left
+                sleep(minOf(wait, TIME_BETWEEN_REQUESTS))
+            }
+            return false
+        } finally {
+            leave(host, request)
         }
-        val turn = maxOf(now, pace.nextTurn)
-        pace.nextTurn = turn + TIME_BETWEEN_REQUESTS
-        return turn - now
+    }
+
+    /** Puts [request] in the queue of [host], unless it isn't paced. */
+    @Synchronized
+    private fun join(host: String, request: Any, now: Duration): Boolean {
+        val pace = paces[host] ?: return false
+        if (now >= pace.endsAt) {
+            if (pace.waiting.isEmpty()) paces -= host
+            return false
+        }
+        pace.waiting += request
+        return true
+    }
+
+    /** Takes the turn of [request] if it has come, or returns how long is left for it. */
+    @Synchronized
+    private fun takeTurn(host: String, request: Any, now: Duration): Duration {
+        val pace = paces.getValue(host)
+        val requestsAhead = pace.waiting.indexOf(request)
+        val turn = maxOf(now, pace.nextTurn) + TIME_BETWEEN_REQUESTS * requestsAhead
+        if (turn > now) return turn - now
+
+        pace.nextTurn = now + TIME_BETWEEN_REQUESTS
+        pace.waiting -= request
+        return Duration.ZERO
+    }
+
+    @Synchronized
+    private fun leave(host: String, request: Any) {
+        paces[host]?.waiting?.remove(request)
     }
 
     companion object {
